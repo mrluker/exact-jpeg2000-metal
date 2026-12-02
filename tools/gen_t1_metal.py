@@ -391,7 +391,9 @@ def to_metal(t):
         (r"\bopj_t1_t\s*\*\s*", "thread opj_t1_t *"),
         (r"\bopj_mqc_t\s*\*\s*", "thread opj_mqc_t *"),
         (r"\bej_mqc_stream_t\s*\*\s*", "thread ej_mqc_stream_t *"),
-        (r"\bOPJ_BYTE\s*\*\s*curctx", "thread OPJ_BYTE *curctx"),
+        # the MQ contexts: where the kernel keeps them (T1_CTX_AS, threadgroup memory: a per-thread array indexed at
+        # run time would live in slow stack memory)
+        (r"\bOPJ_BYTE\s*\*\s*curctx", "T1_CTX_AS OPJ_BYTE *curctx"),
         (r"(?<!device )const OPJ_BYTE\s*\*\s*(bp_?\b)", r"device const OPJ_BYTE *\1"),
         # a variable name that is a Metal type
         (r"\bhalf\b", "half_"),

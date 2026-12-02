@@ -38,6 +38,8 @@ typedef long OPJ_INT64;
 #define J2K_CCP_CBLKSTY_SEGSYM 0x20
 
 #define MQC_NUMCTXS 19
+#define T1_CTX_AS threadgroup     // the MQ contexts (see the generator)
+#define T1_TG 32                  // threads per threadgroup (the host launches exactly this)
 #define E_BPNO  (1u << 8)    // as _t2_core.h
 #define E_PTERM (1u << 11)
 #define E_TINY  (1u << 14)   // a dequantised 9/7 value below 2^-90 (see dwt.metal: Apple GPUs flush denormals)
@@ -84,8 +86,8 @@ typedef struct opj_mqc {
     device const OPJ_BYTE *bp;
     device const OPJ_BYTE *start;
     device const OPJ_BYTE *end;
-    OPJ_BYTE ctxs[MQC_NUMCTXS];        // this thread's 19 contexts (CUDA: a slice of shared memory)
-    thread OPJ_BYTE *curctx;
+    T1_CTX_AS OPJ_BYTE *ctxs;          // this thread's 19 contexts, a slice of threadgroup memory (as in CUDA)
+    T1_CTX_AS OPJ_BYTE *curctx;
     constant OPJ_BYTE *lut_ctxno_zc_orient;
 } opj_mqc_t;
 
@@ -186,8 +188,9 @@ kernel void T1_KERNEL(
     threadgroup uint *t1_smem [[threadgroup(0)]],
 #endif
     uint gid [[thread_position_in_grid]], uint gsize [[threads_per_grid]],
-    uint simd_lane [[thread_index_in_simdgroup]])
+    uint simd_lane [[thread_index_in_simdgroup]], uint tg_tid [[thread_index_in_threadgroup]])
 {
+    threadgroup OPJ_BYTE s_ctxs[T1_TG * 20];
     const int ncb = P.ncb;
     const int T1_G = 32 / T1_CPW;
     const int slot = (int)(gid / (uint)T1_G);
@@ -196,6 +199,7 @@ kernel void T1_KERNEL(
     opj_t1_t t1s;
     thread opj_t1_t *t1 = &t1s;
     thread opj_mqc_t *mqc = &(t1->mqc);
+    mqc->ctxs = s_ctxs + tg_tid * 20;
 #ifdef T1_SMEM
     t1->data = DATAP((threadgroup T1_DATA_T *)t1_smem);
     t1->flags = FLAGP(t1_smem + P.smem_data_words);

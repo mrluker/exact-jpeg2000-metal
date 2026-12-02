@@ -1,0 +1,34 @@
+{
+ "cells": 73,
+ "fit_files": 519,
+ "held_out": {
+  "files": 493,
+  "misroutes": 31,
+  "worst_ratio": 2.56,
+  "worst_file": "generated/matrix/Y9-n1/spider_web.j2k",
+  "worst_chosen": "wpb",
+  "worst_best": "wpb8",
+  "chosen_ms": 13487.3,
+  "best_ms": 13129.3
+ },
+ "held_out_hand_rule": {
+  "files": 493,
+  "misroutes": 334,
+  "worst_ratio": 4.394,
+  "worst_file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/movie_00000.j2k",
+  "worst_chosen": "il",
+  "worst_best": "wpb",
+  "chosen_ms": 20113.5,
+  "best_ms": 13129.3
+ },
+ "fit_set": {
+  "files": 519,
+  "misroutes": 15,
+  "worst_ratio": 2.397,
+  "worst_file": "generated/matrix/Y9-n1/artificial.j2k",
+  "worst_chosen": "wpb",
+  "worst_best": "wpb8",
+  "chosen_ms": 15031.4,
+  "best_ms": 14841.3
+ }
+}

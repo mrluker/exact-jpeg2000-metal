@@ -1,6 +1,6 @@
 #!/bin/bash
 # Every correctness gate on the current code, in one run: the end-to-end gate (route rule; wpb and shared32 forced;
-# the one-thread-per-line wavelet), the fuzzing (8 runs of 10,000 cases, as exact-gpu-jpeg2000 publishes), and the
+# the one-thread-per-line wavelet; Tier-2 on one thread; poisoned pooled buffers), the unit tests, the fuzzing (8 runs of 10,000 cases, as exact-gpu-jpeg2000 publishes), and the
 # concurrency gate on exact-gpu-jpeg2000's 15 files.
 # usage: bench/validate.sh <libopenjp2 (-ffp-contract=off)> <data root> <fuzz seeds dir> <exact-gpu-jpeg2000 results dir> <out dir>
 set -u
@@ -20,6 +20,11 @@ gate wpb -- --route wpb
 gate shared32 -- --route shared32
 gate dwtlines EJ2KM_DWT=lines --
 gate t2serial EJ2K_T2_THREADS=1 --
+gate poison EJ2KM_POISON=1 --          # every pooled buffer filled with 0xAA when handed out
+for t in tests/test_*.py; do
+  if "$PY" "$t" > "$OUT/test.txt" 2>&1; then echo "test $(basename "$t"): ok ($(grep -c '^ok' "$OUT/test.txt") tests)"
+  else echo "test $(basename "$t"): FAILED"; tail -5 "$OUT/test.txt"; fi
+done
 fuzz() {   # name, seed, t1 (or empty), extra env...
   local name=$1 seed=$2 t1=$3; shift 3
   local extra=(); [ -n "$t1" ] && extra=(--t1 "$t1")

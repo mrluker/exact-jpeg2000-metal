@@ -549,7 +549,7 @@ constant opj_mqc_state_t g_mqc_states[94] = {
     } \
 }
 #define DOWNLOAD_MQC_VARIABLES(mqc, curctx, a, c, ct) \
-        thread OPJ_BYTE *curctx = mqc->curctx; \
+        T1_CTX_AS OPJ_BYTE *curctx = mqc->curctx; \
         OPJ_UINT32 c = mqc->c; \
         OPJ_UINT32 a = mqc->a; \
         OPJ_UINT32 ct = mqc->ct

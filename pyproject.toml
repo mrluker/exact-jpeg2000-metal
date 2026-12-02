@@ -17,4 +17,4 @@ license-files = ["LICENSE", "licenses/*"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-exact_jpeg2000_metal = ["shaders/*.metal", "*.dylib"]
+exact_jpeg2000_metal = ["shaders/*.metal", "shaders/*.h", "*.dylib", "*.json"]

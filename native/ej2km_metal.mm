@@ -42,7 +42,7 @@ static void init_once() {
     });
 }
 
-EJM_EXPORT int ejm_abi(void) { return 1; }
+EJM_EXPORT int ejm_abi(void) { return 2; }
 
 EJM_EXPORT int ejm_init(void) {
     init_once();
@@ -123,15 +123,16 @@ EJM_EXPORT void ejm_pipeline_info(void *pso, int *max_threads, int *simd_width, 
     *static_tg_memory = (int)p.staticThreadgroupMemoryLength;
 }
 
-// A buffer in shared (CPU and GPU) memory; *contents receives its CPU address. Zero-filled.
-EJM_EXPORT void *ejm_buffer(long long bytes, void **contents) {
+// A buffer in shared (CPU and GPU) memory; *contents receives its CPU address. Zero-filled when zero != 0 (a buffer
+// every reader writes before it reads, such as Tier-1's scratch, need not be).
+EJM_EXPORT void *ejm_buffer(long long bytes, int zero, void **contents) {
     init_once();
     if (!g_dev || bytes < 0) return nullptr;
     @autoreleasepool {
         NSUInteger n = bytes > 0 ? (NSUInteger)bytes : 16;
         id<MTLBuffer> b = [g_dev newBufferWithLength:n options:MTLResourceStorageModeShared];
         if (!b) return nullptr;
-        memset(b.contents, 0, n);
+        if (zero) memset(b.contents, 0, n);
         *contents = b.contents;
         return (void *)CFBridgingRetain(b);
     }

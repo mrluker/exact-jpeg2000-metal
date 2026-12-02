@@ -11,6 +11,7 @@ per line throughout (the first form; the same arithmetic).
 """
 from __future__ import annotations
 
+import math
 import os
 import threading
 from dataclasses import dataclass, field
@@ -64,13 +65,28 @@ def comp_dtypes(prec, sgnd, dtype="narrow"):
     return out
 
 
+_route_table = None
+
+
 def t1_route(prep, t2) -> str:
-    """A first rule from step 3's measurements (to be tuned on whole decodes): few code-blocks on the shared-memory
-    kernel; otherwise lossless on the interleaved kernel and lossy on eight code-blocks per SIMD group."""
-    if t2.ncb < 600:
-        return "shared"
-    lossless = bool((prep.g.tc["transform"] == 1).all())
-    return "il" if lossless else "wpb8"
+    """The Tier-1 kernel for this file, from the route table (_route_table.json, fitted by bench/route_study.py on
+    half of the corpus and checked on the other half): per (lossless, floor(log2(code-blocks)), floor(log2(2 *
+    passes per code-block))) the kernel with the lowest total time; a cell without data takes the nearest one."""
+    global _route_table
+    if _route_table is None:
+        import json
+        with open(os.path.join(HERE, "_route_table.json")) as fh:
+            _route_table = {tuple(map(int, k.split(","))): v for k, v in json.load(fh)["table"].items()}
+    ncb = max(int(t2.ncb), 1)
+    lossless = int(bool((prep.g.tc["transform"] == 1).all()))
+    k = (lossless, int(math.log2(ncb)), int(math.log2(max(float(t2.passes.sum()) / ncb, 1.0) * 2)))
+    r = _route_table.get(k)
+    if r is None:
+        near = [t for t in _route_table if t[0] == k[0]]
+        r = _route_table[min(near, key=lambda t: abs(t[1] - k[1]) * 4 + abs(t[2] - k[2]))] if near else "wpb8"
+    if r == "shared" and t2.ncb > 5000:
+        r = "wpb8"
+    return r
 
 
 def _i32(a):
@@ -200,27 +216,39 @@ def _raise_on(err):
         raise GpuDeclined("; ".join(names))
 
 
-def decode(data: bytes, route: str | None = None, dtype: str = "narrow", _before_t1=None, _after_t1=None) -> Image:
-    """_before_t1(prep, t2) and _after_t1(prep, out_buffer): test hooks only (tests/test_tiny.py), to change the
-    step sizes or Tier-1's output and see the guards act."""
+def decode(data: bytes, route: str | None = None, dtype: str = "narrow", stage_times: bool = False,
+           _before_t1=None, _after_t1=None) -> Image:
+    """One file on the GPU. All GPU work is one command buffer (stage_times: one per stage, to time them apart), and
+    this call waits for it, so this thread's pooled buffers (Tier-1 scratch and output, the wavelet's second buffer)
+    are free again when it returns; decodes on other threads use their own pools. The components are views of a
+    buffer of their own (never pooled). _before_t1(prep, t2) and _after_t1(prep, out_buffer): test hooks only
+    (tests/test_tiny.py); _after_t1 implies stage_times."""
     prep = _host.prepare(data)
     t2 = _host.tier2(prep)
     g = prep.g
     rt = route or t1_route(prep, t2)
     if _before_t1 is not None:
         _before_t1(prep, t2)
-    out, e1, ms1 = _t1.decode(prep, t2, rt)
-    _raise_on(e1)
-    if _after_t1 is not None:
-        _after_t1(prep, out)
+    split = stage_times or _after_t1 is not None
+    nbytes = 4 * max(int(g.out_size), 1)
+    out = _metal.scratch("out", nbytes)
+    tmp = _metal.scratch("tmp", nbytes)
     err = _metal.Buffer(4)
-    tmp = _metal.Buffer(4 * max(int(g.out_size), 1))
+    ms = {}
     cmd = _metal.Command()
+    used = _t1.encode(cmd, prep, t2, rt, out, err)
+    if split:
+        ms["t1"] = cmd.end()
+        _raise_on(int(err.array(np.uint32, 1)[0]))
+        if _after_t1 is not None:
+            _after_t1(prep, out)
+        cmd = _metal.Command()
     _idwt(cmd, prep, out, tmp, err)
-    ms2 = cmd.end()
-    cmd = _metal.Command()
+    if split:
+        ms["dwt"] = cmd.end()
+        cmd = _metal.Command()
     dst, layout = _finish(cmd, prep, out, err, dtype)
-    ms3 = cmd.end()
+    ms["finish" if split else "all"] = cmd.end()
     _raise_on(int(err.array(np.uint32, 1)[0]))
     C = prep.comp
     comps = [dst.array(dt, h * w, off).reshape(h, w) for off, dt, h, w in layout]
@@ -228,4 +256,4 @@ def decode(data: bytes, route: str | None = None, dtype: str = "narrow", _before
                  w=int(C["w"][c]), h=int(C["h"][c]), prec=int(C["prec"][c]), sgnd=int(C["sgnd"][c]))
             for c in range(len(layout))]
     x0, y0, x1, y1 = prep.image_box[0]
-    return Image(comps, info, x0, y0, x1, y1, route=rt, gpu_ms={"t1": ms1, "dwt": ms2, "finish": ms3})
+    return Image(comps, info, x0, y0, x1, y1, route=used, gpu_ms=ms)

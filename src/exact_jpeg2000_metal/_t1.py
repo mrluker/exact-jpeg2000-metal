@@ -84,12 +84,22 @@ def order(tab, t2):
 
 
 def decode(prep, t2, route: str = "wpb", out: _metal.Buffer | None = None):
-    """Run Tier-1 into a buffer of g.out_size int32 (zeroed); returns (buffer, error bits, GPU ms)."""
-    g = prep.g
+    """Run Tier-1 alone into a buffer of g.out_size int32; returns (buffer, error bits, GPU ms)."""
+    if out is None:
+        out = _metal.Buffer(4 * max(int(prep.g.out_size), 1))
+    err = _metal.Buffer(4)
+    cmd = _metal.Command()
+    encode(cmd, prep, t2, route, out, err)
+    ms = cmd.end()
+    return out, int(err.array(np.uint32, 1)[0]), ms
+
+
+def encode(cmd, prep, t2, route, out, err):
+    """Encode Tier-1 into cmd: its output into out (g.out_size int32; Tier-1 writes every sample of every code-block,
+    so out need not be zeroed), its error bits into err. The scratch arrays are this thread's pooled buffers (the
+    kernel clears what it uses); the caller waits for cmd before this thread's next decode reuses them."""
     ncb = t2.ncb
     tab = Tables(prep)
-    if out is None:
-        out = _metal.Buffer(4 * max(int(g.out_size), 1))
     if route == "shared":
         narrow = bool(((t2.numbps.astype(np.int64) + tab.cb_roi) <= 13).all())
         route = "shared16" if narrow else "shared32"
@@ -124,13 +134,10 @@ def decode(prep, t2, route: str = "wpb", out: _metal.Buffer | None = None):
     bufs = [B(order(tab, t2)), B(tab.cb_w), B(tab.cb_h), B(tab.cb_band), B(t2.numbps), B(t2.numsegs), B(seg0),
             B(t2.seg_len), B(t2.seg_passes), B(t2.cb_dst.astype(np.int64)), B(t2.gathered), B(tab.cb_style),
             B(tab.cb_roi), B(tab.cb_rev), B(tab.cb_halfstep), B(tab.cb_out), B(tab.cb_stride), out,
-            _metal.Buffer(nslots * T1_DATA_CAP * 4 if tg_bytes == 0 else 16),
-            _metal.Buffer(nslots * T1_FLAGS_CAP * 4 if tg_bytes == 0 else 16),
-            _metal.Buffer(4), _metal.Buffer(4)]
-    err = bufs[20]
-    cmd = _metal.Command()
+            _metal.scratch("t1_data", nslots * T1_DATA_CAP * 4 if tg_bytes == 0 else 16),
+            _metal.scratch("t1_flags", nslots * T1_FLAGS_CAP * 4 if tg_bytes == 0 else 16),
+            err, _metal.Buffer(4)]
     if ncb:
         cmd.dispatch(k, bufs, (nthreads,), (32,), args=np.array([ncb, smem_words], np.int32).tobytes(),
                      tg_memory=tg_bytes)
-    ms = cmd.end()
-    return out, int(err.array(np.uint32, 1)[0]), ms
+    return route

@@ -13,7 +13,7 @@ import threading
 
 import numpy as np
 
-ABI = 1
+ABI = 2
 COMPILE_NO_PRAGMA = 1    # self-check negative tests only
 COMPILE_FAST_MATH = 2    # ditto
 
@@ -52,7 +52,7 @@ def _load():
         lib.ejm_pipeline.argtypes = [vp, cp, cp, ip]
         lib.ejm_pipeline_info.argtypes = [vp, C.POINTER(ip), C.POINTER(ip), C.POINTER(ip)]
         lib.ejm_buffer.restype = vp
-        lib.ejm_buffer.argtypes = [ll, C.POINTER(vp)]
+        lib.ejm_buffer.argtypes = [ll, ip, C.POINTER(vp)]
         lib.ejm_release.argtypes = [vp]
         lib.ejm_cmd_begin.restype = vp
         lib.ejm_cmd_dispatch.argtypes = [vp, vp, ip, C.POINTER(vp), C.POINTER(ll), ip, vp, ll, ll, ll, ip, ip, ip,
@@ -139,12 +139,12 @@ class Buffer(_Handle):
     """Shared memory; .array(dtype, count) is a NumPy view of its bytes (no copy)."""
     __slots__ = ("nbytes", "_addr", "__weakref__")
 
-    def __init__(self, nbytes: int):
+    def __init__(self, nbytes: int, zero: bool = True):
         lib = _load()
         if lib is None:
             raise MetalError(_why)
         addr = C.c_void_p()
-        p = lib.ejm_buffer(int(nbytes), C.byref(addr))
+        p = lib.ejm_buffer(int(nbytes), 1 if zero else 0, C.byref(addr))
         if not p:
             raise MetalError(f"buffer of {nbytes} bytes not allocated")
         super().__init__(p)
@@ -166,6 +166,32 @@ class Buffer(_Handle):
         b = cls(arr.nbytes)
         b.array(np.uint8, arr.nbytes)[:] = arr.view(np.uint8).reshape(-1)
         return b
+
+
+_pools = threading.local()
+
+
+def scratch(tag: str, nbytes: int) -> Buffer:
+    """A buffer of at least nbytes, not zeroed, kept per thread and per tag and reused by the next decode on this
+    thread (decodes on other threads have their own). Only for memory every reader writes before it reads."""
+    pool = getattr(_pools, "d", None)
+    if pool is None:
+        pool = _pools.d = {}
+    b = pool.get(tag)
+    if b is None or b.nbytes < nbytes:
+        b = pool[tag] = Buffer(max(int(nbytes), 16), zero=False)
+    if POISON:                      # tests: stale bytes are 0xAA, so a stage that reads one it did not write shows
+        b.array(np.uint8)[:] = 0xAA
+    return b
+
+
+# EJ2KM_POISON=1: every pooled buffer is filled with 0xAA when it is handed out (bench/validate.sh runs a gate so)
+POISON = os.environ.get("EJ2KM_POISON") == "1"
+
+
+def release_scratch():
+    """Drop this thread's pooled buffers."""
+    _pools.d = {}
 
 
 class _View:

@@ -20,7 +20,15 @@ SHADERS = os.path.join(HERE, "shaders")
 T1_WPB_SLOTS = _env.num("EJ2KM_T1_WPB_SLOTS", 10 * 64, int, 1, 1 << 16)
 # lanes (code-blocks in flight) of the 32-per-group interleaved kernel; each has 28.7 KB of scratch
 T1_IL_SLOTS = _env.num("EJ2KM_T1_IL_SLOTS", 10 * 1024, int, 32, 1 << 20)
-ROUTES = {"wpb": ({"T1_CPW": 1}, "t1_decode_wpb"), "il": ({"T1_CPW": 32, "T1_LANES": 32}, "t1_decode_il")}
+ROUTES = {"wpb": ({"T1_CPW": 1}, "t1_decode_wpb"), "il": ({"T1_CPW": 32, "T1_LANES": 32}, "t1_decode_il"),
+          "wpb8": ({"T1_CPW": 8}, "t1_decode_wpb8"),
+          "shared32": ({"T1_CPW": 1, "T1_SMEM": 1}, "t1_decode_smem"),
+          "shared16": ({"T1_CPW": 1, "T1_SMEM": 1, "T1_SMEM16": 1, "T1_DATA_T": "short"}, "t1_decode_smem16")}
+# "shared": the 16-bit kernel when every code-block's magnitudes stay below 2^14 (numbps + ROI shift <= 13, the
+# CUDA library's rule), else the 32-bit one. "shared16" alone is only for files that meet the rule.
+# threadgroups of the shared-memory kernels (one SIMD group each; the queue hands out the code-blocks)
+T1_SMEM_SLOTS = _env.num("EJ2KM_T1_SMEM_SLOTS", 10 * 64, int, 1, 1 << 16)
+TG_MEMORY = 32768
 T1_DATA_CAP = 4096
 T1_FLAGS_CAP = 3080
 
@@ -82,15 +90,32 @@ def decode(prep, t2, route: str = "wpb", out: _metal.Buffer | None = None):
     tab = Tables(prep)
     if out is None:
         out = _metal.Buffer(4 * max(int(g.out_size), 1))
+    if route == "shared":
+        narrow = bool(((t2.numbps.astype(np.int64) + tab.cb_roi) <= 13).all())
+        route = "shared16" if narrow else "shared32"
     if route not in ROUTES:
         raise ValueError(f"unknown Tier-1 route {route!r}")
     defines, kname = ROUTES[route]
     k = library(defines).kernel(kname)
     if k.simd_width != 32:
         raise _metal.MetalError(f"SIMD width {k.simd_width}, the kernel assumes 32")
-    if route == "wpb":
+    smem_words = tg_bytes = 0
+    if route in ("shared32", "shared16"):
+        area = int((tab.cb_w.astype(np.int64) * tab.cb_h).max()) if ncb else 1
+        fwords = int((((tab.cb_h.astype(np.int64) + 3) // 4 + 2) * (tab.cb_w.astype(np.int64) + 2)).max()) if ncb else 1
+        smem_words = area if route == "shared32" else (area + 1) // 2
+        tg_bytes = -(-4 * (smem_words + fwords) // 16) * 16
+        if tg_bytes > TG_MEMORY:
+            raise ValueError(f"code-blocks need {tg_bytes} bytes of threadgroup memory, more than {TG_MEMORY}")
+        nslots = max(1, min(ncb, T1_SMEM_SLOTS))
+        nthreads = nslots * 32
+    elif route == "wpb":
         nslots = max(1, min(ncb, T1_WPB_SLOTS))      # SIMD groups
         nthreads = nslots * 32
+    elif route == "wpb8":
+        groups = max(1, min(ncb, T1_WPB_SLOTS * 8))  # groups of four lanes, eight per SIMD group
+        nthreads = -(-groups * 4 // 32) * 32
+        nslots = nthreads // 4
     else:
         nthreads = max(32, min(-(-ncb // 32) * 32, T1_IL_SLOTS // 32 * 32))
         nslots = nthreads                             # one code-block per lane
@@ -99,11 +124,13 @@ def decode(prep, t2, route: str = "wpb", out: _metal.Buffer | None = None):
     bufs = [B(order(tab, t2)), B(tab.cb_w), B(tab.cb_h), B(tab.cb_band), B(t2.numbps), B(t2.numsegs), B(seg0),
             B(t2.seg_len), B(t2.seg_passes), B(t2.cb_dst.astype(np.int64)), B(t2.gathered), B(tab.cb_style),
             B(tab.cb_roi), B(tab.cb_rev), B(tab.cb_halfstep), B(tab.cb_out), B(tab.cb_stride), out,
-            _metal.Buffer(nslots * T1_DATA_CAP * 4), _metal.Buffer(nslots * T1_FLAGS_CAP * 4),
+            _metal.Buffer(nslots * T1_DATA_CAP * 4 if tg_bytes == 0 else 16),
+            _metal.Buffer(nslots * T1_FLAGS_CAP * 4 if tg_bytes == 0 else 16),
             _metal.Buffer(4), _metal.Buffer(4)]
     err = bufs[20]
     cmd = _metal.Command()
     if ncb:
-        cmd.dispatch(k, bufs, (nthreads,), (32,), args=np.int32(ncb).tobytes())
+        cmd.dispatch(k, bufs, (nthreads,), (32,), args=np.array([ncb, smem_words], np.int32).tobytes(),
+                     tg_memory=tg_bytes)
     ms = cmd.end()
     return out, int(err.array(np.uint32, 1)[0]), ms

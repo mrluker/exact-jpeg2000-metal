@@ -152,9 +152,25 @@ def _cache_path():
     return os.path.join(base, f"selfcheck-v{CACHE_VERSION}.json")
 
 
+_in_process = None
+
+
 def run(use_cache: bool = True) -> dict:
     """The self-check report (from the cache when its key matches). Never raises for a GPU problem: the report
-    says ok = False and why."""
+    says ok = False and why. With use_cache, a process asks the disk cache once and keeps the answer (the
+    environment cannot change under a running process; an OS update restarts it)."""
+    global _in_process
+    path = _cache_path()
+    if use_cache and _in_process is not None and _in_process[0] == path \
+            and os.environ.get("EJ2KM_SELFCHECK") != "always":
+        return dict(_in_process[1], cached=True)
+    rep = _run(use_cache)
+    if use_cache:
+        _in_process = (path, rep)
+    return rep
+
+
+def _run(use_cache: bool) -> dict:
     if not _metal.available():
         return {"ok": False, "why": _metal.why_unavailable(), "cached": False}
     env = environment()

@@ -1,0 +1,54 @@
+{
+ "features": "[1, ln samples, ln passes, ln code-blocks, lossless, ln bytes]; cpu1_header: [1, ln samples, lossless, ln bytes]",
+ "fit": {
+  "gpu": {
+   "files": 1012,
+   "factor_median": 1.135,
+   "factor_p90": 1.526,
+   "factor_max": 3.283
+  },
+  "cpu1": {
+   "files": 117,
+   "factor_median": 1.086,
+   "factor_p90": 1.277,
+   "factor_max": 4.882
+  },
+  "cpu1_header": {
+   "files": 117,
+   "factor_median": 1.116,
+   "factor_p90": 1.295,
+   "factor_max": 4.808
+  },
+  "gpu_floor": {
+   "us_per_byte": 4.0,
+   "files_over_1.2x": 3,
+   "worst_over": 3.132
+  }
+ },
+ "gpu": [
+  -2.871466,
+  0.107357,
+  0.171646,
+  -0.12243,
+  -0.055216,
+  0.298665
+ ],
+ "cpu1": [
+  -10.319477,
+  0.507072,
+  0.130596,
+  -0.144299,
+  0.421,
+  0.497179
+ ],
+ "cpu1_header": [
+  -9.537306,
+  0.390776,
+  0.416606,
+  0.584095
+ ],
+ "gpu_floor": {
+  "floor_ms": 0.5,
+  "us_per_byte": 4.0
+ }
+}

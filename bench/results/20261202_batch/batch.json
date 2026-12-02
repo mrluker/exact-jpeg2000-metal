@@ -1,0 +1,201 @@
+{
+ "runs": 3,
+ "cpu_count": 10,
+ "folders": [
+  {
+   "folder": "medical-series/ct-lidc0001/L",
+   "files": 133,
+   "bytes": 23235983,
+   "mp_first": 0.2621,
+   "ms": {
+    "cpu_all_cores": 311.4,
+    "gpu_alone": 2432.0,
+    "batch": 312.2
+   },
+   "batch_sides": {
+    "gpu": 14,
+    "cpu": 119
+   }
+  },
+  {
+   "folder": "medical-series/ct-lidc0001/Y",
+   "files": 133,
+   "bytes": 6955590,
+   "mp_first": 0.2621,
+   "ms": {
+    "cpu_all_cores": 114.7,
+    "gpu_alone": 1748.9,
+    "batch": 118.3
+   },
+   "batch_sides": {
+    "gpu": 0,
+    "cpu": 133
+   }
+  },
+  {
+   "folder": "medical-series/mr-upenn-t2/L",
+   "files": 192,
+   "bytes": 5479798,
+   "mp_first": 0.0819,
+   "ms": {
+    "cpu_all_cores": 77.2,
+    "gpu_alone": 2191.5,
+    "batch": 93.2
+   },
+   "batch_sides": {
+    "gpu": 0,
+    "cpu": 192
+   }
+  },
+  {
+   "folder": "medical-series/mr-upenn-t2/Y",
+   "files": 192,
+   "bytes": 3132451,
+   "mp_first": 0.0819,
+   "ms": {
+    "cpu_all_cores": 53.5,
+    "gpu_alone": 1565.0,
+    "batch": 56.8
+   },
+   "batch_sides": {
+    "gpu": 0,
+    "cpu": 192
+   }
+  },
+  {
+   "folder": "medical-series/mr-upenn-perf/L",
+   "files": 900,
+   "bytes": 11734658,
+   "mp_first": 0.0164,
+   "ms": {
+    "cpu_all_cores": 180.0,
+    "gpu_alone": 12909.7,
+    "batch": 191.0
+   },
+   "batch_sides": {
+    "gpu": 0,
+    "cpu": 900
+   }
+  },
+  {
+   "folder": "medical-series/mr-upenn-perf/Y",
+   "files": 900,
+   "bytes": 2188475,
+   "mp_first": 0.0164,
+   "ms": {
+    "cpu_all_cores": 109.5,
+    "gpu_alone": 4257.4,
+    "batch": 125.1
+   },
+   "batch_sides": {
+    "gpu": 0,
+    "cpu": 900
+   }
+  },
+  {
+   "folder": "generated/batchset/L-rgb8/0.25MP",
+   "files": 64,
+   "bytes": 19033966,
+   "mp_first": 0.2497,
+   "ms": {
+    "cpu_all_cores": 237.9,
+    "gpu_alone": 837.2,
+    "batch": 229.2
+   },
+   "batch_sides": {
+    "gpu": 9,
+    "cpu": 55
+   }
+  },
+  {
+   "folder": "generated/batchset/L-rgb8/1MP",
+   "files": 64,
+   "bytes": 78115046,
+   "mp_first": 1.0008,
+   "ms": {
+    "cpu_all_cores": 1019.1,
+    "gpu_alone": 2438.6,
+    "batch": 769.0
+   },
+   "batch_sides": {
+    "gpu": 18,
+    "cpu": 46
+   }
+  },
+  {
+   "folder": "generated/batchset/L-rgb8/4MP",
+   "files": 64,
+   "bytes": 325065055,
+   "mp_first": 3.9992,
+   "ms": {
+    "cpu_all_cores": 4337.8,
+    "gpu_alone": 4814.5,
+    "batch": 2607.3
+   },
+   "batch_sides": {
+    "gpu": 28,
+    "cpu": 36
+   }
+  },
+  {
+   "folder": "generated/batchset/Y-rgb8/0.25MP",
+   "files": 64,
+   "bytes": 2225582,
+   "mp_first": 0.2497,
+   "ms": {
+    "cpu_all_cores": 57.5,
+    "gpu_alone": 528.5,
+    "batch": 57.7
+   },
+   "batch_sides": {
+    "gpu": 0,
+    "cpu": 64
+   }
+  },
+  {
+   "folder": "generated/batchset/Y-rgb8/1MP",
+   "files": 64,
+   "bytes": 9452829,
+   "mp_first": 1.0008,
+   "ms": {
+    "cpu_all_cores": 234.8,
+    "gpu_alone": 851.4,
+    "batch": 229.7
+   },
+   "batch_sides": {
+    "gpu": 9,
+    "cpu": 55
+   }
+  },
+  {
+   "folder": "generated/batchset/Y-rgb8/4MP",
+   "files": 64,
+   "bytes": 38388186,
+   "mp_first": 3.9992,
+   "ms": {
+    "cpu_all_cores": 994.9,
+    "gpu_alone": 2237.3,
+    "batch": 868.3
+   },
+   "batch_sides": {
+    "gpu": 18,
+    "cpu": 46
+   }
+  },
+  {
+   "folder": "sentinel2",
+   "files": 5,
+   "bytes": 189666817,
+   "mp_first": 3.3489,
+   "ms": {
+    "cpu_all_cores": 7280.1,
+    "gpu_alone": 1927.0,
+    "batch": 1951.3
+   },
+   "batch_sides": {
+    "gpu": 4,
+    "cpu": 1
+   }
+  }
+ ]
+}

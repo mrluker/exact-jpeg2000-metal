@@ -7,7 +7,7 @@ python -I bench/crossover_study.py fit <times.json> --table <out table json> [--
 measure: per file, after a warm-up of each, the median of --runs back-to-back decodes (a stream: the GPU's clocks
 up) by _decode.decode and by OpenJPEG with --threads threads, from the bytes in memory to the samples in memory;
 and the features the table uses, from the header and Tier-2 only (what decode() knows before deciding): lossless or
-not, samples, code-blocks, coding passes, bytes.
+not, samples, code-blocks, coding passes, bytes, and the largest code-block's coded bytes (bench/batch_model.py).
 fit: files split by a hash of their name (as bench/route_study.py). Cells: see cell(). Per cell the side with the lower total time on the fitting files. A
 "miss" is a held-out file whose chosen side takes more than 10% longer than the other; reported with the worst
 ratio and the totals against always-GPU, always-CPU and the per-file best.
@@ -71,7 +71,8 @@ def measure(a):
             continue
         rec = {"set": setname, "file": os.path.relpath(path, corpus.ROOT).replace(os.sep, "/"),
                "lossless": bool((prep.g.tc["transform"] == 1).all()), "samples": int(prep.samples),
-               "codeblocks": int(t2.ncb), "passes": int(t2.passes.sum()), "bytes": len(data)}
+               "codeblocks": int(t2.ncb), "passes": int(t2.passes.sum()), "bytes": len(data),
+               "max_cb_bytes": int(t2.cb_bytes.max()) if t2.ncb else 0}
         rec["gpu_ms"] = timed(lambda: _decode.decode(data))
         rec["cpu_ms"] = timed(lambda: _openjpeg.decode(data, threads=a.threads))
         rows.append(rec)

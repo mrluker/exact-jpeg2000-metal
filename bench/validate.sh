@@ -26,8 +26,11 @@ for pref in auto gpu; do                # the public decode(): identical whichev
       --prefer $pref --out "$OUT/api_$pref.json" > "$OUT/api_$pref.txt" 2>&1
   echo "api gate prefer=$pref: $(tail -1 "$OUT/api_$pref.txt")"
 done
+env EJ2K_DATA="$DATA" EJ2K_OPENJPEG="$LIB" EJ2KM_POISON=1 "$PY" -I bench/batch_gate.py --lib "$LIB" \
+    --out "$OUT/batch_gate.json" > "$OUT/batch_gate.txt" 2>&1
+echo "batch gate (poisoned pools): $(tail -1 "$OUT/batch_gate.txt")"
 for t in tests/test_*.py; do
-  if "$PY" "$t" > "$OUT/test.txt" 2>&1; then echo "test $(basename "$t"): ok ($(grep -c '^ok' "$OUT/test.txt") tests)"
+  if env EJ2K_OPENJPEG="$LIB" "$PY" "$t" > "$OUT/test.txt" 2>&1; then echo "test $(basename "$t"): ok ($(grep -c '^ok' "$OUT/test.txt") tests)"
   else echo "test $(basename "$t"): FAILED"; tail -5 "$OUT/test.txt"; fi
 done
 fuzz() {   # name, seed, t1 (or empty), extra env...

@@ -116,57 +116,118 @@ def decode(data: bytes, dtype: str = "narrow", prefer: str = "auto", threads: in
     return Image(img.components, img.info, img.x0, img.y0, img.x1, img.y1, path="gpu", route=img.route)
 
 
+_model = None
+_gpu_min = None
+# decode_batch counts each GPU estimate as this many times itself (1: as estimated; 1.5 and 2 were measured and
+# lost more on the large lossless batches than they gained on series of small slices); EJ2KM_GPU_MARGIN overrides it
+GPU_MARGIN = float(os.environ.get("EJ2KM_GPU_MARGIN", "1.0"))
+# a file whose header-only estimate on one CPU thread is below this goes to the CPU without Tier-2 planning: a GPU
+# decode takes a few milliseconds at the least, and planning (Tier-2) costs about 0.1 ms a file, which a series of
+# small slices pays hundreds of times before any decode starts
+PLAN_CPU_MS = 3.0
+
+
+def _load_model():
+    """decode_batch's time model (_batch_model.json, bench/batch_model.py) and, per kind (lossless or not), the
+    smallest floor(log2(samples)) for which the crossover table ever chooses the GPU."""
+    global _model, _gpu_min
+    with _lock:
+        if _model is None:
+            with open(os.path.join(HERE, "_batch_model.json")) as fh:
+                _model = json.load(fh)
+            with open(os.path.join(HERE, "_crossover_table.json")) as fh:
+                cells = [tuple(map(int, k.split(","))) for k, v in json.load(fh)["table"].items() if v == "gpu"]
+            _gpu_min = {kind: min((c[1] for c in cells if c[0] == kind), default=99) for kind in (0, 1)}
+    return _model, _gpu_min
+
+
+def _est(coef, feats):
+    return math.exp(sum(c * f for c, f in zip(coef, feats)))
+
+
 def _plan(data, prefer):
-    """(side, sort key, prepared) for one file of a batch: side "gpu" or "cpu" as decode() would choose it."""
+    """One file of a batch: (gpu_ok, est_gpu_ms, est_cpu1_ms, prepared, why). gpu_ok: the GPU path may take it
+    (Metal, not declined, the self-check for a lossy file, and, with prefer="auto", large enough that the crossover
+    table chooses the GPU for some file of its size); otherwise it goes to OpenJPEG for `why`."""
     from . import _host, _metal, _selfcheck
     from ._codestream import CodestreamError, Unsupported
+    model, gpu_min = _load_model()
     if prefer == "cpu" or not _metal.available():
-        return "cpu", 0, None, "prefer='cpu'" if prefer == "cpu" else "no Metal device"
+        return False, 0.0, float(len(data)), None, "prefer='cpu'" if prefer == "cpu" else "no Metal device"
     try:
         prep = _host.prepare(data)
-        t2 = _host.tier2(prep)
-    except (Unsupported, _host.GpuDeclined, CodestreamError) as e:
-        return "cpu", 0, None, f"declined: {e}"
-    lossless = bool((prep.g.tc["transform"] == 1).all())
+    except (Unsupported, CodestreamError) as e:
+        return False, 0.0, float(len(data)), None, f"declined: {e}"
+    lossless = int(bool((prep.g.tc["transform"] == 1).all()))
+    L = lambda v: math.log(max(v, 1))                                     # noqa: E731
+    cpu_h = _est(model["cpu1_header"], [1.0, L(prep.samples), lossless, L(len(data))])
+    if prefer == "auto" and int(math.log2(max(prep.samples, 1))) < gpu_min[lossless]:
+        return False, 0.0, cpu_h, None, "faster on the CPU (crossover table)"
+    if prefer == "auto" and cpu_h < PLAN_CPU_MS:
+        return False, 0.0, cpu_h, None, "a small file: faster on the CPU"
     if not lossless and not _selfcheck.run().get("ok"):
-        return "cpu", 0, None, "the float self-check failed"
-    side = "gpu" if prefer == "gpu" else _crossover(lossless, prep.samples, int(t2.passes.sum()), int(t2.ncb))
-    return side, int(t2.passes.sum()), (prep, t2), "" if side == "gpu" else "faster on the CPU (crossover table)"
+        return False, 0.0, cpu_h, None, "the float self-check failed"
+    try:
+        t2 = _host.tier2(prep)
+    except _host.GpuDeclined as e:
+        return False, 0.0, cpu_h, None, f"declined: {e}"
+    passes, ncb = int(t2.passes.sum()), int(t2.ncb)
+    f = [1.0, L(prep.samples), L(passes), L(ncb), lossless, L(len(data))]
+    fl = model["gpu_floor"]
+    gpu = max(_est(model["gpu"], f), fl["floor_ms"] + fl["us_per_byte"] * (int(t2.cb_bytes.max()) if ncb else 0) / 1e3)
+    return True, gpu, _est(model["cpu1"], f), (prep, t2), ""
 
 
 def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers: int | None = None) -> list:
-    """Decode several files with the GPU and the CPU at once; returns one Image (or DecodeError) per file, in order.
-    Every sample equals OpenJPEG's whichever side decodes a file.
+    """Decode several files with the GPU and the CPU at once; returns one Image (or DecodeError) per file, in input
+    order. Every sample equals OpenJPEG's whichever side decodes a file.
 
-    The files the GPU would take (as decode() chooses) are ordered by their Tier-1 coding passes, most first, then
-    the files for the CPU. One thread feeds the GPU from the front of that order; cpu_workers threads (default: the
-    CPU count minus one) each run OpenJPEG on one thread from the back. They meet in the middle, so a GPU-friendly
-    file goes to the CPU only when the CPU would otherwise sit idle, and the reverse. A file the GPU path declines
-    after all goes to the CPU. prefer="cpu": OpenJPEG only (the same workers); prefer="gpu": every file the GPU path
-    reproduces goes to the GPU queue."""
+    Each file is planned from its header and Tier-2 (both on the CPU, fractions of a millisecond): may the GPU path
+    take it, and roughly how long would it take on the GPU and on one CPU thread (_batch_model.json). Then, largest
+    first, each file goes to whichever finishes it sooner: the GPU (one thread feeds it, file after file) or the
+    least-loaded of cpu_workers OpenJPEG threads (default: the CPU count minus one). The CPU workers share their list
+    (largest first); the GPU thread, once its list is done, helps with the CPU list from the smallest end. A file
+    the GPU path declines after all is decoded by OpenJPEG on the GPU thread, once. The estimates only share the work
+    out: the samples never depend on them. prefer="gpu": every file the GPU path may take goes to the GPU;
+    prefer="cpu": OpenJPEG only."""
+    import heapq
     from . import _decode, _host
     from ._codestream import Unsupported
     if prefer not in ("auto", "gpu", "cpu"):
         raise ValueError(f"prefer must be 'auto', 'gpu' or 'cpu', not {prefer!r}")
     datas = [bytes(d) for d in datas]
     n = len(datas)
+    nw = max(1, (os.cpu_count() or 2) - 1) if cpu_workers is None else max(0, int(cpu_workers))
     plans = [_plan(d, prefer) for d in datas]
-    gpu_idx = sorted((i for i in range(n) if plans[i][0] == "gpu"), key=lambda i: -plans[i][1])
-    cpu_idx = [i for i in range(n) if plans[i][0] != "gpu"]
-    order = gpu_idx + cpu_idx                     # front: the GPU's; back: the CPU's
+    # largest first (by the one-thread CPU estimate): to the GPU or to the least-loaded CPU worker
+    gpu_list, cpu_list = [], []
+    gpu_load = 0.0
+    loads = [0.0] * max(nw, 1)
+    heapq.heapify(loads)
+    for i in sorted(range(n), key=lambda i: -plans[i][2]):
+        ok, tg, tc, _, _ = plans[i]
+        tg = tg * GPU_MARGIN
+        # the GPU takes a file only when it decodes it faster than one CPU thread would: its feeding thread is a CPU
+        # thread too, so a file it takes longer on is better left to a CPU worker
+        if ok and (prefer == "gpu" or nw == 0 or (tg < tc and gpu_load + tg <= loads[0] + tc)):
+            gpu_list.append(i)
+            gpu_load += tg
+        else:
+            cpu_list.append(i)
+            heapq.heapreplace(loads, loads[0] + tc)
     out = [None] * n
-    lo, hi = [0], [len(order)]                    # the next index from the front, one past the next from the back
+    lo, hi = [0], [len(cpu_list)]
     lk = threading.Lock()
 
-    def take(front):
+    def take_cpu(largest):
         with lk:
             if lo[0] >= hi[0]:
                 return None
-            if front:
+            if largest:
                 lo[0] += 1
-                return order[lo[0] - 1]
+                return cpu_list[lo[0] - 1]
             hi[0] -= 1
-            return order[hi[0]]
+            return cpu_list[hi[0]]
 
     def cpu_one(i, why):
         try:
@@ -174,36 +235,23 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
         except DecodeError as e:
             out[i] = e
 
+    def cpu_worker():
+        while (i := take_cpu(True)) is not None:
+            cpu_one(i, plans[i][4] or "the CPU finishes it sooner in this batch")
+
     def gpu_worker():
-        while True:
-            i = take(True)
-            if i is None:
-                return
-            side, _, pre, why = plans[i]
-            if side != "gpu":                      # only CPU files left: decode them here too
-                cpu_one(i, why)
-                continue
+        for i in gpu_list:
             try:
-                img = _decode.decode(datas[i], dtype=dtype, _pre=pre)
+                img = _decode.decode(datas[i], dtype=dtype, _pre=plans[i][3])
                 out[i] = Image(img.components, img.info, img.x0, img.y0, img.x1, img.y1, path="gpu",
                                route=img.route)
             except (Unsupported, _host.GpuDeclined) as e:
                 cpu_one(i, f"declined: {e}")
+        while (i := take_cpu(False)) is not None:
+            cpu_one(i, plans[i][4] or "the CPU finishes it sooner in this batch")
 
-    def cpu_worker():
-        while True:
-            i = take(False)
-            if i is None:
-                return
-            side, _, _, why = plans[i]
-            cpu_one(i, why or "taken by a CPU worker (the GPU queue was busy)")
-
-    nw = max(1, (os.cpu_count() or 2) - 1) if cpu_workers is None else max(0, int(cpu_workers))
     ts = [threading.Thread(target=cpu_worker) for _ in range(nw)]
-    if prefer != "cpu":
-        ts.append(threading.Thread(target=gpu_worker))
-    elif not ts:
-        ts.append(threading.Thread(target=cpu_worker))
+    ts.append(threading.Thread(target=gpu_worker))
     for t in ts:
         t.start()
     for t in ts:

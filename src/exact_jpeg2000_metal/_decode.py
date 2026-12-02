@@ -217,14 +217,16 @@ def _raise_on(err):
 
 
 def decode(data: bytes, route: str | None = None, dtype: str = "narrow", stage_times: bool = False,
-           _before_t1=None, _after_t1=None) -> Image:
+           _before_t1=None, _after_t1=None, _pre=None) -> Image:
     """One file on the GPU. All GPU work is one command buffer (stage_times: one per stage, to time them apart), and
     this call waits for it, so this thread's pooled buffers (Tier-1 scratch and output, the wavelet's second buffer)
     are free again when it returns; decodes on other threads use their own pools. The components are views of a
     buffer of their own (never pooled). _before_t1(prep, t2) and _after_t1(prep, out_buffer): test hooks only
     (tests/test_tiny.py); _after_t1 implies stage_times."""
-    prep = _host.prepare(data)
-    t2 = _host.tier2(prep)
+    prep, t2 = _pre if _pre is not None else (None, None)      # _pre: (prep, t2) already made by the caller
+    if prep is None:
+        prep = _host.prepare(data)
+        t2 = _host.tier2(prep)
     g = prep.g
     rt = route or t1_route(prep, t2)
     if _before_t1 is not None:

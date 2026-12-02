@@ -1,0 +1,27 @@
+{
+ "fit_files": 519,
+ "cells": 129,
+ "threads": 10,
+ "held_out": {
+  "files": 493,
+  "misses": 27,
+  "worst_ratio": 2.933,
+  "worst_file": "generated/tiny/L-cb4x4/257x255.j2k",
+  "worst_chosen": "cpu",
+  "chosen_ms": 13264.5,
+  "best_ms": 12795.1,
+  "always_gpu_ms": 16833.4,
+  "always_cpu_ms": 17871.0
+ },
+ "fit_set": {
+  "files": 519,
+  "misses": 13,
+  "worst_ratio": 1.31,
+  "worst_file": "generated/matrix/L-cprl/artificial.j2k",
+  "worst_chosen": "gpu",
+  "chosen_ms": 15160.8,
+  "best_ms": 14984.0,
+  "always_gpu_ms": 18977.0,
+  "always_cpu_ms": 22212.3
+ }
+}

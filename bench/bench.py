@@ -7,7 +7,10 @@ bench_files.tsv: "set<TAB>path" per line, paths relative to $EJ2K_DATA (exact-gp
 bench/results/20261202_step1/bench_files.tsv). Per file, after one warm-up decode each: the median of --runs
 wall-clock decodes (time.perf_counter around the call, from the file's bytes in memory to the samples in memory):
 - "gpu": _decode.decode (route rule), samples in NumPy arrays over shared memory (no copy needed afterwards);
-- "opj_N": OpenJPEG through ctypes (_openjpeg.decode) with N threads, and with 1 thread.
+- "opj_N": OpenJPEG through ctypes (_openjpeg.decode) with N threads, and with 1 thread;
+- "api": the public decode() (the crossover table picks the side), the same way;
+- "_idle": one decode after 1 s with nothing running (the median of 3 such), for the GPU and for OpenJPEG with N
+  threads: what a program that decodes one file now and then sees (the GPU's clocks drop when it is idle).
 Every GPU result is checked against OpenJPEG's (refhash.py) before it is timed; a file the GPU path declines is
 timed as OpenJPEG would decode it and marked "declined". Also recorded: megapixels, bytes per pixel, the route and the
 GPU's own kernel times (command-buffer timestamps).
@@ -25,6 +28,7 @@ sys.path.insert(0, HERE)
 
 import corpus  # noqa: E402
 import refhash  # noqa: E402
+import exact_jpeg2000_metal as ej  # noqa: E402
 from exact_jpeg2000_metal import _decode, _host, _openjpeg  # noqa: E402
 from exact_jpeg2000_metal._codestream import CodestreamError, Unsupported  # noqa: E402
 
@@ -40,6 +44,16 @@ def timed(fn, runs):
         ts.append((P() - t0) * 1e3)
         del r
     return statistics.median(ts), ts
+
+
+def idle(fn, n=3):
+    ts = []
+    for _ in range(n):
+        time.sleep(1.0)
+        t0 = P()
+        fn()
+        ts.append((P() - t0) * 1e3)
+    return round(statistics.median(ts), 3)
 
 
 def main():
@@ -72,6 +86,12 @@ def main():
             k = _decode.decode(data)
             rec.update(status="identical", gpu_ms=round(med, 3), route=k.route,
                        gpu_kernel_ms={x: round(v, 3) for x, v in k.gpu_ms.items()})
+            rec["gpu_idle_ms"] = idle(lambda: _decode.decode(data))
+            rec["opj_all_idle_ms"] = idle(lambda: _openjpeg.decode(data, threads=a.threads))
+            api = ej.decode(data)
+            rec["api_path"] = api.path
+            rec["api_ms"] = round(timed(lambda: ej.decode(data), a.runs)[0], 3)
+            rec["api_idle_ms"] = idle(lambda: ej.decode(data))
         except (Unsupported, CodestreamError, _host.GpuDeclined) as e:
             rec.update(status="declined", reason=str(e)[:200], gpu_ms=None)
         rows.append(rec)

@@ -21,6 +21,11 @@ gate shared32 -- --route shared32
 gate dwtlines EJ2KM_DWT=lines --
 gate t2serial EJ2K_T2_THREADS=1 --
 gate poison EJ2KM_POISON=1 --          # every pooled buffer filled with 0xAA when handed out
+for pref in auto gpu; do                # the public decode(): identical whichever side decodes each file
+  env EJ2K_DATA="$DATA" EJ2K_OPENJPEG="$LIB" "$PY" -I bench/api_gate.py --lib "$LIB" --pc-survey "$PCR/survey.json" \
+      --prefer $pref --out "$OUT/api_$pref.json" > "$OUT/api_$pref.txt" 2>&1
+  echo "api gate prefer=$pref: $(tail -1 "$OUT/api_$pref.txt")"
+done
 for t in tests/test_*.py; do
   if "$PY" "$t" > "$OUT/test.txt" 2>&1; then echo "test $(basename "$t"): ok ($(grep -c '^ok' "$OUT/test.txt") tests)"
   else echo "test $(basename "$t"): FAILED"; tail -5 "$OUT/test.txt"; fi

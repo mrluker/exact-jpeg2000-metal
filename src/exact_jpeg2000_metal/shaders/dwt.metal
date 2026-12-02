@@ -293,3 +293,206 @@ kernel void finish(device const int *buf [[buffer(0)]], device const long *r0 [[
     ej_store(dst, comp_off[c], comp_nb[c],
              (long)(tc_y0[tc] + y - comp_y0[c]) * comp_w[c] + (tc_x0[tc] + x - comp_x0[c]), o);
 }
+
+// ---------------------------------------------------------------------------------------------------------
+// Faster forms of the same arithmetic (exact-gpu-jpeg2000's idwt53_rows_batch / idwt97_rows_batch /
+// idwt97_cols_tiled / idwt97_cols_back): each value sees the same operations, operands and order as above.
+
+struct RowJobs {
+    int njobs;
+};
+
+// rows, 5/3: one threadgroup per (tile component, row), the row interleaved in threadgroup memory (rows of at most
+// 8,192 samples: 32 KB)
+kernel void idwt53_rows_tg(device int *buf [[buffer(0)]], device const int *job_tc [[buffer(1)]],
+                           device const int *job_y [[buffer(2)]], device const long *tc_off [[buffer(3)]],
+                           device const int *tc_stride [[buffer(4)]], device const int *tc_rw [[buffer(5)]],
+                           device const int *tc_sn [[buffer(6)]], device const int *tc_cas [[buffer(7)]],
+                           device atomic_uint *err [[buffer(8)]], constant RowJobs &J [[buffer(9)]],
+                           threadgroup int *X [[threadgroup(0)]],
+                           uint jb [[threadgroup_position_in_grid]], uint t [[thread_index_in_threadgroup]],
+                           uint nt [[threads_per_threadgroup]])
+{
+    const int tc = job_tc[jb];
+    device int *row = buf + tc_off[tc] + (long)job_y[jb] * tc_stride[tc];
+    const int rw = tc_rw[tc], sn = tc_sn[tc], cas = tc_cas[tc], dn = rw - sn;
+    for (int i = t; i < sn; i += nt) X[cas + 2 * i] = row[i];
+    for (int i = t; i < dn; i += nt) X[1 - cas + 2 * i] = row[sn + i];
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    if (cas == 0) {
+        if (rw > 1) {
+            for (int i = t; i < sn; i += nt) {
+                const int dl = X[2 * (i > 0 ? i - 1 : 0) + 1];
+                const int dr = X[2 * (i < dn ? i : dn - 1) + 1];
+                X[2 * i] = ej53_lo(X[2 * i], dl, dr, err);
+            }
+            threadgroup_barrier(mem_flags::mem_threadgroup);
+            for (int i = t; i < dn; i += nt) {
+                const int sl = X[2 * i];
+                const int sr = X[2 * (i + 1 < sn ? i + 1 : sn - 1)];
+                X[2 * i + 1] = ej53_hi(X[2 * i + 1], sl, sr, err);
+            }
+        }
+    } else {
+        if (rw == 1) {
+            if (t == 0) X[0] = X[0] / 2;
+        } else {
+            for (int i = t; i < sn; i += nt) {
+                const int d0 = X[2 * i];
+                const int d1 = X[2 * (i + 1 < dn ? i + 1 : dn - 1)];
+                X[2 * i + 1] = ej53_lo(X[2 * i + 1], d0, d1, err);
+            }
+            threadgroup_barrier(mem_flags::mem_threadgroup);
+            for (int i = t; i < dn; i += nt) {
+                const int sl = X[2 * (i > 0 ? i - 1 : 0) + 1];
+                const int sr = X[2 * (i < sn ? i : sn - 1) + 1];
+                X[2 * i] = ej53_hi(X[2 * i], sl, sr, err);
+            }
+        }
+    }
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    for (int i = t; i < rw; i += nt) row[i] = X[i];
+}
+
+// one 9/7 lifting step, every position of it in parallel by the threadgroup (threadgroup-memory line)
+static void ej_lift97_tg(threadgroup float *X, int start, int nb, int nother, int other_start, float c, uint t,
+                         uint nt, thread bool &tiny)
+{
+    const int m = min(nb, nother - start);
+    const int imax = min(nb, m);
+    for (int i = t; i < imax; i += nt) {
+        const int j = start + 2 * i;
+        const float l = (i == 0) ? X[other_start] : X[j - 1];
+        const float s = ej_chk(l + X[j + 1], tiny);
+        X[j] = ej_chk(X[j] + ej_chk(s * c, tiny), tiny);
+    }
+    if (t == 0 && m >= 0 && m < nb) {
+        const float c2 = c + c;
+        const int j = start + 2 * m;
+        X[j] = ej_chk(X[j] + ej_chk(X[j - 1] * c2, tiny), tiny);
+    }
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+}
+
+kernel void idwt97_rows_tg(device int *buf [[buffer(0)]], device const int *job_tc [[buffer(1)]],
+                           device const int *job_y [[buffer(2)]], device const long *tc_off [[buffer(3)]],
+                           device const int *tc_stride [[buffer(4)]], device const int *tc_rw [[buffer(5)]],
+                           device const int *tc_sn [[buffer(6)]], device const int *tc_cas [[buffer(7)]],
+                           device atomic_uint *err [[buffer(8)]], constant RowJobs &J [[buffer(9)]],
+                           threadgroup float *X [[threadgroup(0)]],
+                           uint jb [[threadgroup_position_in_grid]], uint t [[thread_index_in_threadgroup]],
+                           uint nt [[threads_per_threadgroup]])
+{
+    const int tc = job_tc[jb];
+    device float *row = (device float *)(buf + tc_off[tc] + (long)job_y[jb] * tc_stride[tc]);
+    const int rw = tc_rw[tc], sn = tc_sn[tc], cas = tc_cas[tc], dn = rw - sn;
+    for (int i = t; i < sn; i += nt) X[cas + 2 * i] = row[i];
+    for (int i = t; i < dn; i += nt) X[1 - cas + 2 * i] = row[sn + i];
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    int a, b;
+    bool run;
+    if (cas == 0) { run = (dn > 0) || (sn > 1); a = 0; b = 1; }
+    else { run = (sn > 0) || (dn > 1); a = 1; b = 0; }
+    bool tiny = false;
+    if (run) {
+        for (int i = t; i < sn; i += nt) X[a + 2 * i] = ej_chk(X[a + 2 * i] * EJ_K, tiny);
+        for (int i = t; i < dn; i += nt) X[b + 2 * i] = ej_chk(X[b + 2 * i] * EJ_TWO_INVK, tiny);
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+        ej_lift97_tg(X, a, sn, dn, b, -EJ_DELTA, t, nt, tiny);
+        ej_lift97_tg(X, b, dn, sn, a, -EJ_GAMMA, t, nt, tiny);
+        ej_lift97_tg(X, a, sn, dn, b, -EJ_BETA, t, nt, tiny);
+        ej_lift97_tg(X, b, dn, sn, a, -EJ_ALPHA, t, nt, tiny);
+    }
+    for (int i = t; i < rw; i += nt) row[i] = X[i];
+    if (tiny) atomic_fetch_or_explicit(err, E_TINY, memory_order_relaxed);
+}
+
+// 9/7 columns, tiled: one threadgroup per (tile component, 32 columns, C97_TY output rows), 32 x 8 threads. The tile
+// and a halo of C97_H interleaved rows on each side are lifted in threadgroup memory; each lifting step can only be
+// computed one row further in from a halo edge than the step before, so after the four steps the tile's own rows
+// are exact. Every sample sees the same operations, operands and order as ej_idwt97_line (opj_v8dwt_decode):
+//   scale: low (parity cas) * K, high * two_invK;   step on parity par: at p < n-1   X[p] += (L + X[p+1]) * c,
+//   L = X[1] at p = 0 else X[p-1];   at p = n-1 (n >= 2)   X[p] += X[p-1] * (c + c).
+// The result goes to tmp at the same place; idwt97_cols_back copies it to buf once every tile has read its rows.
+#define C97_TY 64
+#define C97_H  4
+struct TileJobs {
+    int njobs;
+};
+kernel void idwt97_cols_tiled(device const int *buf [[buffer(0)]], device int *tmp [[buffer(1)]],
+                              device const int *job_tc [[buffer(2)]], device const int *job_x [[buffer(3)]],
+                              device const int *job_y [[buffer(4)]], device const long *tc_off [[buffer(5)]],
+                              device const int *tc_stride [[buffer(6)]], device const int *tc_rw [[buffer(7)]],
+                              device const int *tc_len [[buffer(8)]], device const int *tc_sn [[buffer(9)]],
+                              device const int *tc_cas [[buffer(10)]], device atomic_uint *err [[buffer(11)]],
+                              constant TileJobs &J [[buffer(12)]],
+                              uint2 jb2 [[threadgroup_position_in_grid]], uint2 tid [[thread_position_in_threadgroup]],
+                              uint2 tsz [[threads_per_threadgroup]])
+{
+    threadgroup float S[C97_TY + 2 * C97_H][32];
+    const uint jb = jb2.x;
+    const int tc = job_tc[jb];
+    const int tx = (int)tid.x, ty = (int)tid.y, ny = (int)tsz.y;
+    const int x = job_x[jb] + tx, y0 = job_y[jb];
+    const int n = tc_len[tc], sn = tc_sn[tc], dn = n - sn, cas = tc_cas[tc];
+    const long stride = tc_stride[tc];
+    const int lo = max(y0 - C97_H, 0), hi = min(y0 + C97_TY + C97_H, n);
+    const bool colok = x < tc_rw[tc];
+    device const float *L = (device const float *)(buf + tc_off[tc]) + x;
+    for (int p = lo + ty; p < hi; p += ny) {
+        float v = 0.0f;
+        if (colok) {
+            const int src = (((p - cas) & 1) == 0) ? ((p - cas) >> 1) : (sn + ((p - (1 - cas)) >> 1));
+            v = L[(long)src * stride];
+        }
+        S[p - lo][tx] = v;
+    }
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    const bool run = (cas == 0) ? ((dn > 0) || (sn > 1)) : ((sn > 0) || (dn > 1));
+    bool tiny = false;
+    if (run) {
+        for (int p = lo + ty; p < hi; p += ny)
+            S[p - lo][tx] = ej_chk(S[p - lo][tx] * ((((p - cas) & 1) == 0) ? EJ_K : EJ_TWO_INVK), tiny);
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+        const float cs[4] = { -EJ_DELTA, -EJ_GAMMA, -EJ_BETA, -EJ_ALPHA };
+        for (int s = 0; s < 4; ++s) {
+            const int par = (s & 1) ? (1 - cas) : cas;
+            const float c = cs[s];
+            const int p0 = lo + (((lo & 1) != par) ? 1 : 0);
+            for (int p = p0 + 2 * ty; p < hi; p += 2 * ny) {
+                if ((p == lo && lo > 0) || (p == hi - 1 && hi < n)) continue;      // neighbour outside the window
+                if (p < n - 1) {
+                    const float l = (p == 0) ? S[1][tx] : S[p - lo - 1][tx];
+                    const float sm = ej_chk(l + S[p - lo + 1][tx], tiny);
+                    S[p - lo][tx] = ej_chk(S[p - lo][tx] + ej_chk(sm * c, tiny), tiny);
+                } else {
+                    S[p - lo][tx] = ej_chk(S[p - lo][tx] + ej_chk(S[p - lo - 1][tx] * (c + c), tiny), tiny);
+                }
+            }
+            threadgroup_barrier(mem_flags::mem_threadgroup);
+        }
+    }
+    // every operation is checked, the halo rows' too: a halo value that is not final can only add a decline
+    if (tiny) atomic_fetch_or_explicit(err, E_TINY, memory_order_relaxed);
+    if (!colok) return;
+    device float *T = (device float *)(tmp + tc_off[tc]) + x;
+    const int yend = min(y0 + C97_TY, n);
+    for (int p = y0 + ty; p < yend; p += ny) T[(long)p * stride] = S[p - lo][tx];
+}
+
+kernel void idwt97_cols_back(device int *buf [[buffer(0)]], device const int *tmp [[buffer(1)]],
+                             device const int *job_tc [[buffer(2)]], device const int *job_x [[buffer(3)]],
+                             device const int *job_y [[buffer(4)]], device const long *tc_off [[buffer(5)]],
+                             device const int *tc_stride [[buffer(6)]], device const int *tc_rw [[buffer(7)]],
+                             device const int *tc_len [[buffer(8)]],
+                             uint2 jb2 [[threadgroup_position_in_grid]], uint2 tid [[thread_position_in_threadgroup]],
+                             uint2 tsz [[threads_per_threadgroup]])
+{
+    const uint jb = jb2.x;
+    const int tc = job_tc[jb];
+    const int x = job_x[jb] + (int)tid.x, y0 = job_y[jb];
+    if (x >= tc_rw[tc]) return;
+    const long stride = tc_stride[tc], off = tc_off[tc] + x;
+    const int yend = min(y0 + C97_TY, tc_len[tc]);
+    for (int p = y0 + (int)tid.y; p < yend; p += (int)tsz.y) buf[off + (long)p * stride] = tmp[off + (long)p * stride];
+}

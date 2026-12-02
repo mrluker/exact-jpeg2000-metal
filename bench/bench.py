@@ -1,0 +1,88 @@
+"""Whole-decode times, one image at a time: this library on the GPU against OpenJPEG on all cores and on one.
+
+python -I bench/bench.py --lib <libopenjp2 2.5.4, -ffp-contract=off> --files <bench_files.tsv> --out <json>
+       [--runs 7] [--threads 10]
+
+bench_files.tsv: "set<TAB>path" per line, paths relative to $EJ2K_DATA (exact-gpu-jpeg2000's 117 benchmark files:
+bench/results/20261202_step1/bench_files.tsv). Per file, after one warm-up decode each: the median of --runs
+wall-clock decodes (time.perf_counter around the call, from the file's bytes in memory to the samples in memory):
+- "gpu": _decode.decode (route rule), samples in NumPy arrays over shared memory (no copy needed afterwards);
+- "opj_N": OpenJPEG through ctypes (_openjpeg.decode) with N threads, and with 1 thread.
+Every GPU result is checked against OpenJPEG's (refhash.py) before it is timed; a file the GPU path declines is
+timed as OpenJPEG would decode it and marked "declined". Also recorded: megapixels, bytes per pixel, the route and the
+GPU's own kernel times (command-buffer timestamps).
+"""
+import argparse
+import json
+import os
+import statistics
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "src"))
+sys.path.insert(0, HERE)
+
+import corpus  # noqa: E402
+import refhash  # noqa: E402
+from exact_jpeg2000_metal import _decode, _host, _openjpeg  # noqa: E402
+from exact_jpeg2000_metal._codestream import CodestreamError, Unsupported  # noqa: E402
+
+P = time.perf_counter
+
+
+def timed(fn, runs):
+    fn()                                   # warm-up (compiles, caches the layout, as a later call would find it)
+    ts = []
+    for _ in range(runs):
+        t0 = P()
+        r = fn()
+        ts.append((P() - t0) * 1e3)
+        del r
+    return statistics.median(ts), ts
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lib", required=True)
+    ap.add_argument("--files", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--runs", type=int, default=7)
+    ap.add_argument("--threads", type=int, default=os.cpu_count() or 1)
+    a = ap.parse_args()
+    _openjpeg.load(a.lib)
+    rows = []
+    for line in open(a.files):
+        if not line.strip():
+            continue
+        setname, rel = line.rstrip("\n").split("\t")
+        data = open(os.path.join(corpus.ROOT, rel), "rb").read()
+        ref = _openjpeg.decode(data)
+        px = (ref.x1 - ref.x0) * (ref.y1 - ref.y0)
+        rec = {"set": setname, "file": rel, "bytes": len(data), "mp": round(px / 1e6, 6),
+               "bpp": round(8 * len(data) / px, 4), "ncomp": len(ref.comps)}
+        rec["opj_threads"], rec["opj_all_ms"] = a.threads, round(timed(lambda: _openjpeg.decode(data, threads=a.threads),
+                                                                       a.runs)[0], 3)
+        rec["opj_1_ms"] = round(timed(lambda: _openjpeg.decode(data, threads=1), a.runs)[0], 3)
+        try:
+            img = _decode.decode(data)
+            if refhash.gpu_hash(img) != refhash.ref_hash(ref):
+                raise SystemExit(f"{rel}: GPU samples differ from OpenJPEG; not timing")
+            med, ts = timed(lambda: _decode.decode(data), a.runs)
+            k = _decode.decode(data)
+            rec.update(status="identical", gpu_ms=round(med, 3), route=k.route,
+                       gpu_kernel_ms={x: round(v, 3) for x, v in k.gpu_ms.items()})
+        except (Unsupported, CodestreamError, _host.GpuDeclined) as e:
+            rec.update(status="declined", reason=str(e)[:200], gpu_ms=None)
+        rows.append(rec)
+        print(f"{setname:16s} {rel[-38:]:38s} {rec['mp']:7.2f} MP {rec['bpp']:6.2f} bpp  "
+              f"GPU {rec['gpu_ms'] if rec['gpu_ms'] is not None else float('nan'):9.1f}  "
+              f"OpenJPEG {a.threads}t {rec['opj_all_ms']:9.1f}  1t {rec['opj_1_ms']:9.1f} ms  {rec.get('route', '')}",
+              flush=True)
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    with open(a.out, "w") as fh:
+        json.dump({"runs": a.runs, "threads": a.threads, "files": rows}, fh, indent=1)
+
+
+if __name__ == "__main__":
+    main()

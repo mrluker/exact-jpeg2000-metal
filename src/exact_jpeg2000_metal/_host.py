@@ -34,6 +34,9 @@ ERR_NAMES = {
     13: "a value outside the int32 range where OpenJPEG's own builds or platforms differ (a 5/3 lifting sum, or "
         "a 9/7 sample of exactly 2^31)",
 }
+# Metal only: a 9/7 or ICT float value (the dequantised coefficients included) not zero and below 2^-90
+ERR_NAMES[14] = ("a 9/7 or ICT value below 2^-90 in magnitude (Apple GPUs flush denormal results to zero; OpenJPEG "
+                 "on the CPU keeps them)")
 NONFATAL = 1 << 9
 
 

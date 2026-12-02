@@ -40,6 +40,7 @@ typedef long OPJ_INT64;
 #define MQC_NUMCTXS 19
 #define E_BPNO  (1u << 8)    // as _t2_core.h
 #define E_PTERM (1u << 11)
+#define E_TINY  (1u << 14)   // a dequantised 9/7 value below 2^-90 (see dwt.metal: Apple GPUs flush denormals)
 
 #ifndef T1_CPW
 #define T1_CPW 1
@@ -340,10 +341,16 @@ kernel void T1_KERNEL(
                 // irreversible: OPJ_FLOAT32 tmp = ((OPJ_FLOAT32)(*datap)) * stepsize, stepsize = 0.5f *
                 // band->stepsize (computed on the host); the float's bits go into the int32 tile buffer, as
                 // OpenJPEG does. One rounding for the conversion and one for the product (see the self-check).
+                // The result is checked like every 9/7 value (dwt.metal): not zero and below 2^-90 declines the file.
                 const float st = cb_halfstep[cb];
+                bool tiny = false;
                 for (OPJ_UINT32 j = 0; j < h; ++j)
-                    for (OPJ_UINT32 i = lane; i < w; i += NLW)
-                        tiledp[(long)j * stride + i] = as_type<int>((float)datap[j * w + i] * st);
+                    for (OPJ_UINT32 i = lane; i < w; i += NLW) {
+                        const float fv = (float)datap[j * w + i] * st;
+                        tiny = tiny || (fv != 0.0f && fabs(fv) < 0x1p-90f);
+                        tiledp[(long)j * stride + i] = as_type<int>(fv);
+                    }
+                if (tiny) atomic_fetch_or_explicit(err, E_TINY, memory_order_relaxed);
             }
         }
         T1_WSYNC();               // the scratch is cleared for the next block only after this

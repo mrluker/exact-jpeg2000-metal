@@ -3,8 +3,11 @@
 
 decode(data) returns an Image, or raises Unsupported / CodestreamError / GpuDeclined with a reason; a caller that
 needs OpenJPEG's result for every file falls back to _openjpeg.decode for those (the public API will do it).
-The wavelet plan follows exact-gpu-jpeg2000's _dwt_plan in its simplest form for now: one thread per line, rows
-then columns per level, every tile component with that level in one launch per wavelet and direction.
+The wavelet plan follows exact-gpu-jpeg2000's _dwt_plan: per level, rows then columns, every tile component with
+that level in one launch per wavelet and direction. EJ2KM_DWT=fast (default): rows of up to 8,192 samples in
+threadgroup memory (one threadgroup per row), longer rows one thread each; 5/3 columns one thread each (adjacent
+threads, adjacent columns); 9/7 columns in tiles of 32 x 64 with a halo, copied back. EJ2KM_DWT=lines: one thread
+per line throughout (the first form; the same arithmetic).
 """
 from __future__ import annotations
 
@@ -18,9 +21,9 @@ from . import _host, _metal, _t1
 from ._host import GpuDeclined
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-E_TINY = 1 << 14
-_host.ERR_NAMES.setdefault(14, "a 9/7 or ICT value below 2^-90 in magnitude (Apple GPUs flush denormal results to "
-                               "zero; OpenJPEG on the CPU keeps them)")
+E_TINY = 1 << 14              # _host.ERR_NAMES[14]
+DWT_MODE = os.environ.get("EJ2KM_DWT", "fast")
+ROW_TG_MAX = 8192             # samples of a row in 32 KB of threadgroup memory
 
 _lib = None
 _lock = threading.Lock()
@@ -95,6 +98,7 @@ def _idwt(cmd, prep, out, tmp, err):
         return
     lib = library()
     k53, k97 = lib.kernel("idwt53_lines"), lib.kernel("idwt97_lines")
+    fast = DWT_MODE != "lines"
     numres = g.tc["numres"]
     is_float = g.tc["transform"] == 0
     rx0, ry0, rx1, ry1 = (g.res[k] for k in ("x0", "y0", "x1", "y1"))
@@ -117,6 +121,37 @@ def _idwt(cmd, prep, out, tmp, err):
                 m = live & (is_float[sel0] == flt)
                 sel = sel0[m]
                 if not len(sel):
+                    continue
+                if fast and not vertical:
+                    small = rw[m] <= ROW_TG_MAX
+                    if small.any():
+                        job_tc, job_y = _jobs(sel[small], rh[m][small])
+                        mrw = int(rw[m][small].max())
+                        nthr = min(256, max(32, ((mrw // 2 + 31) // 32) * 32))
+                        kt = lib.kernel("idwt97_rows_tg" if flt else "idwt53_rows_tg")
+                        cmd.dispatch(kt, [out, _i32(job_tc), _i32(job_y), d_off, d_stride, d["rw"], d["hsn"],
+                                          d["hc"], err], (len(job_tc),), (nthr,),
+                                     args=np.int32(len(job_tc)).tobytes(), by_groups=True,
+                                     tg_memory=-(-4 * mrw // 16) * 16)
+                    sel = sel[~small]
+                    m = m.copy()
+                    m[m] = ~small
+                    if not len(sel):
+                        continue
+                if fast and vertical and flt:
+                    ncx, ncy = (rw[m] + 31) // 32, (rh[m] + 63) // 64
+                    nt_ = ncx * ncy
+                    job_tc, t_in = _jobs(sel, nt_)
+                    rep_ncx = np.repeat(ncx, nt_)
+                    jx, jy = 32 * (t_in % rep_ncx), 64 * (t_in // rep_ncx)
+                    nj = len(job_tc)
+                    bt, bx, by = _i32(job_tc), _i32(jx), _i32(jy)
+                    cmd.dispatch(lib.kernel("idwt97_cols_tiled"),
+                                 [out, tmp, bt, bx, by, d_off, d_stride, d["rw"], d["rh"], d["vsn"], d["vc"], err],
+                                 (nj,), (32, 8), args=np.int32(nj).tobytes(), by_groups=True)
+                    cmd.dispatch(lib.kernel("idwt97_cols_back"),
+                                 [out, tmp, bt, bx, by, d_off, d_stride, d["rw"], d["rh"]],
+                                 (nj,), (32, 8), by_groups=True)
                     continue
                 job_tc, job_k = _jobs(sel, (rw if vertical else rh)[m])
                 nj = len(job_tc)
@@ -165,19 +200,27 @@ def _raise_on(err):
         raise GpuDeclined("; ".join(names))
 
 
-def decode(data: bytes, route: str | None = None, dtype: str = "narrow") -> Image:
+def decode(data: bytes, route: str | None = None, dtype: str = "narrow", _before_t1=None, _after_t1=None) -> Image:
+    """_before_t1(prep, t2) and _after_t1(prep, out_buffer): test hooks only (tests/test_tiny.py), to change the
+    step sizes or Tier-1's output and see the guards act."""
     prep = _host.prepare(data)
     t2 = _host.tier2(prep)
     g = prep.g
     rt = route or t1_route(prep, t2)
+    if _before_t1 is not None:
+        _before_t1(prep, t2)
     out, e1, ms1 = _t1.decode(prep, t2, rt)
     _raise_on(e1)
+    if _after_t1 is not None:
+        _after_t1(prep, out)
     err = _metal.Buffer(4)
     tmp = _metal.Buffer(4 * max(int(g.out_size), 1))
     cmd = _metal.Command()
     _idwt(cmd, prep, out, tmp, err)
-    dst, layout = _finish(cmd, prep, out, err, dtype)
     ms2 = cmd.end()
+    cmd = _metal.Command()
+    dst, layout = _finish(cmd, prep, out, err, dtype)
+    ms3 = cmd.end()
     _raise_on(int(err.array(np.uint32, 1)[0]))
     C = prep.comp
     comps = [dst.array(dt, h * w, off).reshape(h, w) for off, dt, h, w in layout]
@@ -185,4 +228,4 @@ def decode(data: bytes, route: str | None = None, dtype: str = "narrow") -> Imag
                  w=int(C["w"][c]), h=int(C["h"][c]), prec=int(C["prec"][c]), sgnd=int(C["sgnd"][c]))
             for c in range(len(layout))]
     x0, y0, x1, y1 = prep.image_box[0]
-    return Image(comps, info, x0, y0, x1, y1, route=rt, gpu_ms={"t1": ms1, "dwt_finish": ms2})
+    return Image(comps, info, x0, y0, x1, y1, route=rt, gpu_ms={"t1": ms1, "dwt": ms2, "finish": ms3})

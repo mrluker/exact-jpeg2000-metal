@@ -91,7 +91,8 @@ class _Handle:
         self.ptr = ptr
 
     def __del__(self):
-        p, self.ptr = self.ptr, None
+        p = getattr(self, "ptr", None)
+        self.ptr = None
         if p and _lib is not None:
             _lib.ejm_release(p)
 

@@ -7,6 +7,11 @@ code-block in opj_tcd_init_tile's order (component, resolution, band, precinct, 
 uint32: tile, comp, res, band, precinct, cblk, numbps, numsegs, real_num_segs, numchunks, then per segment
 (numsegs of them) len, numpasses, real_num_passes, then the byte count of its chunks and the chunks' bytes.
 Bands with no precinct array (empty) write nothing.
+
+When $OPJ_T1DUMP names a file, opj_tcd_decode_tile appends after Tier-1 (before the inverse wavelet), per tile
+component: tile, comp, width, height (uint32), then the tile component's buffer (width x height int32, row by row:
+the coefficients in OpenJPEG's subband layout; for a 9/7 component the bits of the dequantised floats).
+Whole-tile decoding only (no reduce, no area).
 """
 import shutil
 import sys
@@ -21,6 +26,9 @@ body = text[start:end]
 marker = "/* FIXME _ProfStop(PGROUP_T2); */"
 assert body.count(marker) == 1
 body = body.replace(marker, "opj_t2dump_tile(p_tcd);")
+marker = "/* FIXME _ProfStop(PGROUP_T1); */"
+assert body.count(marker) == 1
+body = body.replace(marker, "opj_t1dump_tile(p_tcd);")
 helper = r'''
 #include <stdlib.h>
 static void opj_t2dump_u32(FILE *f, OPJ_UINT32 v)
@@ -82,6 +90,32 @@ static void opj_t2dump_tile(opj_tcd_t *p_tcd)
                     }
                 }
             }
+        }
+    }
+    fclose(f);
+}
+static void opj_t1dump_tile(opj_tcd_t *p_tcd)
+{
+    const char *path = getenv("OPJ_T1DUMP");
+    FILE *f;
+    OPJ_UINT32 compno;
+    opj_tcd_tile_t *tile = p_tcd->tcd_image->tiles;
+    if (path == NULL || path[0] == 0 || !p_tcd->whole_tile_decoding) {
+        return;
+    }
+    f = fopen(path, "ab");
+    if (f == NULL) {
+        return;
+    }
+    for (compno = 0; compno < tile->numcomps; ++compno) {
+        opj_tcd_tilecomp_t *tilec = &tile->comps[compno];
+        OPJ_UINT32 w = (OPJ_UINT32)(tilec->x1 - tilec->x0), h = (OPJ_UINT32)(tilec->y1 - tilec->y0);
+        opj_t2dump_u32(f, p_tcd->tcd_tileno);
+        opj_t2dump_u32(f, compno);
+        opj_t2dump_u32(f, w);
+        opj_t2dump_u32(f, tilec->data ? h : 0);
+        if (tilec->data) {
+            fwrite(tilec->data, 4, (size_t)w * h, f);
         }
     }
     fclose(f);

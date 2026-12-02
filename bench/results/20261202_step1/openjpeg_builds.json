@@ -1,0 +1,3403 @@
+{
+ "reference": "OpenJPEG 2.5.4 as built for exact-gpu-jpeg2000 (MSVC, x86-64, no FMA)",
+ "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+ "gate_files": 1148,
+ "builds": {
+  "strict": {
+   "flags": "-O3 -DNDEBUG -ffp-contract=off",
+   "fma_instructions": 0,
+   "files": 1148,
+   "identical": 1148,
+   "different": 0,
+   "different_with_97": 0,
+   "ok_status_differs": 0,
+   "different_files": []
+  },
+  "default": {
+   "flags": "-O3 -DNDEBUG (CMake Release on AppleClang)",
+   "fma_instructions": 92,
+   "files": 1148,
+   "identical": 674,
+   "different": 474,
+   "different_with_97": 472,
+   "ok_status_differs": 0,
+   "different_files": [
+    {
+     "set": "conformance",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/p0_04.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "conformance",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/p0_05.j2k",
+     "transform": [
+      0,
+      1
+     ]
+    },
+    {
+     "set": "conformance",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/p0_06.j2k",
+     "transform": [
+      0,
+      1
+     ]
+    },
+    {
+     "set": "conformance",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/p1_02.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "conformance",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/p1_03.j2k",
+     "transform": [
+      0,
+      1
+     ]
+    },
+    {
+     "set": "conformance",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/p1_04.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "conformance",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/p1_05.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "conformance",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/subsampling_1.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "conformance",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/subsampling_2.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "conformance",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/zoo1.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "conformance",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/zoo2.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/4241ac039aba57e6a9c948d519d94216_asan_heap-oob_14650f2_7469_602.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/CT_Phillips_JPEG2K_Decompr_Problem.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/Marrin.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/_00042.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/buxI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/db11217111510058.jp2",
+     "transform": null
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/file409752.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue134.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue135.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue142.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue188_beach_64bitsbox.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue205.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue206_image-000.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue208.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue211.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue228.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue559-eci-090-CIELab.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue559-eci-091-CIELab.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/kodak_2layers_lrcp.j2c",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/tnsot_zero.jp2",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "nonregression",
+     "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/htj2k/Bretagne1_ht_lossy.j2k",
+     "transform": null
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/CT1_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/CT2_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/MG1_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/MR1_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/MR2_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/MR3_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/MR4_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/RG1_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/RG2_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/RG3_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/SC1_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/US1_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/VL1_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/VL2_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/VL3_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/VL4_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/VL5_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/VL6_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "medical",
+     "file": "nema-j2k/XA1_J2KI.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/bpp/Y-rgb8/r12.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/bpp/Y-rgb8/r16.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/bpp/Y-rgb8/r2.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/bpp/Y-rgb8/r24.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/bpp/Y-rgb8/r3.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/bpp/Y-rgb8/r32.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/bpp/Y-rgb8/r4.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/bpp/Y-rgb8/r48.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/bpp/Y-rgb8/r6.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/bpp/Y-rgb8/r64.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/bpp/Y-rgb8/r8.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/big_building.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/big_tree.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/bridge.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/cathedral.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/fireworks.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/flower_foveon.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/hdr.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/leaves_iso_1600.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/leaves_iso_200.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/nightshot_iso_100.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/nightshot_iso_1600.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/ladder/ladder-Y-rgb8/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/sizes/Y-rgb8/0.0625MP.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/sizes/Y-rgb8/0.125MP.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/sizes/Y-rgb8/0.25MP.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/sizes/Y-rgb8/0.5MP.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/sizes/Y-rgb8/16MP.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/sizes/Y-rgb8/1MP.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/sizes/Y-rgb8/2MP.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/sizes/Y-rgb8/4MP.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/sizes/Y-rgb8/8MP.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/tiny/Y-default/129x64.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/tiny/Y-default/257x255.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-yuv422-tiles/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-yuv422-tiles/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-yuv422-tiles/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-gray12/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-gray12/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-gray12/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M2-reset/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M2-reset/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M2-reset/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M5-bypass-termall/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M5-bypass-termall/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M5-bypass-termall/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-prec-rpcl/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-prec-rpcl/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-prec-rpcl/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-prec-pcrl/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-prec-pcrl/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-prec-pcrl/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M63-all/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M63-all/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M63-all/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-nomct/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-nomct/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-nomct/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M4-termall/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M4-termall/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M4-termall/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-tiles512/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-tiles512/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-tiles512/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-n9/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-n9/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-n9/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-gray16-tiles/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-gray16-tiles/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-gray16-tiles/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-offset/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-offset/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-offset/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-sop-eph/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-sop-eph/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-sop-eph/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cb4x4/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cb4x4/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cb4x4/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M8-vsc/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M8-vsc/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M8-vsc/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M16-pterm/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M16-pterm/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M16-pterm/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-ga8/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-ga8/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-ga8/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cb16/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cb16/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cb16/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-layers7/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-layers7/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-layers7/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-yuv420/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-yuv420/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-yuv420/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-signed16/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-signed16/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-signed16/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-plt-tlm/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-plt-tlm/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-plt-tlm/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-rgb16/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-rgb16/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-rgb16/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-roi/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-roi/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-roi/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-gray8/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-gray8/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-gray8/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-gray16/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-gray16/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-gray16/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-layers/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-layers/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-layers/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-M63/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-M63/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-M63/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cb256x16/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cb256x16/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cb256x16/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M32-segsym/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M32-segsym/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M32-segsym/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-rgba8/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-rgba8/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-rgba8/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-n2/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-n2/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-n2/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-rlcp-layers/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-rlcp-layers/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-rlcp-layers/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-q40/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-q40/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-q40/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-c5/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-c5/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-c5/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cb1024x4/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cb1024x4/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cb1024x4/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-nomct/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-nomct/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-nomct/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-default/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-default/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-default/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cprl/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cprl/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-cprl/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-rgb12/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-rgb12/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-rgb12/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-default/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-default/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-default/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-tiles-prec/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-tiles-prec/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-tiles-prec/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-tiles-odd/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-tiles-odd/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-tiles-odd/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M1-bypass/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M1-bypass/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y9-M1-bypass/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-gray16/artificial.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-gray16/deer.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/matrix/Y-gray16/spider_web.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/00.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/01.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/02.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/03.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/04.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/05.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/06.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/07.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/08.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/09.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/10.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/11.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/12.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/13.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/15.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/16.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/17.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/18.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/19.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/20.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/21.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/22.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/23.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/24.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/25.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/26.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/27.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/28.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/29.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/30.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/31.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/32.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/33.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/35.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/36.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/37.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/38.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/39.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/40.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/41.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/42.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/43.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/44.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/45.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/46.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/47.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/48.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/49.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/50.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/51.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/52.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/53.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/54.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/55.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/56.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/57.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/58.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/59.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/60.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/61.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/62.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.25MP/63.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/00.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/01.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/02.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/03.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/04.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/05.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/06.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/07.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/08.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/09.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/10.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/11.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/12.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/13.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/14.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/15.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/16.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/17.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/18.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/19.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/20.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/21.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/22.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/23.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/24.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/25.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/26.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/27.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/28.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/29.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/30.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/31.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/32.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/33.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/34.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/35.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/36.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/37.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/38.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/39.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/40.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/41.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/42.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/43.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/44.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/45.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/46.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/47.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/48.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/49.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/50.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/51.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/52.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/53.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/54.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/55.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/56.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/57.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/58.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/59.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/60.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/61.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/62.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/4MP/63.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/00.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/01.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/02.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/03.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/04.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/05.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/06.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/07.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/08.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/09.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/10.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/11.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/12.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/13.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/14.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/15.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/16.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/17.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/18.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/19.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/20.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/21.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/22.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/23.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/24.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/25.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/26.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/27.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/28.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/29.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/30.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/31.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/32.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/33.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/34.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/35.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/36.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/37.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/38.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/39.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/40.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/41.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/42.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/43.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/44.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/45.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/46.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/47.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/48.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/49.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/50.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/51.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/52.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/53.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/54.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/55.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/56.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/57.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/58.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/59.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/60.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/61.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/62.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/1MP/63.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/00.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/01.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/02.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/03.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/04.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/05.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/06.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/07.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/08.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/09.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/10.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/11.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/12.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/13.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/15.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/16.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/17.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/18.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/19.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/20.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/21.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/22.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/23.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/24.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/25.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/26.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/27.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/29.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/30.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/31.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/32.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/33.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/35.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/36.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/37.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/38.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/39.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/40.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/41.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/43.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/44.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/45.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/46.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/47.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/48.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/49.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/50.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/51.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/52.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/53.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/54.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/55.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/56.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/57.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/58.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/59.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/60.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/61.j2k",
+     "transform": [
+      0
+     ]
+    },
+    {
+     "set": "generated",
+     "file": "generated/batchset/Y-rgb8/0.0625MP/63.j2k",
+     "transform": [
+      0
+     ]
+    }
+   ]
+  }
+ },
+ "datasets_made_with_first_build": {
+  "generated": {
+   "files": 893,
+   "equal": 893,
+   "different": 0,
+   "different_lossy": 0,
+   "missing": 0
+  },
+  "sentinel2": {
+   "files": 64,
+   "equal": 64,
+   "different": 0,
+   "different_lossy": 0,
+   "missing": 0
+  },
+  "medical-series": {
+   "files": 2450,
+   "equal": 2450,
+   "different": 0,
+   "different_lossy": 0,
+   "missing": 0
+  },
+  "heritage-loc": {
+   "files": 48,
+   "equal": 48,
+   "different": 0,
+   "different_lossy": 0,
+   "missing": 0
+  },
+  "heritage-ia": {
+   "files": 356,
+   "equal": 356,
+   "different": 0,
+   "different_lossy": 0,
+   "missing": 0
+  },
+  "conformance": {
+   "files": 57,
+   "equal": 57,
+   "different": 0,
+   "different_lossy": 0,
+   "missing": 0
+  },
+  "nonregression": {
+   "files": 153,
+   "equal": 153,
+   "different": 0,
+   "different_lossy": 0,
+   "missing": 0
+  },
+  "wg04": {
+   "files": 40,
+   "equal": 40,
+   "different": 0,
+   "different_lossy": 0,
+   "missing": 0
+  }
+ }
+}

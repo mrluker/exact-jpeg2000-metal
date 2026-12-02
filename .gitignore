@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.dylib
+*.so
+/build/
+*.egg-info/
+/data/
+/downloads/
+*.log
+.DS_Store

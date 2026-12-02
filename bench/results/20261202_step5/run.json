@@ -1,0 +1,82 @@
+{
+ "chip": "Apple M4",
+ "cpu_cores": 10,
+ "performance_cores": 4,
+ "efficiency_cores": 6,
+ "memory_bytes": 17179869184,
+ "machine": "arm64",
+ "python": "3.13.18",
+ "clang": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+ "device": {
+  "metal": true,
+  "device": {
+   "name": "Apple M4",
+   "apple_family": 9,
+   "metal3": true,
+   "unified_memory": true,
+   "max_threadgroup_memory": 32768,
+   "max_threads_per_threadgroup": 1024,
+   "recommended_max_working_set": 12713115648,
+   "max_buffer_length": 9534832640
+  },
+  "environment": {
+   "macos_version": "26.5.2",
+   "macos_build": "25F84",
+   "metal_framework": "373002000000000",
+   "mtl_compiler": [
+    "32023:373002000000000",
+    "32024:373002000000000",
+    "Current:373002000000000"
+   ],
+   "agx_compiler": "351002000000000",
+   "bridge_abi": 1,
+   "gpu": "Apple M4",
+   "apple_family": 9,
+   "check_source": "9e53a7f3250b5ec6"
+  }
+ },
+ "self_check": {
+  "ok": true,
+  "cases": 65536,
+  "differences": {
+   "lift": 0,
+   "lift_edge": 0,
+   "scale_K": 0,
+   "scale_two_invK": 0,
+   "ict_r": 0,
+   "ict_g": 0,
+   "ict_b": 0,
+   "dequant": 0,
+   "denormal": 470,
+   "add_sub": 0,
+   "divide": 0,
+   "rint_ties": 0,
+   "rint": 0
+  },
+  "failed_ops": [],
+  "denormal_cases": 470,
+  "denormals_flushed": 470,
+  "denormals_kept": 0,
+  "seconds": 0.02,
+  "environment": {
+   "macos_version": "26.5.2",
+   "macos_build": "25F84",
+   "metal_framework": "373002000000000",
+   "mtl_compiler": [
+    "32023:373002000000000",
+    "32024:373002000000000",
+    "Current:373002000000000"
+   ],
+   "agx_compiler": "351002000000000",
+   "bridge_abi": 1,
+   "gpu": "Apple M4",
+   "apple_family": 9,
+   "check_source": "9e53a7f3250b5ec6"
+  },
+  "key": "6dff7ac3d320c334d78c6531253d7d95724aa9b1b43f6221a488327a2fb1e13b",
+  "cached": false
+ },
+ "commit": "dbeeb471f8d228831ac3262a519e8327799bd390",
+ "tree_clean": true,
+ "note": "validation of the code at the parent commit: bench/validate.sh"
+}

@@ -9,6 +9,6 @@ First public release: decoding.
   `-ffp-contract=off`) either way. A file the GPU path cannot reproduce goes to OpenJPEG.
 - `decode_batch()`: many files at once, shared between the GPU and OpenJPEG on the CPU cores.
 - `self_check()`: the GPU float arithmetic check, cached per macOS build, GPU and Metal compiler.
-- The CPU route refuses an OpenJPEG library that does not decode like the reference build (Homebrew's, for one)
+- The CPU route refuses an OpenJPEG library that does not decode like the reference build (a build that fuses multiply-adds, as Apple clang does by default)
   unless `EJ2K_ALLOW_NONREFERENCE_OPENJPEG=1`.
 - Gates, fuzzing, benchmarks against OpenJPEG and Apple ImageIO, and `bench/reproduce.py` to run them all again.

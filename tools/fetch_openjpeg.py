@@ -36,7 +36,13 @@ def main():
             sys.exit(f"{src['url']}: size or SHA-256 differs from bench/sources.json (kept as {path}.bad)")
     with tarfile.open(path) as t:
         top = t.getnames()[0].split("/")[0]
-        t.extractall(dest, filter="data")
+        if hasattr(tarfile, "data_filter"):         # Python 3.12, and 3.10.12 / 3.11.4 on: refuse unsafe members
+            t.extractall(dest, filter="data")
+        else:                                       # older: the archive's SHA-256 is checked above; still refuse
+            for m in t.getmembers():                # absolute paths, "..", links and devices
+                if m.name.startswith("/") or ".." in m.name.split("/") or not (m.isfile() or m.isdir()):
+                    sys.exit(f"{path}: unexpected member {m.name!r}")
+            t.extractall(dest)
     print(os.path.join(dest, top))
 
 

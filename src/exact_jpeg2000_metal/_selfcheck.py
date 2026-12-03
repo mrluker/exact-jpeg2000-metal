@@ -165,7 +165,7 @@ def run(use_cache: bool = True) -> dict:
             and os.environ.get("EJ2KM_SELFCHECK") != "always":
         return dict(_in_process[1], cached=True)
     rep = _run(use_cache)
-    if use_cache:
+    if use_cache and not rep.get("transient"):
         _in_process = (path, rep)
     return rep
 
@@ -188,7 +188,9 @@ def _run(use_cache: bool) -> dict:
     try:
         rep = compare(*run_on_gpu(0))
     except _metal.MetalError as e:
-        rep = {"ok": False, "why": str(e)}
+        # a GPU failure is not a finding about the arithmetic: lossy files go to OpenJPEG for now, and nothing is
+        # kept, on disk or in this process, so the next lossy decode checks again
+        return {"ok": False, "why": str(e), "environment": env, "key": key, "cached": False, "transient": True}
     rep["seconds"] = round(time.perf_counter() - t0, 3)
     rep["environment"] = env
     rep["key"] = key

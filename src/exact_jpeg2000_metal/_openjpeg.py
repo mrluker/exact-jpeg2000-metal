@@ -71,11 +71,14 @@ def load(path: str | None = None):
         if _lib is not None and path is None:
             return _lib
         err = None
+        env = os.environ.get("EJ2K_OPENJPEG")
         for cand in ([path] if path else _candidates()):
             try:
                 lib = C.CDLL(cand)
                 break
             except OSError as e:
+                if not path and env and cand == env:     # the library asked for by name: never another silently
+                    raise OSError(f"EJ2K_OPENJPEG={env!r} could not be loaded: {e}") from e
                 err = e
         else:
             raise OSError(f"libopenjp2 not found (set EJ2K_OPENJPEG to its path): {err}")
@@ -161,7 +164,7 @@ def require_reference():
         raise NotReference(
             f"libopenjp2 {rep['version']} does not decode like OpenJPEG {REFERENCE_VERSION} built with "
             f"-ffp-contract=off (probes differing: {rep['differ'] or 'none, but the version differs'}). A build "
-            f"that fuses multiply-adds (Apple clang's default, so Homebrew's) gives other lossy samples. Build the "
+            f"that fuses multiply-adds (Apple clang's default) gives other lossy samples. Build the "
             f"reference with tools/openjpeg/build.sh <openjpeg-2.5.4 source> <out> -ffp-contract=off and set "
             f"EJ2K_OPENJPEG to its libopenjp2.7.dylib, or set EJ2K_ALLOW_NONREFERENCE_OPENJPEG=1 to accept "
             f"that library's samples.")

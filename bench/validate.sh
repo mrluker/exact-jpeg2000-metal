@@ -34,10 +34,11 @@ for t in tests/test_*.py; do
   if env EJ2K_OPENJPEG="$LIB" EJ2K_OPENJPEG_DEFAULT="${EJ2K_OPENJPEG_DEFAULT:-}" "$PY" "$t" > "$OUT/test.txt" 2>&1; then echo "test $(basename "$t"): ok ($(grep -c '^ok' "$OUT/test.txt") tests)"
   else echo "test $(basename "$t"): FAILED"; tail -5 "$OUT/test.txt"; fi
 done
-fuzz() {   # name, seed, t1 (or empty), extra env...
-  local name=$1 seed=$2 t1=$3; shift 3
+fuzz() {   # name, seed, t1 (or empty), one VAR=value, extra fuzz.py arguments...
+  local name=$1 seed=$2 t1=$3 envv=$4; shift 4
   local extra=(); [ -n "$t1" ] && extra=(--t1 "$t1")
-  env "$@" "$PY" -I bench/fuzz.py --seeds "$SEEDS" --cases 10000 --seed "$seed" --workers 2 --lib "$LIB" \
+  extra+=("$@")
+  env "$envv" EJ2K_OPENJPEG="$LIB" "$PY" -I bench/fuzz.py --seeds "$SEEDS" --cases 10000 --seed "$seed" --workers 2 --lib "$LIB" \
       ${extra[@]+"${extra[@]}"} --out "$OUT/fuzz/fuzz_$name.json" > "$OUT/fuzz/fuzz_$name.txt" 2>&1
   echo "fuzz $name (seed $seed, t1 ${t1:-rule}): $(tail -1 "$OUT/fuzz/fuzz_$name.txt")"
 }
@@ -49,6 +50,8 @@ fuzz dwtlines 285 "" EJ2KM_DWT=lines
 fuzz t1wpb8 286 wpb8 X=1
 fuzz t1shared 287 shared X=1
 fuzz native2 288 "" X=1
+fuzz api 289 "" X=1 --api decode                      # the public decode(prefer="gpu")
+fuzz apibatch 290 "" EJ2KM_POISON=1 --api batch       # decode_batch, the case between two known-good files, poisoned
 F=$DATA/generated
 "$PY" -I bench/concurrency_gate.py --lib "$LIB" --out "$OUT/concurrency.json" --threads 4 --rounds 3 \
     $F/sizes/Y-rgb8/4MP.j2k $F/sizes/Y-rgb8/2MP.j2k $F/sizes/Y-rgb8/1MP.j2k $F/sizes/L-rgb8/1MP.j2k \

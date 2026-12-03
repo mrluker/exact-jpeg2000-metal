@@ -43,6 +43,7 @@ on a machine running nothing else. They depend on the machine; the counts of ide
 | won-opj-open | 25/77 | open files where `decode()` is faster than OpenJPEG on all cores | `bench.json` |
 | won-imageio-open | 77/77 | open files where `decode()` is faster than Apple ImageIO / open files ImageIO decodes | `bench.json` |
 | median-vs-opj-open | 1.024 | median over the open files of `decode()`'s time / OpenJPEG's on all cores | `bench.json` |
+| held-out-open | 39 / 38 / 12/38 / 1.023 | open benchmark files in the half the crossover table was fitted on / held out / held-out files where `decode()` is faster than OpenJPEG on all cores / `decode()`'s median ratio to OpenJPEG on them | `bench.json`, `bench/results/20261202_crossover/times.json` |
 | median-vs-imageio-open | 0.136 | median over the open files of `decode()`'s time / ImageIO's | `bench.json` |
 | worst-vs-opj-open | 1.133 | largest ratio of `decode()`'s time to OpenJPEG's on all cores, open files | `bench.json` |
 | median-idle-vs-opj-open | 1.007 | the same median, each decoded once after 1 s idle (median of 3 such), the way a program that decodes a file now and then sees it | `bench.json` |

@@ -4,7 +4,7 @@ floating-point contraction (-ffp-contract=off, or MSVC / x86-64 without FMA): ev
 decode(data) decodes one file on the GPU when that is faster and the GPU path reproduces the file, else with
 OpenJPEG itself (libopenjp2, found as _openjpeg.load describes: $EJ2K_OPENJPEG, next to this package, or the system's
 search path; for the same lossy samples it must be built without floating-point contraction). The result says
-which side decoded it and why. Work in progress: no release yet.
+which side decoded it and why.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-__version__ = "0.0.1"
+__version__ = "0.1.0"
 __all__ = ["decode", "decode_batch", "Image", "DecodeError", "self_check", "device_report"]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -114,6 +114,8 @@ def decode(data: bytes, dtype: str = "narrow", prefer: str = "auto", threads: in
         img = _decode.decode(data, dtype=dtype, _pre=(prep, t2))
     except (Unsupported, _host.GpuDeclined) as e:
         return _cpu(data, dtype, threads, f"declined: {e}")
+    except _metal.MetalError as e:          # a GPU failure (allocation, command buffer): OpenJPEG decodes the file
+        return _cpu(data, dtype, threads, f"GPU error: {e}")
     return Image(img.components, img.info, img.x0, img.y0, img.x1, img.y1, path="gpu", route=img.route)
 
 
@@ -121,7 +123,8 @@ _model = None
 _gpu_min = None
 # decode_batch counts each GPU estimate as this many times itself (1: as estimated; 1.5 and 2 were measured and
 # lost more on the large lossless batches than they gained on series of small slices); EJ2KM_GPU_MARGIN overrides it
-GPU_MARGIN = float(os.environ.get("EJ2KM_GPU_MARGIN", "1.0"))
+from . import _env  # noqa: E402
+GPU_MARGIN = _env.num("EJ2KM_GPU_MARGIN", 1.0, float, 0.01, 100.0)
 # a file whose header-only estimate on one CPU thread is below this goes to the CPU without Tier-2 planning: a GPU
 # decode takes a few milliseconds at the least, and planning (Tier-2) costs about 0.1 ms a file, which a series of
 # small slices pays hundreds of times before any decode starts
@@ -176,10 +179,11 @@ def _plan_header(data, prefer):
 def _plan_tier2(data, prep):
     """A GPU candidate's Tier-2 plan: (gpu_ok, est_gpu_ms, est_cpu1_ms, (prep, t2), why)."""
     from . import _host
+    from ._codestream import Unsupported
     model, _ = _load_model()
     try:
         t2 = _host.tier2(prep)
-    except _host.GpuDeclined as e:
+    except (Unsupported, _host.GpuDeclined) as e:
         return False, 0.0, 0.0, None, f"declined: {e}"
     lossless = int(bool((prep.g.tc["transform"] == 1).all()))
     L = lambda v: math.log(max(v, 1))                                     # noqa: E731
@@ -204,14 +208,20 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
     The GPU thread, once its queue is empty and planning done, helps with the CPU queue from the smallest end. A
     file the GPU path declines after all is decoded by OpenJPEG on the GPU thread, once. The estimates only share
     the work out: the samples never depend on them. prefer="gpu": every file the GPU path may take goes to the GPU
-    (no early stop); prefer="cpu": OpenJPEG only."""
+    (no early stop); prefer="cpu": OpenJPEG only.
+
+    Failures: a file OpenJPEG rejects comes back as its DecodeError. A GPU failure on a file (MetalError) or a failure
+    while planning sends the file to OpenJPEG. Anything else a worker raises (NotReference: the OpenJPEG library is
+    not the reference; OSError: no libopenjp2) is raised by decode_batch once every thread has stopped; it never
+    returns a list with a missing entry."""
     import bisect
     import heapq
-    from . import _decode, _host
+    from . import _decode, _host, _metal
     from ._codestream import Unsupported
     if prefer not in ("auto", "gpu", "cpu"):
         raise ValueError(f"prefer must be 'auto', 'gpu' or 'cpu', not {prefer!r}")
     datas = [bytes(d) for d in datas]
+    fatal = []                      # what a thread raised that is not a file's own result (re-raised after join)
     n = len(datas)
     nw = max(1, (os.cpu_count() or 2) - 1) if cpu_workers is None else max(0, int(cpu_workers))
     order = sorted(range(n), key=lambda i: -len(datas[i]))        # largest first, by coded size (free to know)
@@ -223,10 +233,14 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
     state = {"planning": True}
 
     def cpu_one(i, reason):
+        if fatal:                   # the library failed for an earlier file: it would fail again; stop early
+            return
         try:
             out[i] = _cpu(datas[i], dtype, 1, reason)
         except DecodeError as e:
             out[i] = e
+        except BaseException as e:  # NotReference, OSError, ...: not this file's result; raised after join
+            fatal.append(e)
 
     def take_cpu(largest):
         with cv:
@@ -237,7 +251,10 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
                     return None
                 cv.wait()
 
+    placed = set()                  # files the planner has sent to a queue
+
     def to_cpu(i, w):
+        placed.add(i)
         why[i] = w
         bisect.insort(cpu_q, (len(datas[i]), i))
 
@@ -249,6 +266,7 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
         loads = [0.0] * max(nw, 1)
         gpu_load = 0.0
         run = 0
+        k = 0
         try:
             for k, i in enumerate(order):
                 if prefer == "auto" and run >= BATCH_STOP_AFTER:
@@ -270,6 +288,7 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
                 with cv:
                     if ok and (prefer == "gpu" or nw == 0 or (tg < tc and gpu_load + tg <= loads[0] + tc)):
                         gpu_q.append((i, pre))
+                        placed.add(i)
                         gpu_load += tg
                         run = 0
                     else:
@@ -277,6 +296,12 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
                         to_cpu(i, w)
                         heapq.heapreplace(loads, loads[0] + (tc if ok else cpu_h))
                     cv.notify_all()
+        except BaseException as e:  # a planning failure: this file and every one not yet planned go to OpenJPEG
+            with cv:
+                for j in order[k:]:
+                    if j not in placed:
+                        to_cpu(j, f"planning failed: {type(e).__name__}: {e}")
+                cv.notify_all()
         finally:
             with cv:
                 state["planning"] = False
@@ -300,6 +325,10 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
                                route=img.route)
             except (Unsupported, _host.GpuDeclined) as e:
                 cpu_one(i, f"declined: {e}")
+            except _metal.MetalError as e:      # a GPU failure: OpenJPEG decodes the file
+                cpu_one(i, f"GPU error: {e}")
+            except BaseException as e:
+                fatal.append(e)
         while (i := take_cpu(False)) is not None:
             cpu_one(i, why[i] or "the CPU finishes it sooner in this batch")
 
@@ -309,6 +338,10 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
         t.start()
     for t in ts:
         t.join()
+    if fatal:
+        raise fatal[0]
+    if any(o is None for o in out):         # cannot happen: every file is decoded, rejected or raised above
+        raise RuntimeError("decode_batch: a file was left without a result")
     return out
 
 

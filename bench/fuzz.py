@@ -1,12 +1,15 @@
 """Fuzz the GPU decoder: mutated JPEG 2000 files must give a decline or OpenJPEG's exact samples, never anything else.
 
 python -I bench/fuzz.py --seeds <dir> --cases N --seed S --out <json> --lib <libopenjp2> [--workers 2]
-                        [--timeout 20] [--start 0] [--t1 shared|wpb|wpb8|il]
+                        [--timeout 20] [--start 0] [--t1 shared|wpb|wpb8|il] [--api decode|batch]
 
-exact-gpu-jpeg2000's bench/fuzz.py (the same mutations, cases and checks) with this library's decoder
-(_decode.decode); --lib names the reference OpenJPEG (built with -ffp-contract=off). No --batch yet (no batch
-decode yet). Its description follows; "CUDA error" reads as a Metal error, and "compiled" as Metal's run-time
-compilation.
+exact-gpu-jpeg2000's bench/fuzz.py (the same mutations, cases and checks) with this library's GPU path
+(_decode.decode), or with --api the public calls: "decode" (decode(data, prefer="gpu")) or "batch"
+(decode_batch([known-good, case, known-good], prefer="gpu")). --lib names the reference OpenJPEG (built with
+-ffp-contract=off). With --api a file decode() rejects must be one OpenJPEG rejects too, a file it decodes must
+equal OpenJPEG's decode, and in a batch both known-good results must be unchanged; the rest of the description
+holds, with "declined" meaning "rejected by both". A decline's full reason is checked for the denormal decline
+("tiny": counted in the summary as "tiny_declines").
 
 Each case is a deterministic mutation (seed, case index) of one seed file: bit flips, byte overwrites, truncation,
 insertion, deletion, mutations aimed at the marker segments or at the packet data, extreme 16-bit fields, and
@@ -15,14 +18,12 @@ duplicated ranges. A worker process decodes it with the GPU path:
 - an image: it is compared with OpenJPEG's decode of the same bytes (bench/refhash.py: the image box, every
   component's size, offset, subsampling, precision and signedness, and every sample); identical is fine, anything
   else is a finding;
-- any other exception, a CUDA error, the worker dying, or a case running past --timeout: a finding.
+- any other exception, a Metal error, the worker dying, or a case running past --timeout: a finding.
 After every 200 cases each worker decodes a known-good seed and checks it, to catch state left broken.
-Before its first case each worker decodes the known-good seed through every Tier-1 kernel and in a batch, so that
-the GPU kernels are compiled (CuPy compiles them on first use when the source changed) before any case is timed:
-compiling is not a hang. A worker that is not ready within --warm-timeout stops the run.
+Before its first case each worker decodes the known-good seed through every Tier-1 kernel, so that the GPU kernels
+are compiled (Metal compiles them on first use) before any case is timed: compiling is not a hang. A worker that is
+not ready within --warm-timeout stops the run.
 --t1 forces one Tier-1 kernel (the seeds are small, so without it they all take the shared-memory kernel).
---batch decodes each case in one batch with the known-good seed (decode_gpu_batch): the case is judged as above,
-and the known-good file's result must be unchanged by its neighbour.
 """
 import argparse
 import hashlib
@@ -103,16 +104,40 @@ def comp_hash(comps):
     return h.hexdigest()
 
 
-def worker(conn, seeds, rng_seed, good, t1_route=None, batch=False, lib=None):
+def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
     import refhash
+    import exact_jpeg2000_metal as ej
     from exact_jpeg2000_metal import _decode, _host, _openjpeg, _t1, _codestream as csp
     _openjpeg.load(lib)
     seed_data = [open(p, "rb").read() for p in seeds]
     good_data = open(good, "rb").read()
     good_hash = refhash.ref_hash(_openjpeg.decode(good_data))
 
+    def api_hash(img):
+        return refhash.image_hash((img.x0, img.y0, img.x1, img.y1), img.components, img.info)
+
+    class _Img:                                # an API result in the form refhash.gpu_hash takes
+        def __init__(self, h):
+            self.h = h
+
     def gpu(data):
-        return _decode.decode(data, route=t1_route), None
+        if api is None:
+            return _decode.decode(data, route=t1_route), None
+        if api == "decode":
+            try:
+                return _Img(api_hash(ej.decode(data, prefer="gpu"))), None
+            except ej.DecodeError as e:
+                raise csp.CodestreamError(f"rejected: {e}") from e
+        out = ej.decode_batch([good_data, data, good_data], prefer="gpu", cpu_workers=1)
+        nb = None if all(isinstance(o, ej.Image) and api_hash(o) == good_hash for o in (out[0], out[2])) \
+            else "known-good neighbour WRONG in the batch"
+        if isinstance(out[1], ej.DecodeError):
+            raise csp.CodestreamError(f"rejected: {out[1]}")
+        return _Img(api_hash(out[1])), nb
+
+    def same(img, ref):
+        h = img.h if isinstance(img, _Img) else refhash.gpu_hash(img)
+        return h == refhash.ref_hash(ref)
     try:                                       # compile every kernel this mode can use before any case is timed
         for r in ("wpb", "wpb8", "il", "shared32", "shared16", "shared"):
             try:
@@ -142,13 +167,21 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, batch=False, lib=None):
             conn.send(("stage", idx, "ref"))
             try:
                 ref = _openjpeg.decode(data)
-                rec["status"] = "identical" if refhash.gpu_hash(img) == refhash.ref_hash(ref) else "DIFFERENT"
+                rec["status"] = "identical" if same(img, ref) else "DIFFERENT"
             except _openjpeg.OpenJPEGError as e:
                 rec["status"] = "GPU-DECODED-REF-FAILED"
                 rec["detail"] = str(e)[:200]
         except (csp.Unsupported, csp.CodestreamError, _host.GpuDeclined) as e:
             rec["status"] = "declined"
             rec["detail"] = f"{type(e).__name__}: {str(e)[:120]}"
+            rec["tiny"] = "below 2^-90" in str(e)
+            if api is not None:                # decode() rejected it: OpenJPEG must reject it too
+                conn.send(("stage", idx, "ref"))
+                try:
+                    _openjpeg.decode(data)
+                    rec["status"] = "API-REJECTED-REF-DECODED"
+                except _openjpeg.OpenJPEGError:
+                    pass
         except Exception:                              # noqa: BLE001
             rec["status"] = "CRASH"
             rec["detail"] = traceback.format_exc()[-800:]
@@ -156,8 +189,8 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, batch=False, lib=None):
         if done % 200 == 0:
             conn.send(("stage", idx, "known-good"))
             try:
-                g = _decode.decode(good_data, route=t1_route)
-                if refhash.gpu_hash(g) != good_hash:
+                g = _decode.decode(good_data, route=t1_route) if api is None else ej.decode(good_data, prefer="gpu")
+                if (refhash.gpu_hash(g) if api is None else api_hash(g)) != good_hash:
                     rec["known_good"] = "WRONG"
             except Exception:                          # noqa: BLE001
                 rec["known_good"] = "FAILED: " + traceback.format_exc()[-300:]
@@ -179,8 +212,9 @@ def main():
     ap.add_argument("--keep", default="", help="folder to save the bytes of every finding")
     ap.add_argument("--t1", choices=["shared", "wpb", "wpb8", "il"], default=None)
     ap.add_argument("--lib", required=True, help="the reference libopenjp2 2.5.4 (-ffp-contract=off)")
+    ap.add_argument("--api", choices=["decode", "batch"], default=None,
+                    help="fuzz the public decode() or decode_batch() instead of the GPU path")
     a = ap.parse_args()
-    a.batch = False
     seeds = sorted(os.path.join(a.seeds, f) for f in os.listdir(a.seeds) if f.endswith((".j2k", ".jp2", ".j2c")))
     good = seeds[0]
     ctx = mp.get_context("spawn")
@@ -188,10 +222,11 @@ def main():
     results, findings = {}, []
     counts = {}
     declines = {}
+    tiny = [0]
 
     def start_worker():
         pc, cc = ctx.Pipe()
-        p = ctx.Process(target=worker, args=(cc, seeds, a.seed, good, a.t1, a.batch, a.lib), daemon=True)
+        p = ctx.Process(target=worker, args=(cc, seeds, a.seed, good, a.t1, a.api, a.lib), daemon=True)
         p.start()
         if not pc.poll(a.warm_timeout):
             p.kill()
@@ -231,6 +266,7 @@ def main():
                     if st == "declined":
                         why = (payload.get("detail") or "")[:72]
                         declines[why] = declines.get(why, 0) + 1
+                        tiny[0] += bool(payload.get("tiny"))
                     if st not in ("declined", "identical") or payload.get("known_good"):
                         findings.append(payload)
                     w["case"] = None
@@ -258,7 +294,8 @@ def main():
         except Exception:                              # noqa: BLE001
             pass
     summary = {"cases": a.cases, "start": a.start, "seed": a.seed, "t1_route": a.t1 or "by passes",
-               "batch": a.batch, "seeds": [os.path.basename(s) for s in seeds],
+               "api": a.api, "poison": os.environ.get("EJ2KM_POISON") == "1", "tiny_declines": tiny[0],
+               "seeds": [os.path.basename(s) for s in seeds],
                "seconds": round(time.time() - t0, 1), "counts": counts,
                "declines": dict(sorted(declines.items(), key=lambda kv: -kv[1])), "findings": findings}
     json.dump(summary, open(a.out, "w"), indent=1)

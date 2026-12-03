@@ -108,7 +108,10 @@ def tiny_gate():
 def tiny_fuzz():
     n = 0
     for p in glob.glob(path("validate", "fuzz", "fuzz_*.json")):
-        n += sum(v for k, v in json.load(open(p)).get("declines", {}).items() if tiny_text() in k)
+        d = json.load(open(p))
+        # tiny_declines: counted from each decline's full reason (the "declines" keys are cut to 72 characters)
+        n += d["tiny_declines"] if "tiny_declines" in d else \
+            sum(v for k, v in d.get("declines", {}).items() if tiny_text() in k)
     return n
 
 
@@ -136,6 +139,20 @@ def per_second(folder, way):
 
 def won(rows, other):
     return sum(1 for r in rows if other in r and r["api_ms"] < r[other])
+
+
+def held_out_open():
+    """The open benchmark files split as bench/crossover_study.py splits its timing set (a hash of the path): the
+    crossover table was fitted on half 0 (bench/results/20261202_crossover/times.json, which holds every benchmark
+    file). (files in the fitting half, files held out, held-out files decode() wins against OpenJPEG on all cores,
+    decode()'s median ratio to OpenJPEG on the held-out files)."""
+    timed = {r["file"] for r in json.load(open(os.path.join(ROOT, "bench", "results", "20261202_crossover",
+                                                            "times.json")))["files"]}
+    rows = bench_rows("open")
+    half = lambda f: int(hashlib.sha256(f.encode()).hexdigest(), 16) % 2      # noqa: E731
+    fit = [r for r in rows if r["file"] in timed and half(r["file"]) == 0]
+    held = [r for r in rows if r not in fit]
+    return len(fit), len(held), f"{won(held, 'opj_all_ms')}/{len(held)}", ratio_median(held, "api_ms", "opj_all_ms")
 
 
 # ---------------------------------------------------------------- the claims
@@ -179,6 +196,7 @@ CLAIMS = {
     "won-imageio-open": lambda: f"{won(bench_rows('open'), 'imageio_ms')}/"
                                 f"{sum(1 for r in bench_rows('open') if 'imageio_ms' in r)}",
     "median-vs-opj-open": lambda: ratio_median(bench_rows("open"), "api_ms", "opj_all_ms"),
+    "held-out-open": held_out_open,
     "median-vs-imageio-open": lambda: ratio_median([r for r in bench_rows("open") if "imageio_ms" in r],
                                                    "api_ms", "imageio_ms"),
     "worst-vs-opj-open": lambda: round(max(r["api_ms"] / r["opj_all_ms"] for r in bench_rows("open")), 3),

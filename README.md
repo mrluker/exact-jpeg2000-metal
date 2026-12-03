@@ -40,9 +40,10 @@ On the gate corpus of <!--claim:gate-files-->1148 files (the photo sets, Sentine
 ITU-T conformance files and OpenJPEG's non-regression files), the GPU path decodes
 <!--claim:gate-counts#1-->1012 identically to OpenJPEG, declines <!--claim:gate-counts#2-->78 (they go to OpenJPEG),
 and rejects <!--claim:gate-counts#3-->58 that OpenJPEG rejects too. The same counts come out in all
-<!--claim:gate-modes-same-->6 gate modes (each Tier-1 kernel forced, the other wavelet, one-thread Tier-2, poisoned
-buffers), and every file's outcome matches exact-gpu-jpeg2000's published gate (<!--claim:gate-vs-pc#1-->1148 of
-<!--claim:gate-vs-pc#2-->1148).
+<!--claim:gate-modes-same-->6 gate modes (the Tier-1 kernel the rule picks, two Tier-1 kernels forced, the other
+wavelet, one-thread Tier-2, poisoned buffers), and every file's outcome matches exact-gpu-jpeg2000's published gate (<!--claim:gate-vs-pc#1-->1148 of
+<!--claim:gate-vs-pc#2-->1148). These correctness counts cover the whole gate corpus, whatever each set's licence;
+the speed headlines use the open sets only.
 
 `decode()`, the call you would use, returns OpenJPEG's samples on <!--claim:api-identical#1-->1065 files and rejects
 the other <!--claim:api-identical#2-->83, every one of which OpenJPEG rejects too. Also:
@@ -50,7 +51,8 @@ the other <!--claim:api-identical#2-->83, every one of which OpenJPEG rejects to
 - `decode_batch()`: <!--claim:batch-gate#1-->12628 results checked (batches of 1, 7, 64 and the whole corpus, three
   orders, two threads at once, poisoned buffers), <!--claim:batch-gate#2-->0 failures;
 - fuzzing: <!--claim:fuzz#1-->80000 mutated files, <!--claim:fuzz#2-->0 findings (no difference from OpenJPEG, crash
-  or hang);
+  or hang), through the GPU path with each Tier-1 kernel, through `decode()`, and through `decode_batch()` with
+  poisoned buffers;
 - <!--claim:concurrency#1-->900 decodes by 4 threads at once, <!--claim:concurrency#2-->0 failures.
 
 Apple GPUs flush denormal floats to zero, which OpenJPEG on the CPU does not. The GPU path therefore declines a file
@@ -80,7 +82,10 @@ On the <!--claim:bench-open-->77 open benchmark files, `decode()` is faster than
 files it sends to the GPU (the large photos, the most compressed ones and the Sentinel-2 bands). It sends the others
 to OpenJPEG, and on them it costs a little more than OpenJPEG alone, the time it takes to read the file's code-blocks
 and decide; so the median file takes <!--claim:median-vs-opj-open-->1.024 times OpenJPEG's time, and the worst
-<!--claim:worst-vs-opj-open-->1.133 times (a very small lossy file). Against Apple ImageIO, `decode()` is faster on
+<!--claim:worst-vs-opj-open-->1.133 times (a very small lossy file). The crossover table that picks the side was fitted on
+<!--claim:held-out-open#1-->39 of these files (bench/crossover_study.py fits on half its timing set); on the other
+<!--claim:held-out-open#2-->38, `decode()` is faster on <!--claim:held-out-open#3-->12/38, in a median
+<!--claim:held-out-open#4-->1.023 of OpenJPEG's time. Against Apple ImageIO, `decode()` is faster on
 <!--claim:won-imageio-open-->77/77 of the open files ImageIO decodes, in a median
 <!--claim:median-vs-imageio-open-->0.136 of its time.
 
@@ -200,7 +205,7 @@ Release `release1_20261202`: of the 117 benchmark files, 90 have a decoder faste
 </details>
 
 The DICOM WG04 samples are public, but their licence is not stated, so they are reported in full and never counted
-in a headline number; `decode()` is faster than OpenJPEG on all cores on <!--claim:won-opj-wg04-->2/40 of them.
+in a headline speed number; `decode()` is faster than OpenJPEG on all cores on <!--claim:won-opj-wg04-->2/40 of them.
 
 ## Speed, many images at once
 
@@ -244,10 +249,10 @@ Release `release1_20261202`; ms for every file of the folder, from bytes in memo
 macOS decodes JPEG 2000 itself (ImageIO, through `CGImageSource`). With default options its samples are a valid
 decode, but not OpenJPEG's on most lossy files: on the open gate files (photo sets and Sentinel-2) it returns
 OpenJPEG's samples on <!--claim:imageio-open#1-->414 of the <!--claim:imageio-open#2-->898 that OpenJPEG decodes, and
-on <!--claim:imageio-all#1-->466 of <!--claim:imageio-all#2-->1065 over the whole gate corpus. Lossless 8-bit files
-come out identical. On <!--claim:imageio-different-open-->418 open lossy files ImageIO differs from OpenJPEG by 1 or
-2 levels (at most <!--claim:imageio-max-diff-open-->2), which the standard allows: it does not fix lossy output to
-the last bit. <!--claim:imageio-reduced-open-->36 open files deeper than 8 bits come back at 8 bits.
+on <!--claim:imageio-all#1-->466 of <!--claim:imageio-all#2-->1065 over the whole gate corpus. Lossless 8-bit gray and RGB
+photo files come out identical. On <!--claim:imageio-different-open-->418 open lossy files ImageIO differs from OpenJPEG by 1 or
+2 levels (at most <!--claim:imageio-max-diff-open-->2); the standard does not require lossy decoders to match
+each other exactly. <!--claim:imageio-reduced-open-->36 open files deeper than 8 bits come back at 8 bits.
 
 We tried every way we found to get more than 8 bits out of ImageIO: the default options, `ShouldAllowFloat`, the HDR
 decode request, a redraw into a 16-bit context and Core Image rendering to 16-bit RGBA. On the
@@ -272,7 +277,7 @@ Release `release1_20261202`: Apple ImageIO, macOS 26.5.2, with default options (
 
 ## Install and use
 
-Requirements: macOS 14 or later on Apple silicon, Python 3.10 or later, NumPy, and the Xcode Command Line Tools
+Requirements: macOS on Apple silicon (measured on macOS 26.5.2; the code allows macOS 14 or later), Python 3.10 or later, NumPy, and the Xcode Command Line Tools
 (to build the native helpers and OpenJPEG).
 
 ```sh

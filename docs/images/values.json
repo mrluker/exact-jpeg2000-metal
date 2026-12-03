@@ -2,7 +2,7 @@
  "release": "release1_20261202",
  "charts": {
   "exactness.png": {
-   "sha256": "9c1256eb237b5862a8b0ed2e36e9ee240df4e80e36d951a8c2f2d01c6169c60c",
+   "sha256": "34747bb6c5a5b1cf4c6a5f6717de88fbcdb992be7e3ab7178b39201f99ed6626",
    "bars": [
     [
      "the 898 open gate files (photo sets, Sentinel-2)",
@@ -15,12 +15,12 @@
      414.0
     ],
     [
-     "all 1,065 gate files OpenJPEG decodes",
+     "all 1,065 gate files OpenJPEG decodes (any licence)",
      "exact-jpeg2000-metal, decode()",
      1065.0
     ],
     [
-     "all 1,065 gate files OpenJPEG decodes",
+     "all 1,065 gate files OpenJPEG decodes (any licence)",
      "Apple ImageIO (macOS 26.5.2)",
      466.0
     ]

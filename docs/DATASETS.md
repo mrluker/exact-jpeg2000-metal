@@ -4,13 +4,15 @@ Every image the tests and benchmarks read, where it comes from, its licence, and
 No image is stored in this repository. The data sets, their sources and the scripts that fetch and make them are
 exact-gpu-jpeg2000's (MIT, the same author), copied here unchanged: `bench/fetch_datasets.py`, `bench/sources.json`
 and `bench/datasets.json` (every file with its size, SHA-256, source and licence), and the `bench/make_*.py` scripts.
-The texts below are that repository's, cut to the sets this one uses.
+The texts below are that repository's, cut to the sets this one uses. A path those files mention that is not in
+this repository (`docs/getting-started.md`, for one) is exact-gpu-jpeg2000's.
 
 Headline claims (README, `docs/CLAIMS.md`) use only public sets whose stated terms allow use and redistribution:
 the photo sets made from the imagecompression.info photographs (their terms allow free redistribution but not sale),
 Sentinel-2 (Copernicus, free and open) and the TCIA series (CC BY). Sets whose licence is not stated (the DICOM WG04
-samples) are tested and reported in tables of their own, never in a headline number; the conformance and
-non-regression files are used for the gates only.
+samples) are tested and reported in tables of their own, never in a headline speed number; the conformance and
+non-regression files are used for the gates only. The correctness counts (the gates) cover all 1,148 gate files,
+whatever their licence.
 
 ## What each result reads
 
@@ -129,6 +131,13 @@ reproducible, but they are reported in their own table and do not count in headl
 (`https://www.itu.int/wftp3/Public/t/testsignal/SpeImage/T803/`); ITU's site terms allow personal, educational and
 non-commercial use and require written permission to redistribute. The non-regression files have no stated terms.
 Both are used for exactness gates and reported as such; neither counts in headline claims.
+
+## Heritage sets: fetched, not used by any result here
+
+`bench/fetch_datasets.py` also fetches two sets exact-gpu-jpeg2000 uses, so that the data folder is the same for
+both repositories: `heritage-loc`, 48 maps from the Library of Congress "Maps of Cities" collection (free to use and
+reuse unless a rights advisory says otherwise), and `heritage-ia`, 356 page images of an Internet Archive book
+published before 1929 (not in copyright in the US). No gate, benchmark or claim in this repository reads them.
 
 ## Getting the data and reproducing the results
 

@@ -5,7 +5,8 @@ python3 bench/charts.py --results <folder> --out <dir>
 
 Writes <dir>/*.png and <dir>/values.json: per chart its PNG's SHA-256 and its bars. tools/doc_numbers.py recomputes
 the bars from the release folder (bars() below) and fails when docs/images holds a chart that does not match.
-Headline charts use the openly licensed sets only (the WG04 samples, licence not stated, are in tables).
+Speed charts use the openly licensed sets only (the WG04 samples, licence not stated, are in tables); the exactness
+chart's second group covers every gate file, whatever its licence, and says so.
 """
 import argparse
 import json
@@ -41,11 +42,12 @@ def specs(folder):
                 [(f"the {len(go):,} open gate files (photo sets, Sentinel-2)", [
                     ("ours", "exact-jpeg2000-metal, decode()", float(len(go))),
                     ("imageio", io, float(dn.io_identical(go)))]),
-                 (f"all {len(gi):,} gate files OpenJPEG decodes", [
+                 (f"all {len(gi):,} gate files OpenJPEG decodes (any licence)", [
                     ("ours", "exact-jpeg2000-metal, decode()", float(api["identical"])),
                     ("imageio", io, float(dn.io_identical(gi)))])],
                 ["ImageIO with default options: identical, or identical after a change of form that keeps every value",
-                 "(bench/imageio_compare.py). Lossy files: ImageIO differs from OpenJPEG by 1 or 2 levels, within the standard.",
+                 "(bench/imageio_compare.py). Open lossy files: ImageIO differs from OpenJPEG by 1 or 2 levels;",
+                 "the standard does not require lossy decoders to match each other exactly.",
                  "decode(): every file of the decode() gate (bench/api_gate.py) is identical."]))
     # one image at a time: the 39 MP photo
     groups = []

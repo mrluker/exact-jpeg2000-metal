@@ -90,6 +90,10 @@ def support_check(jp, cs):
                 raise Unsupported("MCT over components with different wavelets")
             if len({tc.comps[i].numres for i in range(3)}) != 1:
                 raise Unsupported("MCT over components with different resolution counts (OpenJPEG fails the tile)")
+    # last, so every reason above stays first: the GPU path takes only a canonical JP2 box layout (_codestream.
+    # jp2_canonical); nothing is decoded before this point
+    if jp is not None and not jp.canonical:
+        raise Unsupported("JP2 box layout not canonical (OpenJPEG decodes it)")
 
 
 def _tgt_nodes(cw, ch):

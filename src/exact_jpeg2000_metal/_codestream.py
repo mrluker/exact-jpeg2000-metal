@@ -137,6 +137,7 @@ class JP2Info:
     res: bool = False
     jp2c_offset: int = 0
     jp2c_length: int = 0
+    canonical: bool = True       # jp2_canonical; the GPU path declines a file that is not (_host.support_check, last)
 
 
 def _u16(b, o):
@@ -182,8 +183,9 @@ def parse_jp2(data: bytes) -> JP2Info:
             if lbox < hdr or o + lbox > n:     # OpenJPEG tolerates a jp2c box running to the end; we do not
                 raise Unsupported("jp2c box length past the end of the file")
             info.jp2c_offset, info.jp2c_length = o + hdr, lbox - hdr
-            if not jp2_canonical(data):            # after every check that matches an OpenJPEG failure
-                raise Unsupported("JP2 box layout not canonical (OpenJPEG decodes it)")
+            # recorded, and declined on by _host.support_check after its other reasons (so a file declined for a
+            # palette, cdef, PPM and so on keeps that reason, as exact-gpu-jpeg2000 gives it)
+            info.canonical = jp2_canonical(data)
             return info
         if lbox < hdr or o + lbox > n:
             raise CodestreamError(f"box {tbox!r} length {lbox} out of range")

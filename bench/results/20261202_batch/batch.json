@@ -8,9 +8,9 @@
    "bytes": 23235983,
    "mp_first": 0.2621,
    "ms": {
-    "cpu_all_cores": 311.4,
-    "gpu_alone": 2432.0,
-    "batch": 312.2
+    "cpu_all_cores": 303.5,
+    "gpu_alone": 2438.4,
+    "batch": 315.9
    },
    "batch_sides": {
     "gpu": 14,
@@ -23,9 +23,9 @@
    "bytes": 6955590,
    "mp_first": 0.2621,
    "ms": {
-    "cpu_all_cores": 114.7,
-    "gpu_alone": 1748.9,
-    "batch": 118.3
+    "cpu_all_cores": 115.8,
+    "gpu_alone": 1756.8,
+    "batch": 118.0
    },
    "batch_sides": {
     "gpu": 0,
@@ -38,9 +38,9 @@
    "bytes": 5479798,
    "mp_first": 0.0819,
    "ms": {
-    "cpu_all_cores": 77.2,
-    "gpu_alone": 2191.5,
-    "batch": 93.2
+    "cpu_all_cores": 78.7,
+    "gpu_alone": 2192.6,
+    "batch": 79.7
    },
    "batch_sides": {
     "gpu": 0,
@@ -53,9 +53,9 @@
    "bytes": 3132451,
    "mp_first": 0.0819,
    "ms": {
-    "cpu_all_cores": 53.5,
-    "gpu_alone": 1565.0,
-    "batch": 56.8
+    "cpu_all_cores": 55.4,
+    "gpu_alone": 1595.7,
+    "batch": 56.9
    },
    "batch_sides": {
     "gpu": 0,
@@ -68,9 +68,9 @@
    "bytes": 11734658,
    "mp_first": 0.0164,
    "ms": {
-    "cpu_all_cores": 180.0,
-    "gpu_alone": 12909.7,
-    "batch": 191.0
+    "cpu_all_cores": 180.7,
+    "gpu_alone": 12970.4,
+    "batch": 175.7
    },
    "batch_sides": {
     "gpu": 0,
@@ -83,9 +83,9 @@
    "bytes": 2188475,
    "mp_first": 0.0164,
    "ms": {
-    "cpu_all_cores": 109.5,
-    "gpu_alone": 4257.4,
-    "batch": 125.1
+    "cpu_all_cores": 109.1,
+    "gpu_alone": 4222.0,
+    "batch": 109.4
    },
    "batch_sides": {
     "gpu": 0,
@@ -98,9 +98,9 @@
    "bytes": 19033966,
    "mp_first": 0.2497,
    "ms": {
-    "cpu_all_cores": 237.9,
-    "gpu_alone": 837.2,
-    "batch": 229.2
+    "cpu_all_cores": 245.2,
+    "gpu_alone": 836.8,
+    "batch": 225.6
    },
    "batch_sides": {
     "gpu": 9,
@@ -113,9 +113,9 @@
    "bytes": 78115046,
    "mp_first": 1.0008,
    "ms": {
-    "cpu_all_cores": 1019.1,
-    "gpu_alone": 2438.6,
-    "batch": 769.0
+    "cpu_all_cores": 1022.4,
+    "gpu_alone": 2450.3,
+    "batch": 759.8
    },
    "batch_sides": {
     "gpu": 18,
@@ -128,9 +128,9 @@
    "bytes": 325065055,
    "mp_first": 3.9992,
    "ms": {
-    "cpu_all_cores": 4337.8,
-    "gpu_alone": 4814.5,
-    "batch": 2607.3
+    "cpu_all_cores": 4394.6,
+    "gpu_alone": 4810.7,
+    "batch": 2550.9
    },
    "batch_sides": {
     "gpu": 28,
@@ -143,9 +143,9 @@
    "bytes": 2225582,
    "mp_first": 0.2497,
    "ms": {
-    "cpu_all_cores": 57.5,
-    "gpu_alone": 528.5,
-    "batch": 57.7
+    "cpu_all_cores": 56.2,
+    "gpu_alone": 525.5,
+    "batch": 56.7
    },
    "batch_sides": {
     "gpu": 0,
@@ -158,9 +158,9 @@
    "bytes": 9452829,
    "mp_first": 1.0008,
    "ms": {
-    "cpu_all_cores": 234.8,
-    "gpu_alone": 851.4,
-    "batch": 229.7
+    "cpu_all_cores": 237.4,
+    "gpu_alone": 853.1,
+    "batch": 220.6
    },
    "batch_sides": {
     "gpu": 9,
@@ -173,9 +173,9 @@
    "bytes": 38388186,
    "mp_first": 3.9992,
    "ms": {
-    "cpu_all_cores": 994.9,
-    "gpu_alone": 2237.3,
-    "batch": 868.3
+    "cpu_all_cores": 990.7,
+    "gpu_alone": 2239.5,
+    "batch": 861.9
    },
    "batch_sides": {
     "gpu": 18,
@@ -188,9 +188,9 @@
    "bytes": 189666817,
    "mp_first": 3.3489,
    "ms": {
-    "cpu_all_cores": 7280.1,
-    "gpu_alone": 1927.0,
-    "batch": 1951.3
+    "cpu_all_cores": 7278.4,
+    "gpu_alone": 1976.2,
+    "batch": 1970.2
    },
    "batch_sides": {
     "gpu": 4,

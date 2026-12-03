@@ -34,8 +34,13 @@
    "apple_family": 9,
    "check_source": "ce9a839b6593719f"
   },
-  "openjpeg": null,
-  "openjpeg_why": "libopenjp2 not found (set EJ2K_OPENJPEG to its path): dlopen(libopenjp2.7.dylib, 0x0006): tried: 'libopenjp2.7.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibopenjp2.7.dylib' (no such file), '/opt/homebrew/lib/libopenjp2.7.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/opt/homebrew/lib/libopenjp2.7.dylib' (no such file), '/opt/homebrew/lib/libopenjp2.7.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/opt/homebrew/lib/libopenjp2.7.dylib' (no such file), '/usr/lib/libopenjp2.7.dylib' (no such file, not in dyld cache), 'libopenjp2.7.dylib' (no such file)"
+  "openjpeg": "2.5.4",
+  "openjpeg_reference": {
+   "ok": true,
+   "version": "2.5.4",
+   "probes": 3,
+   "differ": []
+  }
  },
  "self_check": {
   "ok": true,
@@ -78,7 +83,8 @@
   "key": "e21c79be3f453296a7ca5c172c1842bcf47003c2addb2492acfb08e41b765e37",
   "cached": false
  },
- "commit": "b7665fcd22448cbc96ccdbbb064f3512df8b0278",
+ "commit": "5ceebf7855604b6fc63ff5e8ea2a89d7db8152f8",
  "tree_clean": false,
- "note": "measured at b7665fc plus the uncommitted decode_batch work of this commit; afterwards only _selfcheck.py's in-process cache changed (a repeat call now reports cached=True; tests rerun: ok)"
+ "note": "decode_batch with the lazy planner (largest first, early stop), measured on the working tree of this commit before it was committed",
+ "openjpeg_fma_instructions": 0
 }

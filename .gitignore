@@ -8,3 +8,5 @@ __pycache__/
 /downloads/
 *.log
 .DS_Store
+bench/imageio/build/
+bench/results/reproduce/

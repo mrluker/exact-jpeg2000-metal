@@ -116,6 +116,57 @@ def load(path: str | None = None):
         return lib
 
 
+class NotReference(RuntimeError):
+    """The loaded libopenjp2 does not decode like the reference build (OpenJPEG 2.5.4, -ffp-contract=off)."""
+
+
+_ref_check = {}
+
+
+def reference_check() -> dict:
+    """Does the loaded libopenjp2 decode like the reference build? Decodes three small lossy files (_probe_data:
+    Apple clang's default build, which fuses multiply-adds, gives other samples on each) and compares their hashes
+    with the reference's. Cached per library."""
+    import hashlib
+    import base64
+    from ._probe_data import PROBES
+    load()
+    if _lib_path in _ref_check:
+        return _ref_check[_lib_path]
+    bad = []
+    for name, want, b64 in PROBES:
+        try:
+            r = decode(base64.b64decode(b64), threads=1)
+        except OpenJPEGError as e:
+            bad.append(f"{name}: {e}")
+            continue
+        m = hashlib.sha256(repr((r.x0, r.y0, r.x1, r.y1, len(r.comps))).encode())
+        for c in r.comps:
+            m.update(c.astype("<i4").tobytes())
+        if m.hexdigest() != want:
+            bad.append(name)
+    rep = {"ok": not bad and version() == REFERENCE_VERSION, "version": version(), "probes": len(PROBES),
+           "differ": bad}
+    _ref_check[_lib_path] = rep
+    return rep
+
+
+def require_reference():
+    """Raise NotReference unless the loaded libopenjp2 passes reference_check() (or
+    EJ2K_ALLOW_NONREFERENCE_OPENJPEG=1 is set: then its samples are used as they are)."""
+    if os.environ.get("EJ2K_ALLOW_NONREFERENCE_OPENJPEG") == "1":
+        return
+    rep = reference_check()
+    if not rep["ok"]:
+        raise NotReference(
+            f"libopenjp2 {rep['version']} does not decode like OpenJPEG {REFERENCE_VERSION} built with "
+            f"-ffp-contract=off (probes differing: {rep['differ'] or 'none, but the version differs'}). A build "
+            f"that fuses multiply-adds (Apple clang's default, so Homebrew's) gives other lossy samples. Build the "
+            f"reference with tools/openjpeg/build.sh <openjpeg-2.5.4 source> <out> -ffp-contract=off and set "
+            f"EJ2K_OPENJPEG to its libopenjp2.7.dylib, or set EJ2K_ALLOW_NONREFERENCE_OPENJPEG=1 to accept "
+            f"that library's samples.")
+
+
 def version() -> str:
     return load().opj_version().decode()
 

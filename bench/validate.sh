@@ -3,6 +3,7 @@
 # the one-thread-per-line wavelet; Tier-2 on one thread; poisoned pooled buffers), the unit tests, the fuzzing (8 runs of 10,000 cases, as exact-gpu-jpeg2000 publishes), and the
 # concurrency gate on exact-gpu-jpeg2000's 15 files.
 # usage: bench/validate.sh <libopenjp2 (-ffp-contract=off)> <data root> <fuzz seeds dir> <exact-gpu-jpeg2000 results dir> <out dir>
+# $EJ2K_OPENJPEG_DEFAULT (optional): a build that fuses multiply-adds, which tests/test_reference.py must see refused.
 set -u
 cd "$(dirname "$0")/.."
 LIB=$1; DATA=$2; SEEDS=$3; PCR=$4; OUT=$5
@@ -13,7 +14,7 @@ gate() {   # name, extra env..., -- extra args...
   local envs=(); while [ $# -gt 0 ] && [ "$1" != "--" ]; do envs+=("$1"); shift; done; shift
   env EJ2K_DATA="$DATA" ${envs[@]+"${envs[@]}"} "$PY" -I bench/gate.py --lib "$LIB" --pc-survey "$PCR/survey.json" "$@" \
       --out "$OUT/gate_$name.json" > "$OUT/gate_$name.txt" 2>&1
-  echo "gate $name: $(tail -1 "$OUT/gate_$name.txt") | $("$PY" -I bench/compare_pc_gate.py "$OUT/gate_$name.json" "$PCR/gate_native.json" | tail -1)"
+  echo "gate $name: $(tail -1 "$OUT/gate_$name.txt") | $("$PY" -I bench/compare_pc_gate.py "$OUT/gate_$name.json" "$PCR/gate_native.json" "$OUT/pc_compare_$name.json" | tail -1)"
 }
 gate rule --
 gate wpb -- --route wpb
@@ -30,7 +31,7 @@ env EJ2K_DATA="$DATA" EJ2K_OPENJPEG="$LIB" EJ2KM_POISON=1 "$PY" -I bench/batch_g
     --out "$OUT/batch_gate.json" > "$OUT/batch_gate.txt" 2>&1
 echo "batch gate (poisoned pools): $(tail -1 "$OUT/batch_gate.txt")"
 for t in tests/test_*.py; do
-  if env EJ2K_OPENJPEG="$LIB" "$PY" "$t" > "$OUT/test.txt" 2>&1; then echo "test $(basename "$t"): ok ($(grep -c '^ok' "$OUT/test.txt") tests)"
+  if env EJ2K_OPENJPEG="$LIB" EJ2K_OPENJPEG_DEFAULT="${EJ2K_OPENJPEG_DEFAULT:-}" "$PY" "$t" > "$OUT/test.txt" 2>&1; then echo "test $(basename "$t"): ok ($(grep -c '^ok' "$OUT/test.txt") tests)"
   else echo "test $(basename "$t"): FAILED"; tail -5 "$OUT/test.txt"; fi
 done
 fuzz() {   # name, seed, t1 (or empty), extra env...

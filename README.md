@@ -81,7 +81,9 @@ Release `release1_20261203e`; ms per image, one at a time, RGB 8-bit, public dat
 | photo, 39 MP | lossy | **192** | 269 | 1,098 | 966 | yes / no |
 <!-- main-table:end -->
 
-On the <!--claim:bench-open-->77 open benchmark files, `decode()` is faster than OpenJPEG on all
+Overall `decode()` is on par with OpenJPEG on all cores, and faster on the files it sends to the GPU: the median open
+benchmark file takes <!--claim:median-vs-opj-open-->1.007 times OpenJPEG's time. On the
+<!--claim:bench-open-->77 open benchmark files, `decode()` is faster than OpenJPEG on all
 <!--claim:threads-->10 cores on <!--claim:won-opj-open-->25/77: the
 <!--claim:won-opj-open-split#1-->25 it sends to the GPU (the large photos, the most compressed ones and the Sentinel-2
 bands), and <!--claim:won-opj-open-split#2-->0 of the files it sends to OpenJPEG (there it is OpenJPEG timed against

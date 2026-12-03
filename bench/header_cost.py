@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 import statistics
+import subprocess
 import sys
 import time
 
@@ -36,7 +37,10 @@ def main():
         rows.append({"file": f["file"], "route": f["api_path"], "read_ms": round(ms, 4), "opj_all_ms": f["opj_all_ms"],
                      "share": ms / f["opj_all_ms"]})
     cpu = [r["share"] for r in rows if r["route"] == "cpu"]
-    res = {"files": len(rows), "cpu_routed": len(cpu), "median_share_cpu": statistics.median(cpu), "worst_share_cpu": max(cpu),
+    git = lambda *c: subprocess.run(["git", "-C", os.path.join(HERE, ".."), *c], capture_output=True,  # noqa: E731
+                                    text=True).stdout.strip()
+    res = {"commit": git("rev-parse", "HEAD"), "tree_clean": git("status", "--porcelain", "--", "src") == "",
+           "bench": os.path.relpath(os.path.abspath(a.bench), os.path.join(HERE, "..")), "files": len(rows), "cpu_routed": len(cpu), "median_share_cpu": statistics.median(cpu), "worst_share_cpu": max(cpu),
            "median_share_all": statistics.median(r["share"] for r in rows), "worst_share_all": max(r["share"] for r in rows),
            "slowest_read_ms": max(r["read_ms"] for r in rows), "over_1_percent_cpu": sum(1 for s in cpu if s > 0.01),
            "rows": rows}

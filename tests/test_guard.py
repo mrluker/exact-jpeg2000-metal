@@ -306,6 +306,80 @@ def test_canonical_layouts():
     assert all(c.dtype == np.int32 for c in img.components)
 
 
+def test_boxes_after_the_codestream():
+    """OpenJPEG walks the boxes again from right after EOC (opj_jp2_end_decompress) and fails the decode on a bad
+    one, after the samples are made. The GPU path takes a file only when what follows EOC is regular
+    (_codestream.jp2_tail_regular), so it never returns an image OpenJPEG refuses (audit 5)."""
+    from exact_jpeg2000_metal import _codestream as csp
+    tails = [jp2(RGB),                                                    # a second file
+             box(b"ftyp", b"jp2 \x00\x00\x00\x00jp2 "), box(b"colr", b"\x01\x00"), cmap(1),
+             struct.pack(">I", 5) + b"free", struct.pack(">I", 1) + b"free" + struct.pack(">II", 0, 0),
+             struct.pack(">I", 9999) + b"pclr" + bytes(8)]
+    for tail in tails:
+        for d in (jp2(RGB) + tail, jp2(RGB, jp2c=box(b"jp2c", RGB + tail)),
+                  jp2(RGB, jp2c=struct.pack(">I", 0) + b"jp2c" + RGB + tail)):
+            jp, cs = csp.parse(d)
+            assert not jp.canonical, tail[:8]
+            try:
+                _openjpeg.decode(d)
+            except _openjpeg.OpenJPEGError:
+                pass
+            else:
+                raise AssertionError(f"OpenJPEG decodes {tail[:8]!r}")
+            for p in ("gpu", "auto", "cpu"):
+                try:
+                    ej.decode(d, prefer=p)
+                except ej.DecodeError:
+                    pass
+                else:
+                    raise AssertionError(f"prefer={p}: an image for a file OpenJPEG refuses")
+    # regular tails stay on the GPU path; an unknown box past the end (OpenJPEG warns) is not taken, conservatively
+    for d, regular in ((jp2(RGB) + box(b"xml ", b"<a/>"), True), (jp2(RGB) + bytes(7), True),
+                       (jp2(RGB, jp2c=box(b"jp2c", RGB + box(b"xml ", b"<a/>"))), True),
+                       (jp2(RGB) + struct.pack(">I", 9999) + b"free" + bytes(8), False)):
+        assert csp.parse(d)[0].canonical is regular
+        same_as_openjpeg(d)
+
+
+def test_palette_scan_is_linear():
+    """The non-canonical palette scan (_codestream.jp2_palette_anywhere) reads at most 255 cmap entries per tag: a
+    file full of cmap tags no longer stalls the memory limit (audit 5: 2 s at 66 KB, unbounded). It also reads a
+    pclr with an XL header."""
+    from exact_jpeg2000_metal import _codestream as csp
+    colr = box(b"colr", bytes([1, 0, 0]) + struct.pack(">I", 16))
+    d = jp2(RGB, after_jp2h=colr + box(b"free", (b"\xff\xff\xff\xffcmap") * 32768))      # 256 KiB of tags
+    assert not csp.jp2_canonical(d)
+    t = time.perf_counter()
+    g = ej._guard(d)
+    assert time.perf_counter() - t < 0.5 and g is not None and not g.wide
+    same_as_openjpeg(d)
+    body = struct.pack(">HB", 4, 3) + bytes([0x87, 0x87, 0x87]) + bytes(12)
+    xl = struct.pack(">I", 1) + b"pclr" + struct.pack(">II", 0, 16 + len(body)) + body
+    assert csp.jp2_palette_anywhere(xl + bytes(8), len(xl)) == (3, True)
+
+
+def test_declines_openjpeg_decodes():
+    """Layouts OpenJPEG decodes that the header parse used to label as failing in OpenJPEG: a box ignored before ftyp
+    sets JP2_STATE_UNKNOWN, which includes the ftyp bit, and an XL length on a jp2h sub-box. They decline now
+    (decode() gives OpenJPEG's values on every side)."""
+    from exact_jpeg2000_metal import _codestream as csp
+    sig = box(b"jP  ", b"\r\n\x87\n")
+    colr = box(b"colr", bytes([1, 0, 0]) + struct.pack(">I", 16))
+    ihdr = box(b"ihdr", struct.pack(">IIHBBBB", 96, 160, 3, 7, 7, 0, 0))
+    xlcolr = struct.pack(">I", 1) + b"colr" + struct.pack(">II", 0, 16 + 7) + bytes([1, 0, 0]) + struct.pack(">I", 16)
+    ftyp = box(b"ftyp", b"jp2 \x00\x00\x00\x00jp2 ")
+    for d in (sig + colr + box(b"jp2h", ihdr + colr) + box(b"jp2c", RGB),
+              sig + colr + box(b"free", b"") + box(b"jp2h", ihdr + colr) + box(b"jp2c", RGB),
+              sig + ftyp + box(b"jp2h", ihdr + xlcolr) + box(b"jp2c", RGB)):
+        try:
+            csp.parse(d)
+        except csp.Unsupported:
+            pass
+        else:
+            raise AssertionError("not declined")
+        same_as_openjpeg(d)
+
+
 def cdef_box():
     return box(b"cdef", struct.pack(">HHHH", 1, 0, 0, 1))
 

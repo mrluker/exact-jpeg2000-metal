@@ -137,7 +137,8 @@ class JP2Info:
     res: bool = False
     jp2c_offset: int = 0
     jp2c_length: int = 0
-    canonical: bool = True       # jp2_canonical; the GPU path declines a file that is not (_host.support_check, last)
+    canonical: bool = True       # jp2_canonical and jp2_tail_regular (set by parse); the GPU path declines a file
+                                 # that is not (_host.support_check, last)
 
 
 def _u16(b, o):
@@ -204,6 +205,8 @@ def parse_jp2(data: bytes) -> JP2Info:
             state |= _ST_FTYP
         elif tbox == b"jp2h":
             if not state & _ST_FTYP:
+                if state & _ST_UNKNOWN:            # JP2_STATE_UNKNOWN (0x7fffffff) also sets the ftyp bit
+                    raise Unsupported("jp2h without ftyp after an ignored box (OpenJPEG reads it)")
                 raise CodestreamError("jp2h before ftyp (OpenJPEG fails)")
             if state & _ST_HDR:
                 raise Unsupported("a second jp2h box (OpenJPEG reads it again)")
@@ -220,6 +223,8 @@ def parse_jp2(data: bytes) -> JP2Info:
             if not state & _ST_SIG:
                 raise CodestreamError("first box is not the JP2 signature (OpenJPEG fails)")
             if not state & _ST_FTYP:
+                if state & _ST_UNKNOWN:            # as above: the ftyp bit is set by JP2_STATE_UNKNOWN
+                    raise Unsupported("a box without ftyp after an ignored box (OpenJPEG goes on)")
                 raise CodestreamError("second box is not ftyp (OpenJPEG fails)")
             state |= _ST_UNKNOWN
         o += lbox
@@ -277,6 +282,23 @@ def jp2_canonical(data: bytes) -> bool:
     return all(t == b"jp2h" or (t not in _HANDLED_TOP and t not in _HANDLED_SUB) for t in seq[2:])
 
 
+def jp2_tail_regular(data: bytes, p: int) -> bool:
+    """What follows the codestream's EOC (data[p:]), as OpenJPEG reads it: opj_jp2_end_decompress walks the boxes
+    again from where its codestream decoder stopped, right after EOC (also inside the jp2c box), and a box there that
+    fails (a jP, ftyp or malformed jp2h sub-box, a bad length) fails the decode after the samples are made. Regular
+    (the GPU path may take the file) only when that is fewer than 8 bytes, or boxes of regular length (8 or more, no
+    XL, not past the end) of types OpenJPEG has no handler for, then fewer than 8 bytes; conservative: a second jp2c
+    or a box past the end, which OpenJPEG accepts, are not regular either."""
+    n = len(data)
+    while n - p >= 8:
+        lbox = struct.unpack_from(">I", data, p)[0]
+        tbox = bytes(data[p + 4:p + 8])
+        if lbox < 8 or p + lbox > n or tbox in _HANDLED_TOP or tbox in _HANDLED_SUB:
+            return False
+        p += lbox
+    return True
+
+
 def jp2_palette_anywhere(data: bytes, upto: int):
     """For a non-canonical JP2: (the largest pclr channel count, whether a palette could make a channel leave its
     narrow type) over every pclr and cmap tag in data[:upto], wherever it sits and whatever OpenJPEG would make of
@@ -285,17 +307,23 @@ def jp2_palette_anywhere(data: bytes, upto: int):
     npc, signed, pal, direct = 0, False, False, False
     k = data.find(b"pclr", 4, upto)
     while k >= 0:
-        if k + 7 <= upto:
-            c = data[k + 6]
-            pal = True
-            npc = max(npc, c)
-            signed = signed or any(b >> 7 for b in data[k + 7:min(k + 7 + c, upto)])
+        # NPC follows the 2-byte NE: at k + 6 after an 8-byte header; after an XL header (LBox 1) at k + 14. Both
+        # are read (whichever the box is, the other read only adds a conservative guess)
+        for c_at in ((k + 6, k + 14) if data[k - 4:k] == b"\0\0\0\1" else (k + 6,)):
+            if c_at + 1 <= upto:
+                c = data[c_at]
+                pal = True
+                npc = max(npc, c)
+                signed = signed or max(data[c_at + 1:min(c_at + 1 + c, upto)], default=0) >= 0x80
         k = data.find(b"pclr", k + 1, upto)
     k = data.find(b"cmap", 4, upto)
-    while k >= 0:
+    while k >= 0 and not direct:
+        # MTYP is byte 2 of each 4-byte entry; entries start at k + 4 (k + 12 after an XL header: the same byte
+        # alignment). At most 255 entries are read by OpenJPEG (one per pclr channel), so the scan is bounded; this
+        # keeps the scan linear in the file size (an unbounded one was quadratic: audit 5)
         lbox = struct.unpack_from(">I", data, k - 4)[0] if k >= 4 else 0
-        stop = min(k - 4 + lbox if lbox >= 8 else upto, upto)
-        direct = direct or any(data[q + 2] == 0 for q in range(k + 4, stop - 3, 4))
+        stop = min(k - 4 + lbox if lbox >= 8 else upto, upto, k + 12 + 4 * 255)
+        direct = 0 in data[k + 6:stop - 1:4]
         k = data.find(b"cmap", k + 1, upto)
     return npc, signed or (pal and direct)
 
@@ -422,6 +450,8 @@ def _parse_jp2h(b, info):
             raise CodestreamError("jp2h: a box of less than 8 bytes (OpenJPEG fails)")
         lbox = _u32(b, o)
         tbox = b[o + 4:o + 8]
+        if lbox == 1:
+            raise Unsupported(f"jp2h sub-box {tbox!r} with an XL length (OpenJPEG reads it)")
         if lbox < 8 or o + lbox > n:
             raise CodestreamError(f"jp2h sub-box {tbox!r} bad length")
         body = b[o + 8:o + lbox]
@@ -456,8 +486,8 @@ def _parse_jp2h(b, info):
             if len(body) < 2:
                 raise CodestreamError("cdef size")
             k = struct.unpack_from(">H", body, 0)[0]
-            if len(body) != 2 + 6 * k:
-                raise CodestreamError("cdef size")
+            if len(body) != 2 + 6 * k:     # OpenJPEG allows bytes after the entries; kept as exact-gpu-jpeg2000
+                raise CodestreamError("cdef size")     # labels it (a decline either way: decode() goes to OpenJPEG)
             info.cdef = [struct.unpack_from(">HHH", body, 2 + 6 * i) for i in range(k)]
         elif tbox == b"bpcc":
             if len(body) != (info.ihdr[2] if info.ihdr is not None else 0):
@@ -823,6 +853,10 @@ def _parse(data: bytes):
     if data[:12] == b"\x00\x00\x00\x0cjP  \r\n\x87\n":
         jp = parse_jp2(data)
         cs = parse_codestream(memoryview(data)[jp.jp2c_offset:jp.jp2c_offset + jp.jp2c_length], jp.jp2c_offset)
+        # the GPU path also needs what follows EOC to be regular (OpenJPEG reads it after decoding); without EOC
+        # support_check declines first
+        jp.canonical = jp.canonical and cs.has_eoc and jp2_tail_regular(
+            data, jp.jp2c_offset + jp.jp2c_length - cs.trailing)
         return jp, cs
     if data[:4] == b"\xff\x4f\xff\x51":
         return None, parse_codestream(data, 0)

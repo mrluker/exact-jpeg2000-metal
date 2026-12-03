@@ -14,7 +14,7 @@ Stages (all by default, in this order; each logs to <out>/logs/<stage>.log; the 
             generated sets and medical series made with opj_compress, every file checked against bench/datasets.json
   validate  bench/validate.sh: the gate in six modes against OpenJPEG and against exact-gpu-jpeg2000's published
             results (--pc-results: its survey.json and gate_native.json), the decode() and decode_batch gates, the
-            unit tests, 8 fuzz runs of 10,000 cases, the concurrency gate -> <out>/validate/
+            unit tests, 10 fuzz runs of 10,000 cases, the fuzz pins, the concurrency gate -> <out>/validate/
   bench     bench/bench.py on the 117 benchmark files (bench/bench_files.tsv): one image at a time -> bench.json
   batch     bench/batch_bench.py on the batch folders (BATCH below): many images at once -> batch.json
   imageio   bench/imageio_compare.py exact: Apple ImageIO (default options) against OpenJPEG on all 1,148 gate

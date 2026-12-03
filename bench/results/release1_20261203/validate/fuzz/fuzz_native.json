@@ -3,7 +3,11 @@
  "start": 0,
  "seed": 281,
  "t1_route": "by passes",
- "batch": false,
+ "api": null,
+ "poison": false,
+ "tiny_declines": 0,
+ "timeout": 20.0,
+ "slowest_case_seconds": 0.396,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",
@@ -90,7 +94,7 @@
   "Y9-yuv420.j2k",
   "Y9-yuv422-tiles.j2k"
  ],
- "seconds": 29.9,
+ "seconds": 30.6,
  "counts": {
   "declined": 6567,
   "identical": 3433
@@ -1542,8 +1546,8 @@
   "CodestreamError: expected SOT or EOC at 20449, found 7C5F": 1,
   "CodestreamError: expected SOT or EOC at 24832, found 0CC0": 1,
   "CodestreamError: expected SOT or EOC at 24957, found 25D8": 1,
-  "CodestreamError: expected SOT or EOC at 24695, found 3FFF": 1,
   "CodestreamError: expected SOT or EOC at 24957, found C36D": 1,
+  "CodestreamError: expected SOT or EOC at 24695, found 3FFF": 1,
   "CodestreamError: expected SOT or EOC at 1764, found 1B5C": 1,
   "CodestreamError: expected SOT or EOC at 6879, found E9FC": 1,
   "CodestreamError: expected SOT or EOC at 24957, found BB78": 1,

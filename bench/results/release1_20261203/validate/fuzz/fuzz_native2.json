@@ -3,7 +3,11 @@
  "start": 0,
  "seed": 288,
  "t1_route": "by passes",
- "batch": false,
+ "api": null,
+ "poison": false,
+ "tiny_declines": 0,
+ "timeout": 20.0,
+ "slowest_case_seconds": 0.284,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",
@@ -90,7 +94,7 @@
   "Y9-yuv420.j2k",
   "Y9-yuv422-tiles.j2k"
  ],
- "seconds": 29.0,
+ "seconds": 33.4,
  "counts": {
   "declined": 6651,
   "identical": 3349
@@ -1571,8 +1575,8 @@
   "CodestreamError: expected SOT or EOC at 24955, found 55CE": 1,
   "CodestreamError: expected SOT or EOC at 7321, found D215": 1,
   "CodestreamError: expected SOT or EOC at 1835, found A447": 1,
-  "CodestreamError: expected SOT or EOC at 3701, found 71FA": 1,
   "CodestreamError: expected SOT or EOC at 59436, found 6153": 1,
+  "CodestreamError: expected SOT or EOC at 3701, found 71FA": 1,
   "CodestreamError: expected SOT or EOC at 1819, found 34C5": 1,
   "Unsupported: wavelet transform 129 (Part 2)": 1,
   "CodestreamError: expected SOT or EOC at 24642, found 6195": 1,
@@ -1747,8 +1751,8 @@
   "CodestreamError: expected a marker at 105, found EF64": 1,
   "CodestreamError: expected SOT or EOC at 6715, found 0A00": 1,
   "CodestreamError: expected SOT or EOC at 1850, found 06BB": 1,
-  "CodestreamError: expected SOT or EOC at 1851, found A984": 1,
   "CodestreamError: expected a marker at 113, found 0001": 1,
+  "CodestreamError: expected SOT or EOC at 1851, found A984": 1,
   "CodestreamError: expected SOT or EOC at 1849, found 2DA4": 1,
   "CodestreamError: expected SOT or EOC at 25520, found 6044": 1,
   "CodestreamError: expected SOT or EOC at 7321, found 9E5F": 1,

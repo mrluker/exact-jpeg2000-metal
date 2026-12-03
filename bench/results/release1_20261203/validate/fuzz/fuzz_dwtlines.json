@@ -3,7 +3,11 @@
  "start": 0,
  "seed": 285,
  "t1_route": "by passes",
- "batch": false,
+ "api": null,
+ "poison": false,
+ "tiny_declines": 0,
+ "timeout": 20.0,
+ "slowest_case_seconds": 0.205,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",
@@ -90,7 +94,7 @@
   "Y9-yuv420.j2k",
   "Y9-yuv422-tiles.j2k"
  ],
- "seconds": 30.0,
+ "seconds": 33.9,
  "counts": {
   "declined": 6591,
   "identical": 3409

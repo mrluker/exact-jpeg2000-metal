@@ -3,7 +3,11 @@
  "start": 0,
  "seed": 286,
  "t1_route": "wpb8",
- "batch": false,
+ "api": null,
+ "poison": false,
+ "tiny_declines": 0,
+ "timeout": 20.0,
+ "slowest_case_seconds": 0.175,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",
@@ -90,7 +94,7 @@
   "Y9-yuv420.j2k",
   "Y9-yuv422-tiles.j2k"
  ],
- "seconds": 41.2,
+ "seconds": 43.4,
  "counts": {
   "declined": 6571,
   "identical": 3429
@@ -1768,8 +1772,8 @@
   "CodestreamError: expected SOT or EOC at 24715, found D215": 1,
   "CodestreamError: expected SOT or EOC at 1854, found FF91": 1,
   "CodestreamError: expected SOT or EOC at 1853, found C242": 1,
-  "CodestreamError: expected SOT or EOC at 1883, found C2DF": 1,
   "CodestreamError: expected SOT or EOC at 7321, found 6899": 1,
+  "CodestreamError: expected SOT or EOC at 1883, found C2DF": 1,
   "CodestreamError: expected SOT or EOC at 40125, found C21C": 1,
   "CodestreamError: expected SOT or EOC at 8092, found 85F9": 1,
   "CodestreamError: expected a marker at 86, found 9E12": 1,

@@ -3,7 +3,11 @@
  "start": 0,
  "seed": 284,
  "t1_route": "il",
- "batch": false,
+ "api": null,
+ "poison": false,
+ "tiny_declines": 0,
+ "timeout": 20.0,
+ "slowest_case_seconds": 0.196,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",
@@ -90,7 +94,7 @@
   "Y9-yuv420.j2k",
   "Y9-yuv422-tiles.j2k"
  ],
- "seconds": 58.1,
+ "seconds": 58.4,
  "counts": {
   "declined": 6561,
   "identical": 3439
@@ -1109,8 +1113,8 @@
   "CodestreamError: expected SOT or EOC at 24734, found E31B": 1,
   "CodestreamError: expected SOT or EOC at 27148, found ACE5": 1,
   "CodestreamError: expected SOT or EOC at 24695, found 2EC0": 1,
-  "CodestreamError: expected a marker at 51, found 76F0": 1,
   "CodestreamError: expected SOT or EOC at 24731, found 1D55": 1,
+  "CodestreamError: expected a marker at 51, found 76F0": 1,
   "CodestreamError: expected SOT or EOC at 2146, found B28E": 1,
   "CodestreamError: expected SOT or EOC at 1819, found 6BBA": 1,
   "CodestreamError: expected SOT or EOC at 24718, found FF3F": 1,
@@ -1323,8 +1327,8 @@
   "CodestreamError: expected SOT or EOC at 25520, found 3867": 1,
   "Unsupported: 5462 tiles without data": 1,
   "CodestreamError: expected SOT or EOC at 24688, found C0D9": 1,
-  "CodestreamError: expected a marker at 102, found FE64": 1,
   "CodestreamError: quantization style 4": 1,
+  "CodestreamError: expected a marker at 102, found FE64": 1,
   "CodestreamError: expected SOT or EOC at 1764, found FCAB": 1,
   "CodestreamError: expected SOT or EOC at 13283, found 4F3B": 1,
   "CodestreamError: expected SOT or EOC at 607, found C034": 1,

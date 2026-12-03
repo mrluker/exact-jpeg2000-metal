@@ -27,7 +27,7 @@ import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 RES = os.path.join(ROOT, "bench", "results")
-CURRENT = "release1_20261202"           # the release folder every claim reads
+CURRENT = "release1_20261203"           # the release folder every claim reads
 BUILDS = os.path.join(ROOT, "bench", "results", "20261202_step1")   # the reference-build study (openjpeg_builds.py)
 WG04_SETS = ("medical", "medical-lossy")  # NEMA WG04 samples: licence not stated (docs/DATASETS.md)
 OPEN_EXACT_SETS = ("generated", "satellite")   # imageio_exact.json: the openly licensed gate sets
@@ -141,6 +141,15 @@ def won(rows, other):
     return sum(1 for r in rows if other in r and r["api_ms"] < r[other])
 
 
+def won_split_open():
+    """The open files decode() wins against OpenJPEG on all cores, by the side it took: (wins on the GPU, wins on the
+    CPU, the smallest ratio of decode()'s time to OpenJPEG's among the CPU wins). A CPU win is OpenJPEG against
+    itself plus decode()'s planning, so it is within run to run noise."""
+    rows = [r for r in bench_rows("open") if r["api_ms"] < r["opj_all_ms"]]
+    cpu = [r["api_ms"] / r["opj_all_ms"] for r in rows if r["api_path"] == "cpu"]
+    return (sum(1 for r in rows if r["api_path"] == "gpu"), len(cpu), f"{min(cpu):.3f}" if cpu else "none")
+
+
 def held_out_open():
     """The open benchmark files split as bench/crossover_study.py splits its timing set (a hash of the path): the
     crossover table was fitted on half 0 (bench/results/20261202_crossover/times.json, which holds every benchmark
@@ -193,6 +202,7 @@ CLAIMS = {
     "bench-open": lambda: len(bench_rows("open")),
     "bench-wg04": lambda: len(bench_rows("wg04")),
     "won-opj-open": lambda: f"{won(bench_rows('open'), 'opj_all_ms')}/{len(bench_rows('open'))}",
+    "won-opj-open-split": won_split_open,
     "won-imageio-open": lambda: f"{won(bench_rows('open'), 'imageio_ms')}/"
                                 f"{sum(1 for r in bench_rows('open') if 'imageio_ms' in r)}",
     "median-vs-opj-open": lambda: ratio_median(bench_rows("open"), "api_ms", "opj_all_ms"),

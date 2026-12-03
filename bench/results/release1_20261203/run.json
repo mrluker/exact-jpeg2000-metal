@@ -32,7 +32,7 @@
    "bridge_abi": 2,
    "gpu": "Apple M4",
    "apple_family": 9,
-   "check_source": "ce9a839b6593719f"
+   "check_source": "7aa0a139334df2ec"
   },
   "openjpeg": "2.5.4",
   "openjpeg_reference": {
@@ -65,7 +65,7 @@
   "denormal_cases": 470,
   "denormals_flushed": 470,
   "denormals_kept": 0,
-  "seconds": 0.015,
+  "seconds": 0.023,
   "environment": {
    "macos_version": "26.5.2",
    "macos_build": "25F84",
@@ -79,13 +79,13 @@
    "bridge_abi": 2,
    "gpu": "Apple M4",
    "apple_family": 9,
-   "check_source": "ce9a839b6593719f"
+   "check_source": "7aa0a139334df2ec"
   },
-  "key": "e21c79be3f453296a7ca5c172c1842bcf47003c2addb2492acfb08e41b765e37",
+  "key": "164dcfc19c46c14869e2ea9843cd9c1ae2c551cf0fcb00198500fbdcf9d642d7",
   "cached": false
  },
- "commit": "e732fd174ed2780ea20c02a3cca2fc17bcbb1b55",
+ "commit": "06dc16eb35f69992750c317c8e557ebbbce8f8c9",
  "tree_clean": true,
- "note": "Every stage ran on this commit with a clean tree; the README, docs/CLAIMS.md and tools/doc_numbers.py were edited while the run went on, so this file was rewritten afterwards on the clean tree.",
+ "note": "",
  "openjpeg_fma_instructions": 0
 }

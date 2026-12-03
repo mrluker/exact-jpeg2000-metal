@@ -40,7 +40,8 @@ fuzz() {   # name, seed, t1 (or empty), one VAR=value, extra fuzz.py arguments..
   extra+=("$@")
   env "$envv" EJ2K_OPENJPEG="$LIB" "$PY" -I bench/fuzz.py --seeds "$SEEDS" --cases 10000 --seed "$seed" --workers 2 --lib "$LIB" \
       ${extra[@]+"${extra[@]}"} --out "$OUT/fuzz/fuzz_$name.json" > "$OUT/fuzz/fuzz_$name.txt" 2>&1
-  echo "fuzz $name (seed $seed, t1 ${t1:-rule}): $(tail -1 "$OUT/fuzz/fuzz_$name.txt")"
+  # the count and every finding, from the JSON (a log's last line shows one finding at most)
+  echo "fuzz $name (seed $seed, t1 ${t1:-rule}): $("$PY" -I bench/fuzz_report.py "$OUT/fuzz/fuzz_$name.json")"
 }
 fuzz native 281 "" X=1
 fuzz t2serial 282 "" EJ2K_T2_THREADS=1
@@ -50,8 +51,14 @@ fuzz dwtlines 285 "" EJ2KM_DWT=lines
 fuzz t1wpb8 286 wpb8 X=1
 fuzz t1shared 287 shared X=1
 fuzz native2 288 "" X=1
-fuzz api 289 "" X=1 --api decode                      # the public decode(prefer="gpu")
-fuzz apibatch 290 "" EJ2KM_POISON=1 --api batch       # decode_batch, the case between two known-good files, poisoned
+# the public calls decode a file the GPU path declines with OpenJPEG on every core, and the check decodes it again
+# with OpenJPEG: a file of tens of thousands of empty tiles takes seconds each time (a 65,534-tile case took 2-4 s
+# per OpenJPEG decode alone and passed 20 s with two workers), so these two get 60 s per case
+fuzz api 289 "" X=1 --api decode --timeout 60          # the public decode(prefer="gpu")
+fuzz apibatch 290 "" EJ2KM_POISON=1 --api batch --timeout 60   # decode_batch, the case between two known-good files, poisoned
+# pinned fuzz cases (bench/fuzz_pins.py): the memory limit refuses 8542 and still decodes 8768 like OpenJPEG
+env EJ2K_OPENJPEG="$LIB" "$PY" -I bench/fuzz_pins.py --seeds "$SEEDS" --lib "$LIB" > "$OUT/pins.txt" 2>&1
+echo "fuzz pins: $(tr '\n' ' ' < "$OUT/pins.txt")"
 F=$DATA/generated
 "$PY" -I bench/concurrency_gate.py --lib "$LIB" --out "$OUT/concurrency.json" --threads 4 --rounds 3 \
     $F/sizes/Y-rgb8/4MP.j2k $F/sizes/Y-rgb8/2MP.j2k $F/sizes/Y-rgb8/1MP.j2k $F/sizes/L-rgb8/1MP.j2k \

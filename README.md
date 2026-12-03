@@ -310,6 +310,12 @@ the GPU only after `self_check()` has passed on this GPU and macOS build (the re
 - The GPU path declines some files: JP2 colour boxes it leaves to OpenJPEG (channel definitions, palettes), rarely
   used codestream features (progression order changes, packed packet headers), damaged or truncated files, and the
   denormal case above. OpenJPEG decodes those.
+- OpenJPEG allocates a whole image before decoding it, so a file whose header claims an image larger than the Mac's
+  memory would end the calling process. `decode()` and `decode_batch()` refuse such a file with `DecodeError`
+  before OpenJPEG is called: one whose image buffers, as the header states them (4 bytes per sample), exceed the
+  Mac's physical memory. `EJ2K_MAX_IMAGE_BYTES` changes the limit. The estimate covers OpenJPEG's image buffers
+  only; peak use is somewhat higher, so a file just under the limit can still be slow or swap on a busy machine.
+  Below the limit, `decode()` returns what OpenJPEG returns.
 
 ## Reproduce
 

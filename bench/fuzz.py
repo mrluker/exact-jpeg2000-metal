@@ -135,6 +135,16 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
             raise csp.CodestreamError(f"rejected: {out[1]}")
         return _Img(api_hash(out[1])), nb
 
+    class RefRefuses(Exception):
+        """The reference is not called: OpenJPEG would allocate more than decode()'s memory limit (it allocates the
+        whole image first, and macOS would end the worker)."""
+
+    def ref_decode(data):
+        need = ej._image_bytes(data)
+        if need is not None and need > ej._max_image_bytes():
+            raise RefRefuses(f"{need} bytes > {ej._max_image_bytes()}")
+        return _openjpeg.decode(data)
+
     def same(img, ref):
         h = img.h if isinstance(img, _Img) else refhash.gpu_hash(img)
         return h == refhash.ref_hash(ref)
@@ -158,6 +168,7 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
         rng = random.Random(rng_seed * 1_000_003 + idx)
         si = rng.randrange(len(seed_data))
         data, kind = mutate(seed_data[si], rng)
+        t_case = time.time()
         rec = {"case": idx, "seed": os.path.basename(seeds[si]), "kind": kind, "bytes": len(data)}
         conn.send(("stage", idx, "gpu"))
         try:
@@ -166,8 +177,11 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
                 rec["known_good"] = nb_status
             conn.send(("stage", idx, "ref"))
             try:
-                ref = _openjpeg.decode(data)
+                ref = ref_decode(data)
                 rec["status"] = "identical" if same(img, ref) else "DIFFERENT"
+            except RefRefuses as e:            # an image decoded where the reference cannot be run: a finding
+                rec["status"] = "GPU-DECODED-REF-TOO-LARGE"
+                rec["detail"] = str(e)
             except _openjpeg.OpenJPEGError as e:
                 rec["status"] = "GPU-DECODED-REF-FAILED"
                 rec["detail"] = str(e)[:200]
@@ -178,8 +192,10 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
             if api is not None:                # decode() rejected it: OpenJPEG must reject it too
                 conn.send(("stage", idx, "ref"))
                 try:
-                    _openjpeg.decode(data)
+                    ref_decode(data)
                     rec["status"] = "API-REJECTED-REF-DECODED"
+                except RefRefuses:             # decode() refused it and OpenJPEG cannot be run on it: both refuse
+                    rec["status"] = "both_refuse"
                 except _openjpeg.OpenJPEGError:
                     pass
         except Exception:                              # noqa: BLE001
@@ -196,6 +212,7 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
                 rec["known_good"] = "FAILED: " + traceback.format_exc()[-300:]
         if data:
             rec["sha256"] = hashlib.sha256(data).hexdigest()[:16]
+        rec["seconds"] = round(time.time() - t_case, 3)
         conn.send(("done", idx, rec))
 
 
@@ -223,6 +240,7 @@ def main():
     counts = {}
     declines = {}
     tiny = [0]
+    slowest = [0.0]                            # the longest finished case, against --timeout
 
     def start_worker():
         pc, cc = ctx.Pipe()
@@ -261,13 +279,14 @@ def main():
                         w["stage"] = payload
                         continue
                     results[idx] = payload
+                    slowest[0] = max(slowest[0], payload.get("seconds", 0.0))
                     st = payload["status"]
                     counts[st] = counts.get(st, 0) + 1
                     if st == "declined":
                         why = (payload.get("detail") or "")[:72]
                         declines[why] = declines.get(why, 0) + 1
                         tiny[0] += bool(payload.get("tiny"))
-                    if st not in ("declined", "identical") or payload.get("known_good"):
+                    if st not in ("declined", "identical", "both_refuse") or payload.get("known_good"):
                         findings.append(payload)
                     w["case"] = None
                     continue
@@ -295,11 +314,15 @@ def main():
             pass
     summary = {"cases": a.cases, "start": a.start, "seed": a.seed, "t1_route": a.t1 or "by passes",
                "api": a.api, "poison": os.environ.get("EJ2KM_POISON") == "1", "tiny_declines": tiny[0],
+               "timeout": a.timeout, "slowest_case_seconds": round(slowest[0], 3),
                "seeds": [os.path.basename(s) for s in seeds],
                "seconds": round(time.time() - t0, 1), "counts": counts,
                "declines": dict(sorted(declines.items(), key=lambda kv: -kv[1])), "findings": findings}
     json.dump(summary, open(a.out, "w"), indent=1)
     print(json.dumps({k: v for k, v in summary.items() if k not in ("findings", "declines")}, indent=1))
+    print(f"both refuse (decode() refused; OpenJPEG would exceed the memory limit, not run): "
+          f"{counts.get('both_refuse', 0)}")
+    print(f"slowest case: {summary['slowest_case_seconds']} s of {a.timeout} s")
     print(f"findings: {len(findings)}")
     for f in findings[:20]:
         print(" ", {k: v for k, v in f.items() if k != "detail"}, (f.get("detail") or "")[:300])

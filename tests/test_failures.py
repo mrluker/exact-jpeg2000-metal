@@ -144,6 +144,32 @@ def test_selfcheck_gpu_error_not_kept():
                 os.environ["EJ2KM_CACHE"] = old
 
 
+def huge_header(data):
+    """data's codestream with the SIZ width raised so OpenJPEG's image would need about 200 GB (a fuzz case,
+    seed 289 case 8542, did this; OpenJPEG 2.5.4 then allocates it and macOS ends the process)."""
+    o = data.find(b"\xff\x4f\xff\x51")
+    b = bytearray(data)
+    b[o + 8:o + 12] = (536871040).to_bytes(4, "big")       # Xsiz
+    b[o + 24:o + 28] = (262272).to_bytes(4, "big")         # XTsiz, so the tile count stays small
+    return bytes(b)
+
+
+def test_huge_image_refused():
+    """decode() and decode_batch() refuse it with DecodeError, without calling OpenJPEG (which would end the
+    process), whichever side was asked for."""
+    bad = huge_header(BASE[0])
+    for prefer in ("cpu", "gpu", "auto"):
+        try:
+            ej.decode(bad, prefer=prefer)
+        except ej.DecodeError as e:
+            assert "EJ2K_MAX_IMAGE_BYTES" in str(e), str(e)
+        else:
+            raise AssertionError(f"prefer={prefer}: not refused")
+    out = ej.decode_batch([BASE[1], bad, BASE[1]], prefer="gpu", cpu_workers=2)
+    assert isinstance(out[1], ej.DecodeError), out[1]
+    assert h(out[0]) == h(out[2]) == h(ej.decode(BASE[1], prefer="cpu"))
+
+
 def _child(code, env):
     e = dict(os.environ, **env)
     e.pop("EJ2K_ALLOW_NONREFERENCE_OPENJPEG", None)
@@ -153,7 +179,7 @@ def _child(code, env):
 
 def test_bad_openjpeg_path_raises():
     r = _child("import exact_jpeg2000_metal as ej\n"
-               "try:\n    ej.decode(b'x', prefer='cpu')\nexcept OSError as e:\n    print('OSError', e)\n",
+               "try:\n    ej.decode(b'x', prefer='cpu')\nexcept OSError as err:\n    print('OSError', err)\n",
                {"EJ2K_OPENJPEG": "/nonexistent/libopenjp2.7.dylib"})
     assert "OSError EJ2K_OPENJPEG=" in r.stdout, (r.stdout, r.stderr)
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import struct
 import threading
 from dataclasses import dataclass, field
 
@@ -65,9 +66,67 @@ def _crossover(lossless, samples, passes, codeblocks, nbytes):
     return _table[min(near, key=lambda t: 4 * abs(t[1] - k[1]) + sum(abs(a - b) for a, b in zip(t[2:], k[2:])))]
 
 
+def _phys_mem():
+    try:
+        return os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
+    except (ValueError, OSError, AttributeError):
+        return 16 << 30
+
+
+# OpenJPEG 2.5.4 allocates the whole image (int32 per sample) before decoding it, whatever the file's size: a header
+# can claim more than the Mac has, and macOS then ends the process. A file whose image buffers would need more than
+# this many bytes is refused with DecodeError instead. The default is the Mac's physical memory, so that decode()
+# equals OpenJPEG wherever OpenJPEG can decode the file on this machine (half the memory refused a fuzzed file
+# OpenJPEG decodes in 8.4 GB on a 16 GB Mac: seed 289 case 8768, pinned by bench/fuzz_pins.py).
+# EJ2K_MAX_IMAGE_BYTES overrides it. The estimate counts OpenJPEG's image buffers only (4 bytes per sample).
+MAX_IMAGE_BYTES = None
+
+
+def _max_image_bytes():
+    global MAX_IMAGE_BYTES
+    if MAX_IMAGE_BYTES is None:
+        from . import _env
+        MAX_IMAGE_BYTES = _env.num("EJ2K_MAX_IMAGE_BYTES", _phys_mem(), int, 1)
+    return MAX_IMAGE_BYTES
+
+
+def _image_bytes(data):
+    """The bytes of OpenJPEG's image buffers as the main header (SIZ) states them: sum over components of
+    ceil-divided width x height x 4. None when the header cannot be read here (OpenJPEG then decides)."""
+    from . import _codestream as csp
+    try:
+        o, end = 0, len(data)
+        if data[:12] == b"\x00\x00\x00\x0cjP  \r\n\x87\n":
+            jp = csp.parse_jp2(data)
+            o, end = jp.jp2c_offset, jp.jp2c_offset + jp.jp2c_length
+        b = memoryview(data)[o:end]
+        if bytes(b[:4]) != b"\xff\x4f\xff\x51" or len(b) < 4 + 38:
+            return None
+        xsiz, ysiz, x0, y0 = struct.unpack_from(">4I", b, 8)
+        nc = struct.unpack_from(">H", b, 40)[0]
+        if len(b) < 42 + 3 * nc:
+            return None
+        total = 0
+        for i in range(nc):
+            dx, dy = b[43 + 3 * i], b[44 + 3 * i]
+            if dx == 0 or dy == 0:
+                return None
+            w = -(-xsiz // dx) - -(-x0 // dx)
+            h = -(-ysiz // dy) - -(-y0 // dy)
+            total += max(w, 0) * max(h, 0) * 4
+        return total
+    except (csp.CodestreamError, csp.Unsupported, IndexError, struct.error, ValueError):
+        return None
+
+
 def _cpu(data, dtype, threads, why):
     from . import _decode, _openjpeg
     _openjpeg.require_reference()
+    need = _image_bytes(data)
+    if need is not None and need > _max_image_bytes():
+        raise DecodeError(f"the image would need {need / 2**30:.1f} GiB in OpenJPEG, more than the limit of "
+                          f"{_max_image_bytes() / 2**30:.1f} GiB (this Mac's physical memory; EJ2K_MAX_IMAGE_BYTES "
+                          f"changes it): OpenJPEG would allocate it and macOS would end the process")
     try:
         ref = _openjpeg.decode(data, threads=threads or (os.cpu_count() or 1))
     except _openjpeg.OpenJPEGError as e:

@@ -22,7 +22,7 @@ on a machine running nothing else. They depend on the machine; the counts of ide
 | api-identical | 1065 / 83 | `decode()`: files identical to OpenJPEG / files rejected (OpenJPEG rejects every one of them) | `validate/api_auto.json` |
 | api-paths | 123 / 942 | `decode()`: files it decoded on the GPU / on the CPU (OpenJPEG) | `validate/api_auto.json` |
 | batch-gate | 12628 / 0 | `decode_batch` results checked (batches of 1, 7, 64 and all, three orders, two threads at once, poisoned buffers) / failures | `validate/batch_gate.json` |
-| fuzz | 80000 / 0 | fuzzed files (8 runs of 10,000) / findings (a difference, crash or hang) | `validate/fuzz/` |
+| fuzz | 80000 / 0 | fuzzed files (runs of 10,000: the GPU path with each Tier-1 kernel, `decode()`, poisoned `decode_batch()`) / findings (a difference, crash or hang: a case past its time limit, 20 s, or 60 s in the two API modes where a declined file is decoded twice by OpenJPEG; seed 289 case 8768, 65,534 empty tiles, passed 20 s). A case `decode()` refuses for the memory limit, on which the reference cannot be run either, counts as "both refuse", reported per run, not a finding; `bench/fuzz_pins.py` pins one refused (seed 289 case 8542) and one decoded near the limit (case 8768, identical) | `validate/fuzz/` |
 | concurrency | 900 / 0 | decodes by 4 threads at once / failures | `validate/concurrency.json` |
 | tiny-declines | 0 / 0 | files declined because a 9/7 or ICT value could fall below 2^-90 (Apple GPUs flush denormals to zero): gate files (most in any mode) / fuzzed files | `validate/` |
 

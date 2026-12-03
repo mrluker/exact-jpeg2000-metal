@@ -87,7 +87,11 @@ def main():
         run("validate", ["bench/validate.sh", lib, data, os.path.join(data, "fuzzseeds", "seeds"),
                          os.path.abspath(a.pc_results), os.path.join(out, "validate")], out, dict(env, PYTHON=py))
         log = open(os.path.join(out, "logs", "validate.log")).read()
-        fails = [ln for ln in log.splitlines() if "FAILED" in ln or (ln.startswith("fuzz") and "findings: 0" not in ln)
+        # a fuzz run fails on its findings count (bench/fuzz_report.py); the pinned cases on "pins: ok"
+        fails = [ln for ln in log.splitlines() if "FAILED" in ln
+                 or (ln.startswith("fuzz pins") and "pins: ok" not in ln)
+                 or (ln.startswith("fuzz") and not ln.startswith("fuzz pins") and "findings: 0;" not in ln)
+                 or ln.startswith("  finding:")
                  or (ln.startswith("gate") and ", 0 differ" not in ln)
                  or (" different or failed" in ln and ": 0 different" not in ln)]
         if fails:

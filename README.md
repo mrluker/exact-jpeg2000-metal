@@ -351,8 +351,8 @@ the GPU only after `self_check()` has passed on this GPU and macOS build (the re
 - `dtype="narrow"` gives each component the smallest type of its precision, with one exception: a JP2 file whose
   palette has a signed channel or a channel used directly (cmap type 0) comes out as int32, because OpenJPEG gives
   such channels values outside their stated type (a signed 8-bit palette entry 0xFF is 255). For a JP2 file whose
-  box layout is not canonical (a jp2h sub-box outside jp2h, a second jp2h, a repeated pclr, cmap or cdef, and the
-  like; such files always go to OpenJPEG), any palette box with such a channel anywhere before the codestream makes
+  box layout is not canonical (a jp2h sub-box outside jp2h, a second jp2h, a repeated pclr, cmap or cdef, anything
+  but plain boxes after the codestream's end, and the like; such files always go to OpenJPEG), any palette box with such a channel anywhere before the codestream makes
   the output int32, whether or not OpenJPEG applies it: the values are OpenJPEG's either way.
 
 ## Reproduce
@@ -364,6 +364,6 @@ python3 bench/reproduce.py --pc-results <exact-gpu-jpeg2000>/bench/results/relea
 builds everything, fetches every data set from its original source (SHA-256 checked, `docs/DATASETS.md`), runs every
 gate, the fuzzing and every benchmark, draws the charts and prints each claim beside the published value. The
 timed results of this release are in `bench/results/release1_20261203e/` and its validation results in
-`bench/results/release1_20261203g/` (`docs/CLAIMS.md` says which run each comes from).
+`bench/results/release1_20261203h/` (`docs/CLAIMS.md` says which run each comes from).
 
 MIT licence (`LICENSE`). OpenJPEG (BSD-2) and the parts ported from it: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

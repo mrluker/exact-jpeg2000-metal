@@ -78,6 +78,7 @@ def main():
     if git("diff", "--name-only", commits["old"], commits["new"], "--", "native"):
         print("route equality: FAILED (native/ differs between the commits: the built libraries fit only one)")
         return 1
+    files = list(dict.fromkeys(files))       # once each: five Sentinel-2 files are benchmark files and batch files
     tmp = tempfile.mkdtemp(prefix="route_equality_")
     try:
         lst = os.path.join(tmp, "files.json")
@@ -108,13 +109,13 @@ def main():
     gpu = sum(1 for p in files if routes["new"][p] == "gpu")
     with open(a.out, "w") as fh:
         json.dump({"old_commit": commits["old"], "new_commit": commits["new"], "files": len(files),
-                   "benchmark_files": nbench, "batch_files": len(files) - nbench,
+                   "benchmark_files": nbench, "batch_files_not_benchmarked": len(files) - nbench,
                    "equal": len(files) - len(differ), "gpu_routed": gpu, "differ": differ,
                    "routes": {rel(p): [routes["old"][p], routes["new"][p]] for p in files}}, fh, indent=0)
     for d in differ[:20]:
         print("  DIFFERENT ROUTE:", d)
     print(f"route equality: {len(files) - len(differ)} of {len(files)} files plan the same route under "
-          f"{commits['old'][:7]} and {commits['new'][:7]} ({nbench} benchmark files, {len(files) - nbench} batch files; "
+          f"{commits['old'][:7]} and {commits['new'][:7]} ({nbench} benchmark files, {len(files) - nbench} other batch files; "
           f"{gpu} to the GPU)")
     if not files or not nbench or not gpu:
         print("route equality: FAILED (nothing compared: no files, no benchmark files or none routed to the GPU)")

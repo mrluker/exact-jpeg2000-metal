@@ -14,9 +14,9 @@
     "input": 2248602,
     "output": 12000000
    },
-   "measured": 63029296,
+   "measured": 63062064,
    "na": false,
-   "ratio": 1.021,
+   "ratio": 1.02,
    "ok": true
   },
   {
@@ -33,9 +33,9 @@
     "input": 2248602,
     "output": 12000000
    },
-   "measured": 63832136,
+   "measured": 63782984,
    "na": false,
-   "ratio": 1.026,
+   "ratio": 1.027,
    "ok": true
   },
   {
@@ -71,7 +71,7 @@
     "input": 2239254,
     "output": 12000000
    },
-   "measured": 371835168,
+   "measured": 371769632,
    "na": false,
    "ratio": 1.201,
    "ok": true
@@ -90,9 +90,9 @@
     "input": 1253624,
     "output": 307200
    },
-   "measured": 167592056,
+   "measured": 167624824,
    "na": false,
-   "ratio": 3.819,
+   "ratio": 3.818,
    "ok": true
   },
   {
@@ -109,9 +109,9 @@
     "input": 1253624,
     "output": 307200
    },
-   "measured": 168231056,
+   "measured": 168132728,
    "na": false,
-   "ratio": 3.806,
+   "ratio": 3.808,
    "ok": true
   },
   {
@@ -128,9 +128,9 @@
     "input": 2245944,
     "output": 12000000
    },
-   "measured": 65699888,
+   "measured": 65617968,
    "na": false,
-   "ratio": 1.016,
+   "ratio": 1.017,
    "ok": true
   },
   {
@@ -147,9 +147,9 @@
     "input": 2245944,
     "output": 12000000
    },
-   "measured": 66502728,
+   "measured": 66437168,
    "na": false,
-   "ratio": 1.008,
+   "ratio": 1.009,
    "ok": true
   },
   {
@@ -166,9 +166,9 @@
     "input": 2242398,
     "output": 12000000
    },
-   "measured": 133152864,
+   "measured": 133087328,
    "na": false,
-   "ratio": 1.084,
+   "ratio": 1.085,
    "ok": true
   },
   {
@@ -185,9 +185,9 @@
     "input": 2242398,
     "output": 12000000
    },
-   "measured": 133595232,
+   "measured": 133464160,
    "na": false,
-   "ratio": 1.084,
+   "ratio": 1.085,
    "ok": true
   },
   {
@@ -204,9 +204,9 @@
     "input": 2247864,
     "output": 12000000
    },
-   "measured": 63324208,
+   "measured": 63176752,
    "na": false,
-   "ratio": 1.017,
+   "ratio": 1.02,
    "ok": true
   },
   {
@@ -223,9 +223,9 @@
     "input": 2247864,
     "output": 12000000
    },
-   "measured": 65060936,
+   "measured": 64847944,
    "na": false,
-   "ratio": 1.008,
+   "ratio": 1.011,
    "ok": true
   },
   {
@@ -242,9 +242,9 @@
     "input": 2246318,
     "output": 12000000
    },
-   "measured": 371327264,
+   "measured": 371360032,
    "na": false,
-   "ratio": 1.2,
+   "ratio": 1.199,
    "ok": true
   },
   {
@@ -261,7 +261,7 @@
     "input": 2246318,
     "output": 12000000
    },
-   "measured": 373080352,
+   "measured": 372998432,
    "na": false,
    "ratio": 1.197,
    "ok": true
@@ -299,7 +299,7 @@
     "input": 4648332,
     "output": 36000000
    },
-   "measured": 189612200,
+   "measured": 189563024,
    "na": false,
    "ratio": 1.01,
    "ok": true
@@ -318,7 +318,7 @@
     "input": 4647690,
     "output": 36000000
    },
-   "measured": 1113228080,
+   "measured": 1113211696,
    "na": false,
    "ratio": 1.198,
    "ok": true
@@ -337,7 +337,7 @@
     "input": 4647690,
     "output": 36000000
    },
-   "measured": 1113867080,
+   "measured": 1113785136,
    "na": false,
    "ratio": 1.198,
    "ok": true
@@ -356,7 +356,7 @@
     "input": 1663166,
     "output": 921600
    },
-   "measured": 502808960,
+   "measured": 502825344,
    "na": false,
    "ratio": 3.814,
    "ok": true
@@ -375,9 +375,9 @@
     "input": 1663166,
     "output": 921600
    },
-   "measured": 503349632,
+   "measured": 503382400,
    "na": false,
-   "ratio": 3.811,
+   "ratio": 3.81,
    "ok": true
   },
   {
@@ -394,7 +394,7 @@
     "input": 4646184,
     "output": 36000000
    },
-   "measured": 196100240,
+   "measured": 196083856,
    "na": false,
    "ratio": 1.008,
    "ok": true
@@ -413,7 +413,7 @@
     "input": 4646184,
     "output": 36000000
    },
-   "measured": 196903080,
+   "measured": 196821160,
    "na": false,
    "ratio": 1.006,
    "ok": true
@@ -432,7 +432,7 @@
     "input": 4648074,
     "output": 36000000
    },
-   "measured": 398000440,
+   "measured": 398000464,
    "na": false,
    "ratio": 1.082,
    "ok": true
@@ -451,7 +451,7 @@
     "input": 4648074,
     "output": 36000000
    },
-   "measured": 398573904,
+   "measured": 398557496,
    "na": false,
    "ratio": 1.082,
    "ok": true
@@ -489,7 +489,7 @@
     "input": 4648482,
     "output": 36000000
    },
-   "measured": 190840976,
+   "measured": 190775440,
    "na": false,
    "ratio": 1.005,
    "ok": true
@@ -508,7 +508,7 @@
     "input": 4648538,
     "output": 36000000
    },
-   "measured": 1113473840,
+   "measured": 1113490248,
    "na": false,
    "ratio": 1.198,
    "ok": true
@@ -527,7 +527,7 @@
     "input": 4648538,
     "output": 36000000
    },
-   "measured": 1115210544,
+   "measured": 1115194184,
    "na": false,
    "ratio": 1.197,
    "ok": true

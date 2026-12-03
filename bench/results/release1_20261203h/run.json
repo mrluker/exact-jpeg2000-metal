@@ -84,10 +84,10 @@
   "key": "164dcfc19c46c14869e2ea9843cd9c1ae2c551cf0fcb00198500fbdcf9d642d7",
   "cached": false
  },
- "commit": "2440af1b3ce646fa1907c34388ae201c83b74802",
+ "commit": "e27f65f25dca3692a7ed6046748aea2afcd24ca1",
  "tree_clean": true,
  "note": "validate-only run (bench/reproduce.py --stages native,fetch,validate); timed results from the run on 8d79297 (release1_20261203e)",
- "commit_at_start": "2440af1b3ce646fa1907c34388ae201c83b74802",
+ "commit_at_start": "e27f65f25dca3692a7ed6046748aea2afcd24ca1",
  "tree_clean_at_start": true,
  "openjpeg_fma_instructions": 0,
  "openjpeg_library_sha256": "e9eeaa99bf71eac881af9aa498056c73b091b0095630db09bb2eebf46f2a50c2",

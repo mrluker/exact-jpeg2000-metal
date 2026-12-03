@@ -50,17 +50,25 @@ First public release: decoding.
   a signed or direct-use channel makes the output int32. Four divergences between OpenJPEG's box walk and this
   package's were found by audits (an aborted XL box, misplaced sub-boxes after an unknown box, which OpenJPEG's
   JP2_STATE_UNKNOWN = 0x7fffffff makes it apply, silent box readers, jp2c lengths); each is modelled exactly, and
-  this rule keeps a fifth from producing wrong samples. `bench/guard_readable.py` also checks that the components
+  this rule keeps a fifth from producing wrong samples. OpenJPEG also reads the boxes after the codestream's EOC
+  once the image is decoded, and fails the decode on a malformed one: the GPU path takes a file only when what
+  follows EOC is fewer than 8 bytes or regular boxes OpenJPEG has no handler for (audit 5). The conservative palette
+  scan reads at most 255 cmap entries per box (it was quadratic in the file size) and reads XL-headed pclr boxes. `bench/guard_readable.py` also checks that the components
   the limit's walk expects are the ones OpenJPEG returns on every gate file and seed it decodes.
 - `run.json` records the SHA-256 of every built library and of the OpenJPEG library used, and the commit and tree
   state at the start of the run as well as at its end.
 
-- `bench/route_equality.py` (every benchmark and batch file plans the same route under two commits) and
+- `bench/route_equality.py` (every benchmark and batch file plans the same route under two commits, taken from git;
+  the result records both commits and every file's routes) and
   `bench/header_cost.py` (the memory limit's header read against OpenJPEG's decode time): the evidence that lets a
   fix touching only the header walk, the memory limit, tests, harness or docs keep the timed results of the last
   full run, with a validate-only run on the fix (docs/CLAIMS.md names both runs).
 
 ## Planned for 0.2
+
+- Label a cdef box with bytes after its entries as exact-gpu-jpeg2000 does once both agree on it: OpenJPEG accepts
+  the extra bytes, both packages call it a header error now (issue397.jp2, which OpenJPEG refuses for another
+  reason); decode() gives OpenJPEG's result either way.
 
 - Decline files with more than 16,384 tiles straight to OpenJPEG (overridable), before the GPU planning: the largest
   tile count among the 1,012 files the GPU path decodes identically is 1,924. Measured on the 0.1.0 gate corpus.

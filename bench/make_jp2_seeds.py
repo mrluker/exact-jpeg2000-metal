@@ -14,6 +14,7 @@ jp2c); the palette files add pclr and cmap boxes (component 0 through a palette)
   f-pal-signed.jp2  L-gray8 through a 256-entry palette with a signed 8-bit channel and a 12-bit channel
   g-pal-direct.jp2  L-default: channel 0 a palette column, channels 1 and 2 used directly (cmap type 0)
   h-xl-jp2c.jp2     L-gray8 with an XL jp2c box (LBox 1)
+  i-xl-abort.jp2    L-gray8 after an XL box whose length's high word is set (OpenJPEG reads the codestream there)
 """
 import os
 import struct
@@ -73,6 +74,10 @@ def main():
         "g-pal-direct.jp2": jp2(rgb8, pclr([7, 7, 7], [[i, i, i] for i in range(256)])
                                 + cmap([(0, 1, 0), (1, 0, 0), (2, 0, 0)])),
         "h-xl-jp2c.jp2": jp2(gray8, xl=True),
+        # an XL box whose length has its high word set: OpenJPEG's box walk ends there and it reads the codestream
+        # right after the box header (the memory limit must find it there too)
+        "i-xl-abort.jp2": jp2(gray8)[:-(8 + len(gray8))] + struct.pack(">I", 1) + b"free" + struct.pack(">II", 1, 0)
+                          + gray8,
     }
     for name, data in files.items():
         with open(os.path.join(out, name), "wb") as fh:

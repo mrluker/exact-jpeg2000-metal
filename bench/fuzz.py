@@ -12,8 +12,9 @@ holds, with "declined" meaning "rejected by both" (with DecodeError, the public 
 escaping a public call is a finding, API-INTERNAL-ERROR-ESCAPED). Also findings with --api: a rejection whose
 reason is that OpenJPEG failed without a message (OPENJPEG-SILENT: in practice an allocation the memory limit should
 have refused; not when the limit's own JP2 box walk predicts that OpenJPEG's box walk refuses the file, since some of
-its box readers fail silently before any such allocation), and a file OpenJPEG decoded although the memory limit refuses it (guard_bypassed). A decline's full
-reason is checked for the denormal decline ("tiny": counted in the summary as "tiny_declines").
+its box readers fail silently before any such allocation), and a file OpenJPEG decoded although the memory limit
+refuses it or cannot read its headers (guard_bypassed). A decline's full reason is checked for the denormal decline
+("tiny": counted in the summary as "tiny_declines").
 
 Each case is a deterministic mutation (seed, case index) of one seed file: bit flips, byte overwrites, truncation,
 insertion, deletion, mutations aimed at the marker segments or at the packet data, extreme 16-bit fields, and
@@ -140,10 +141,12 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
         return data[:12] == b"\x00\x00\x00\x0cjP  \r\n\x87\n" and csp.jp2_for_guard(data) is None
 
     def bypassed(img, data, threads):
+        """OpenJPEG decoded the file although the memory limit refuses it, or could not read its headers at all (a
+        file OpenJPEG decodes must have headers the limit reads: otherwise nothing bounds what it allocates)."""
         if img.path != "cpu":
             return False
         need = ej._image_bytes(data, "narrow", threads=threads)
-        return need is not None and need > ej._max_image_bytes()
+        return need is None or need > ej._max_image_bytes()
 
     def gpu(data):
         if api is None:

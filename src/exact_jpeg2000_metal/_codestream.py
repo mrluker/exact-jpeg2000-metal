@@ -235,7 +235,9 @@ def jp2_for_guard(data: bytes):
     see every file OpenJPEG decodes. (codestream offset, JP2Palette or None), or None when OpenJPEG fails before it
     reads the codestream. OpenJPEG reads the codestream from just after the jp2c box header to the end of the file,
     whatever the box length says (past the end, or 8: an empty box); it reads a second jp2h box, and a jp2h sub-box
-    that comes after jp2h (outside it); a second pclr or cmap box fails it."""
+    that comes after jp2h (outside it); a second pclr or cmap box fails it. A box header OpenJPEG cannot read (an XL
+    length above 2^32, an undefined length over 4 GiB) ends its box walk without an error: the codestream is then
+    read right after that header."""
     o, n = 0, len(data)
     seen_jp2h = False
     pal = {"pclr": None, "cmap": None, "cdef": False}
@@ -265,23 +267,34 @@ def jp2_for_guard(data: bytes):
             pal["cmap"] = [((body[4 * i] << 8) | body[4 * i + 1], body[4 * i + 2]) for i in range(npc)]
         return True
 
+    def found(at):                             # the codestream at `at`, with the palette read so far
+        p = None
+        if pal["pclr"] is not None and pal["cmap"] is not None:
+            p = JP2Palette([c[0] for c in pal["pclr"]], [c[1] for c in pal["pclr"]],
+                           [m[0] for m in pal["cmap"]], [m[1] for m in pal["cmap"]])
+        return at, p
+
     while o + 8 <= n:
         lbox = struct.unpack_from(">I", data, o)[0]
         tbox = bytes(data[o + 4:o + 8])
         hdr = 8
         if lbox == 1:
             if o + 16 > n:
-                return None
-            lbox = struct.unpack_from(">Q", data, o + 8)[0]
+                return None                    # a short XL read: what is left cannot hold a codestream
+            if struct.unpack_from(">I", data, o + 8)[0] != 0:
+                # opj_jp2_read_boxhdr fails ("box sizes higher than 2^32") after reading the 16 header bytes; the
+                # box walk just ends there (opj_jp2_read_header_procedure returns true) and, once jp2h has been
+                # read, OpenJPEG reads the codestream right after those 16 bytes, whatever the box type
+                return found(o + 16) if seen_jp2h else None
+            lbox = struct.unpack_from(">I", data, o + 12)[0]
             hdr = 16
+        elif lbox == 0 and n - o - 8 > 0xFFFFFFFF - 8:
+            # a box of undefined length over 4 GiB: opj_jp2_read_boxhdr fails after 8 bytes; the same as above
+            return found(o + 8) if seen_jp2h else None
         if tbox == b"jp2c":
             if not seen_jp2h:
                 return None
-            p = None
-            if pal["pclr"] is not None and pal["cmap"] is not None:
-                p = JP2Palette([c[0] for c in pal["pclr"]], [c[1] for c in pal["pclr"]],
-                               [m[0] for m in pal["cmap"]], [m[1] for m in pal["cmap"]])
-            return o + hdr, p
+            return found(o + hdr)
         if lbox == 0 or lbox < hdr:
             return None
         end = o + lbox

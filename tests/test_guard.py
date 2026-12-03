@@ -6,7 +6,8 @@
   OpenJPEG is called. The other terms of the estimate (precincts, a COD in a tile-part header, several tiles,
   threads, MCT segments) are checked against their formulas; bench/guard_peak.py checks the estimate against
   measured decodes.
-- An unknown marker between SOC and SIZ, which OpenJPEG skips.
+- An unknown marker between SOC and SIZ, which OpenJPEG skips; an XL box header OpenJPEG cannot read, after which it
+  reads the codestream.
 - JP2 box layouts OpenJPEG reads and the GPU parser refuses: a jp2c box whose length runs past the end, a jp2c box of
   length 8 with the codestream after it, a second jp2h box, a palette after jp2h (outside it). The limit finds the
   codestream and the palette where OpenJPEG does: a huge image in each is refused, a normal one decodes like OpenJPEG.
@@ -220,6 +221,24 @@ def test_unknown_marker_before_siz():
         assert "not compliant" in str(e), str(e)
     else:
         raise AssertionError("OpenJPEG decoded a second unknown marker before SIZ")
+
+
+def test_xl_box_abort():
+    """An XL box whose length has its high word set: OpenJPEG's box walk ends there without an error and, once jp2h has
+    been read, it reads the codestream right after the 16 byte header (found by the third audit: the limit's walk
+    gave up there, so such a file reached OpenJPEG unchecked). The limit reads the codestream where OpenJPEG does: a
+    huge one is refused, a normal one decodes like OpenJPEG."""
+    def xl_abort(cs):
+        j = jp2(cs)
+        at = j.index(b"jp2c") - 4
+        return j[:at] + struct.pack(">I", 1) + b"free" + struct.pack(">II", 1, 0) + cs
+    small = xl_abort(RGB)
+    assert ej._guard(small) is not None
+    img = same_as_openjpeg(small)
+    assert img.path == "cpu"
+    big = xl_abort(siz_only(60000, 60000, 60000, 60000, [(7, 1, 1)]))
+    assert ej._guard(big).need > 14 * 10**9
+    refused(big)
 
 
 def test_silent_box_refusals():

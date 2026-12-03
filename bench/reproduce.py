@@ -81,6 +81,7 @@ def validation_failures(log):
              for t in sorted(os.listdir(os.path.join(REPO, "tests"))) if t.startswith("test_") and t.endswith(".py")]
     want += [(f"fuzz {f}", re.compile(rf"fuzz {f} \(seed \d+, t1 \w+\): findings: 0; cases 10000; ")) for f in FUZZ]
     want += [("fuzz pins", re.compile(r"fuzz pins: .*pins: ok\s*$")),
+             ("guard readable", re.compile(r"guard readable: \d+ files .*; of those OpenJPEG decodes: 0$")),
              ("guard peak", re.compile(r"guard peak: guard peak: (\d+) of \1 decodes within the estimate, lowest ratio [\d.]+: ok$")),
              ("concurrency", re.compile(r"concurrency: \d+ decodes .*: 0 different or failed, 0 inconsistent$")),
              ("validate", re.compile(r"validate: every step passed$"))]

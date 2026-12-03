@@ -3,7 +3,7 @@
 # the one-thread-per-line wavelet; Tier-2 on one thread; poisoned pooled buffers), the decode() and decode_batch
 # gates, the unit tests, the fuzzing (11 runs of 10,000 cases: 8 of the GPU path, as exact-gpu-jpeg2000 publishes,
 # 2 of the public calls, 1 of decode() on JP2 seeds made from the codestream seeds), the pinned fuzz cases, the
-# memory limit's estimate against measured decodes, and the concurrency gate on exact-gpu-jpeg2000's 15 files.
+# memory limit's estimate against measured decodes, a check that it reads every decodable file's headers, and the concurrency gate on exact-gpu-jpeg2000's 15 files.
 # usage: bench/validate.sh <libopenjp2 (-ffp-contract=off)> <data root> <fuzz seeds dir> <exact-gpu-jpeg2000 results dir> <out dir>
 # $EJ2K_OPENJPEG_DEFAULT (optional): a build that fuses multiply-adds, which tests/test_reference.py must see refused.
 # Every step's exit status is kept: a step that fails prints "FAILED: <step> (exit N)", and the script exits 1 after
@@ -95,6 +95,14 @@ rm -rf "$OUT/jp2seeds"
 FSEEDS=$OUT/jp2seeds
 fuzz apijp2 291 "" X=1 --api decode --timeout 60
 FSEEDS=$SEEDS
+# no file OpenJPEG decodes may have headers the memory limit cannot read (it would be decoded unchecked): every gate
+# file, the codestream seeds and the JP2 seeds (bench/guard_readable.py)
+rm -f "$OUT/guard_readable.json"
+env EJ2K_DATA="$DATA" "$PY" -I bench/guard_readable.py --lib "$LIB" --seeds "$SEEDS" --jp2-seeds "$OUT/jp2seeds" \
+    --out "$OUT/guard_readable.json" > "$OUT/guard_readable.txt" 2>&1
+rc=$?
+echo "$(tail -1 "$OUT/guard_readable.txt")"
+[ $rc -eq 0 ] || { failed "guard readable" $rc; tail -5 "$OUT/guard_readable.txt"; }
 rm -rf "$OUT/jp2seeds"
 # pinned fuzz cases (bench/fuzz_pins.py): the memory limit refuses 8542 and still decodes 8768 like OpenJPEG;
 # the CPU route's peak memory on the 120 MP TCI stays within the stated allowance

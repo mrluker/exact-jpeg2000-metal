@@ -1,0 +1,3918 @@
+{
+ "files": 106,
+ "modes": {
+  "default": {
+   "8 bits or fewer": 103,
+   "no image": 3
+  },
+  "float": {
+   "8 bits or fewer": 103,
+   "no image": 3
+  },
+  "hdr": {
+   "8 bits or fewer": 103,
+   "no image": 3
+  },
+  "redraw16": {
+   "8 bits or fewer": 105,
+   "no image": 1
+  },
+  "coreimage": {
+   "8 bits or fewer": 105,
+   "no image": 1
+  }
+ },
+ "macos": "26.5.2",
+ "seconds": 2202.6,
+ "rows": [
+  {
+   "set": "conformance",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/file6.jp2",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "conformance",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/file7.jp2",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "conformance",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/p0_06.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "layout"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "layout"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "layout"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "layout"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "layout"
+    }
+   }
+  },
+  {
+   "set": "conformance",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/p0_07.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "conformance",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/p0_08.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "conformance",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/conformance/p1_04.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/123.j2c",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "status": 3
+    },
+    "float": {
+     "status": 3
+    },
+    "hdr": {
+     "status": 3
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/CT_Phillips_JPEG2K_Decompr_Problem.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/Cannotreaddatawithnosizeknown.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/MarkerIsNotCompliant.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/_00042.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/bug.j2c",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "status": 3
+    },
+    "float": {
+     "status": 3
+    },
+    "hdr": {
+     "status": 3
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/buxI.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/buxR.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/illegalcolortransform.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "status": 2
+    },
+    "float": {
+     "status": 2
+    },
+    "hdr": {
+     "status": 2
+    },
+    "redraw16": {
+     "status": 2
+    },
+    "coreimage": {
+     "status": 2
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue135.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue142.j2k",
+   "prec": 10,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "layout"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "layout"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "layout"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "layout"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "layout"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue228.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/issue559-eci-090-CIELab.jp2",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/kakadu_v4-4_openjpegv2_broken.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/kodak_2layers_lrcp.j2c",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/pacs.ge.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "nonregression",
+   "file": "openjpeg-data/openjpeg-data-39524bd3a601d90ed8e0177559400d23945f96a9/input/nonregression/test_lossless.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/CT1_J2KI.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/CT1_J2KR.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/CT2_J2KI.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/CT2_J2KR.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/MG1_J2KI.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/MG1_J2KR.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/MR1_J2KI.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/MR1_J2KR.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/MR2_J2KI.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/MR2_J2KR.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/MR3_J2KI.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/MR3_J2KR.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/MR4_J2KI.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/MR4_J2KR.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/NM1_J2KI.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/NM1_J2KR.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/RG1_J2KI.j2k",
+   "prec": 15,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/RG1_J2KR.j2k",
+   "prec": 15,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/RG2_J2KI.j2k",
+   "prec": 10,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/RG2_J2KR.j2k",
+   "prec": 10,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/RG3_J2KI.j2k",
+   "prec": 10,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/RG3_J2KR.j2k",
+   "prec": 10,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/SC1_J2KI.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/SC1_J2KR.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/XA1_J2KI.j2k",
+   "prec": 10,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "medical",
+   "file": "nema-j2k/XA1_J2KR.j2k",
+   "prec": 10,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "satellite",
+   "file": "sentinel2/T33UWP_20230711T094549_B01.jp2",
+   "prec": 15,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "satellite",
+   "file": "sentinel2/T33UWP_20230711T094549_B02.jp2",
+   "prec": 15,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "satellite",
+   "file": "sentinel2/T33UWP_20230711T094549_B05.jp2",
+   "prec": 15,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "satellite",
+   "file": "sentinel2/T33UWP_20230711T094549_B08.jp2",
+   "prec": 15,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/artificial.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/big_building.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/big_tree.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/bridge.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/cathedral.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/deer.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/fireworks.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/flower_foveon.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/hdr.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/leaves_iso_1600.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/leaves_iso_200.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/nightshot_iso_100.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/nightshot_iso_1600.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/ladder/ladder-L-gray16/spider_web.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-gray12/artificial.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-gray12/deer.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-gray12/spider_web.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-gray16-tiles/artificial.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-gray16-tiles/deer.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-gray16-tiles/spider_web.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-rgb16/artificial.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-rgb16/deer.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-rgb16/spider_web.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-gray16/artificial.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-gray16/deer.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-gray16/spider_web.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-signed16/artificial.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-signed16/deer.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-signed16/spider_web.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-rgb16/artificial.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-rgb16/deer.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-rgb16/spider_web.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-gray16/artificial.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-gray16/deer.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-gray16/spider_web.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-signed16/artificial.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-signed16/deer.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-signed16/spider_web.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-gray12/artificial.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-gray12/deer.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-gray12/spider_web.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-gray16-tiles/artificial.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-gray16-tiles/deer.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-gray16-tiles/spider_web.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-rgb12/artificial.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-rgb12/deer.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/L-rgb12/spider_web.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "reduced"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-rgb12/artificial.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-rgb12/deer.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y9-rgb12/spider_web.j2k",
+   "prec": 12,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y-gray16/artificial.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y-gray16/deer.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  },
+  {
+   "set": "generated",
+   "file": "generated/matrix/Y-gray16/spider_web.j2k",
+   "prec": 16,
+   "modes": {
+    "default": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "float": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "hdr": {
+     "bits": 8,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "redraw16": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    },
+    "coreimage": {
+     "bits": 16,
+     "float": false,
+     "more_than_8_bits": false,
+     "class": "different"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,135 @@
+{
+ "release": "release1_20261202",
+ "charts": {
+  "exactness.png": {
+   "sha256": "9c1256eb237b5862a8b0ed2e36e9ee240df4e80e36d951a8c2f2d01c6169c60c",
+   "bars": [
+    [
+     "the 898 open gate files (photo sets, Sentinel-2)",
+     "exact-jpeg2000-metal, decode()",
+     898.0
+    ],
+    [
+     "the 898 open gate files (photo sets, Sentinel-2)",
+     "Apple ImageIO (macOS 26.5.2)",
+     414.0
+    ],
+    [
+     "all 1,065 gate files OpenJPEG decodes",
+     "exact-jpeg2000-metal, decode()",
+     1065.0
+    ],
+    [
+     "all 1,065 gate files OpenJPEG decodes",
+     "Apple ImageIO (macOS 26.5.2)",
+     466.0
+    ]
+   ]
+  },
+  "decode-time.png": {
+   "sha256": "d5a79173225b0021bca8910f087339f522d51e3081058209b4ab7cc27a96568e",
+   "bars": [
+    [
+     "lossless, 39 MP photo",
+     "exact-jpeg2000-metal, decode()",
+     460.3
+    ],
+    [
+     "lossless, 39 MP photo",
+     "OpenJPEG 2.5.4, 10 threads",
+     800.2
+    ],
+    [
+     "lossless, 39 MP photo",
+     "Apple ImageIO (macOS 26.5.2)",
+     6419.1
+    ],
+    [
+     "lossless, 39 MP photo",
+     "OpenJPEG 2.5.4, 1 thread",
+     5390.5
+    ],
+    [
+     "lossy, 39 MP photo",
+     "exact-jpeg2000-metal, decode()",
+     191.8
+    ],
+    [
+     "lossy, 39 MP photo",
+     "OpenJPEG 2.5.4, 10 threads",
+     275.3
+    ],
+    [
+     "lossy, 39 MP photo",
+     "Apple ImageIO (macOS 26.5.2)",
+     1096.3
+    ],
+    [
+     "lossy, 39 MP photo",
+     "OpenJPEG 2.5.4, 1 thread",
+     962.0
+    ]
+   ]
+  },
+  "batch-sentinel2.png": {
+   "sha256": "6a92fab9ed3f4043b0f74e26de99b57f83586b1839b8d6972c687bb24091aadd",
+   "bars": [
+    [
+     "",
+     "exact-jpeg2000-metal, decode_batch",
+     1922.4
+    ],
+    [
+     "",
+     "OpenJPEG 2.5.4, 10 files at once",
+     7283.6
+    ],
+    [
+     "",
+     "Apple ImageIO (macOS 26.5.2), 10 files at once",
+     9623.3
+    ]
+   ]
+  },
+  "batch-photos.png": {
+   "sha256": "7c6d626f8564520c8ce8ced1d1b1c1a2eb9b008611f468e60e75da0b3f3cb3ae",
+   "bars": [
+    [
+     "",
+     "exact-jpeg2000-metal, decode_batch",
+     2513.6
+    ],
+    [
+     "",
+     "OpenJPEG 2.5.4, 10 files at once",
+     4246.7
+    ],
+    [
+     "",
+     "Apple ImageIO (macOS 26.5.2), 10 files at once",
+     6172.4
+    ]
+   ]
+  },
+  "batch-ct.png": {
+   "sha256": "584416d5f9332d2e30030bc0dcaa4e9266bd2453cf79cc8e6c1e6902214a7c25",
+   "bars": [
+    [
+     "",
+     "exact-jpeg2000-metal, decode_batch",
+     303.6
+    ],
+    [
+     "",
+     "OpenJPEG 2.5.4, 10 files at once",
+     304.9
+    ],
+    [
+     "",
+     "Apple ImageIO (macOS 26.5.2), 10 files at once",
+     383.2
+    ]
+   ]
+  }
+ }
+}

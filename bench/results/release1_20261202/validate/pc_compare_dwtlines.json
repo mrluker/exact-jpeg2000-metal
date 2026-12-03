@@ -1,0 +1,10 @@
+{
+ "files": 1148,
+ "agree": 1148,
+ "differ": 0,
+ "pairs": {
+  "declined/declined": 78,
+  "identical/identical": 1012,
+  "rejected/declined": 58
+ }
+}

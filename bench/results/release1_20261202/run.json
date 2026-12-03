@@ -1,0 +1,91 @@
+{
+ "chip": "Apple M4",
+ "cpu_cores": 10,
+ "performance_cores": 4,
+ "efficiency_cores": 6,
+ "memory_bytes": 17179869184,
+ "machine": "arm64",
+ "python": "3.13.18",
+ "clang": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+ "device": {
+  "metal": true,
+  "device": {
+   "name": "Apple M4",
+   "apple_family": 9,
+   "metal3": true,
+   "unified_memory": true,
+   "max_threadgroup_memory": 32768,
+   "max_threads_per_threadgroup": 1024,
+   "recommended_max_working_set": 12713115648,
+   "max_buffer_length": 9534832640
+  },
+  "environment": {
+   "macos_version": "26.5.2",
+   "macos_build": "25F84",
+   "metal_framework": "373002000000000",
+   "mtl_compiler": [
+    "32023:373002000000000",
+    "32024:373002000000000",
+    "Current:373002000000000"
+   ],
+   "agx_compiler": "351002000000000",
+   "bridge_abi": 2,
+   "gpu": "Apple M4",
+   "apple_family": 9,
+   "check_source": "ce9a839b6593719f"
+  },
+  "openjpeg": "2.5.4",
+  "openjpeg_reference": {
+   "ok": true,
+   "version": "2.5.4",
+   "probes": 3,
+   "differ": []
+  }
+ },
+ "imageio_framework": "2784005005000000",
+ "self_check": {
+  "ok": true,
+  "cases": 65536,
+  "differences": {
+   "lift": 0,
+   "lift_edge": 0,
+   "scale_K": 0,
+   "scale_two_invK": 0,
+   "ict_r": 0,
+   "ict_g": 0,
+   "ict_b": 0,
+   "dequant": 0,
+   "denormal": 470,
+   "add_sub": 0,
+   "divide": 0,
+   "rint_ties": 0,
+   "rint": 0
+  },
+  "failed_ops": [],
+  "denormal_cases": 470,
+  "denormals_flushed": 470,
+  "denormals_kept": 0,
+  "seconds": 0.015,
+  "environment": {
+   "macos_version": "26.5.2",
+   "macos_build": "25F84",
+   "metal_framework": "373002000000000",
+   "mtl_compiler": [
+    "32023:373002000000000",
+    "32024:373002000000000",
+    "Current:373002000000000"
+   ],
+   "agx_compiler": "351002000000000",
+   "bridge_abi": 2,
+   "gpu": "Apple M4",
+   "apple_family": 9,
+   "check_source": "ce9a839b6593719f"
+  },
+  "key": "e21c79be3f453296a7ca5c172c1842bcf47003c2addb2492acfb08e41b765e37",
+  "cached": false
+ },
+ "commit": "e732fd174ed2780ea20c02a3cca2fc17bcbb1b55",
+ "tree_clean": true,
+ "note": "Every stage ran on this commit with a clean tree; the README, docs/CLAIMS.md and tools/doc_numbers.py were edited while the run went on, so this file was rewritten afterwards on the clean tree.",
+ "openjpeg_fma_instructions": 0
+}

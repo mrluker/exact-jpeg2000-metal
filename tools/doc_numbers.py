@@ -182,6 +182,9 @@ CLAIMS = {
     "median-vs-imageio-open": lambda: ratio_median([r for r in bench_rows("open") if "imageio_ms" in r],
                                                    "api_ms", "imageio_ms"),
     "worst-vs-opj-open": lambda: round(max(r["api_ms"] / r["opj_all_ms"] for r in bench_rows("open")), 3),
+    "median-idle-vs-opj-open": lambda: ratio_median(bench_rows("open"), "api_idle_ms", "opj_all_idle_ms"),
+    "idle-39mp-lossless": lambda: (r1(biggest("ladder-L-rgb8")["api_idle_ms"]),
+                                   r1(biggest("ladder-L-rgb8")["opj_all_idle_ms"])),
     "won-opj-wg04": lambda: f"{won(bench_rows('wg04'), 'opj_all_ms')}/{len(bench_rows('wg04'))}",
     "photo-39mp-lossless": lambda: _photo("ladder-L-rgb8"),
     "photo-39mp-lossy": lambda: _photo("ladder-Y-rgb8"),
@@ -189,7 +192,7 @@ CLAIMS = {
     # many images at once (batch.json)
     "s2-five": lambda: tuple(r1(batch_rows()["sentinel2"]["ms"][w])
                              for w in ("batch", "cpu_all_cores", "imageio_all_cores")),
-    "batch-L4mp": lambda: tuple(r1(batch_rows()["generated/batchset/L-rgb8/4MP"]["ms"][w])
+    "batch-l4mp": lambda: tuple(r1(batch_rows()["generated/batchset/L-rgb8/4MP"]["ms"][w])
                                 for w in ("batch", "cpu_all_cores", "imageio_all_cores")),
     "series-ct-lossless": lambda: tuple(per_second("medical-series/ct-lidc0001/L", w)
                                         for w in ("batch", "cpu_all_cores", "imageio_all_cores")),
@@ -205,6 +208,9 @@ CLAIMS = {
                                          if r["class"] == "different"),
     "imageio-bench-open": lambda: f"{sum(1 for r in bench_rows('open') if r.get('imageio_class') in ('identical', 'identical_rescaled'))}"
                                   f"/{len(bench_rows('open'))}",
+    "imageio-depth": lambda: (load("imageio_depth.json")["files"], len(load("imageio_depth.json")["modes"]),
+                              sum(1 for r in load("imageio_depth.json")["rows"]
+                                  if any(m.get("more_than_8_bits") for m in r["modes"].values()))),
 }
 COUNTS = ("gate-counts", "api-identical", "imageio-open", "imageio-all")   # must not change between machines
 
@@ -327,7 +333,8 @@ def apply_tables(doc, check):
     new = text
     for name, fn in TABLES.items():
         start, end = f"<!-- {name}-table:start -->", f"<!-- {name}-table:end -->"
-        m = re.search(re.escape(start) + r"\n(.*?)\n" + re.escape(end), new, re.S)
+        # the markers may be empty (start, newline, end) before the first --write
+        m = re.search(re.escape(start) + r"(\n.*?\n|\n)" + re.escape(end), new, re.S)
         if not m:
             continue
         want = "\n" + fn() + "\n"
@@ -348,6 +355,8 @@ MEASURE = re.compile(r"(?<![\w.#/:^-])(\d[\d,]*(?:\.\d+)?)\s?(ms|s|GB|MB|MP|%|x|
 NOT_CLAIMS = {
     "2.5.4": "OpenJPEG's version", "0.1.0": "this version", "3.10": "Python's version", "4.0": "CC BY 4.0",
     "3.0": "CC BY 3.0", "16 GB": "the Mac's memory (run.json)", "0.5 ms": "the batch model's GPU floor (a parameter)",
+    "0.2 s": "bench.py's warm-up (a parameter)", "1 s": "bench.py's idle wait (a parameter)",
+    "4 MP": "a test file's size (a description)", "39 MP": "a test file's size (a description)", "8 MP": "a test file's size (a description)",
 }
 
 
@@ -474,7 +483,9 @@ def main():
                     bad.append(f"{doc}: {k}{'#' + el if el else ''} says {num}, the result gives {computed[k]}")
             bad += untagged(doc, text)
         bad += apply_tables(doc, check=True)
-        for ref in set(re.findall(r"bench/results/[A-Za-z0-9_./*-]*[A-Za-z0-9_*/]", text)):
+        # a path inside exact-gpu-jpeg2000 (written <exact-gpu-jpeg2000>/bench/results/...) is not one of ours
+        for ref in set(re.findall(r"(?<!exact-gpu-jpeg2000/)(?<!exact-gpu-jpeg2000>/)"
+                                  r"bench/results/[A-Za-z0-9_./*-]*[A-Za-z0-9_*/]", text)):
             if not glob.glob(os.path.join(ROOT, ref.rstrip("/"))):
                 bad.append(f"{doc}: links {ref}, which is not in the tree")
     bad += charts_check()

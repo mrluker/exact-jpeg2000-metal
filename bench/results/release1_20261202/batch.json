@@ -1,0 +1,256 @@
+{
+ "runs": 3,
+ "cpu_count": 10,
+ "folders": [
+  {
+   "folder": "medical-series/ct-lidc0001/L",
+   "files": 133,
+   "bytes": 23235983,
+   "mp_first": 0.2621,
+   "ms": {
+    "cpu_all_cores": 304.9,
+    "gpu_alone": 2433.4,
+    "batch": 303.6,
+    "imageio_all_cores": 383.2
+   },
+   "batch_sides": {
+    "gpu": 14,
+    "cpu": 119
+   },
+   "imageio_classes": {
+    "reduced": 133
+   }
+  },
+  {
+   "folder": "medical-series/ct-lidc0001/Y",
+   "files": 133,
+   "bytes": 6955590,
+   "mp_first": 0.2621,
+   "ms": {
+    "cpu_all_cores": 115.8,
+    "gpu_alone": 1750.0,
+    "batch": 116.3,
+    "imageio_all_cores": 145.1
+   },
+   "batch_sides": {
+    "gpu": 0,
+    "cpu": 133
+   },
+   "imageio_classes": {
+    "different": 133
+   }
+  },
+  {
+   "folder": "medical-series/mr-upenn-t2/L",
+   "files": 192,
+   "bytes": 5479798,
+   "mp_first": 0.0819,
+   "ms": {
+    "cpu_all_cores": 77.0,
+    "gpu_alone": 2190.9,
+    "batch": 80.0,
+    "imageio_all_cores": 96.9
+   },
+   "batch_sides": {
+    "gpu": 0,
+    "cpu": 192
+   },
+   "imageio_classes": {
+    "reduced": 192
+   }
+  },
+  {
+   "folder": "medical-series/mr-upenn-t2/Y",
+   "files": 192,
+   "bytes": 3132451,
+   "mp_first": 0.0819,
+   "ms": {
+    "cpu_all_cores": 53.6,
+    "gpu_alone": 1564.1,
+    "batch": 54.2,
+    "imageio_all_cores": 64.1
+   },
+   "batch_sides": {
+    "gpu": 0,
+    "cpu": 192
+   },
+   "imageio_classes": {
+    "different": 184,
+    "reduced": 8
+   }
+  },
+  {
+   "folder": "medical-series/mr-upenn-perf/L",
+   "files": 900,
+   "bytes": 11734658,
+   "mp_first": 0.0164,
+   "ms": {
+    "cpu_all_cores": 179.7,
+    "gpu_alone": 12918.8,
+    "batch": 174.8,
+    "imageio_all_cores": 190.4
+   },
+   "batch_sides": {
+    "gpu": 0,
+    "cpu": 900
+   },
+   "imageio_classes": {
+    "reduced": 900
+   }
+  },
+  {
+   "folder": "medical-series/mr-upenn-perf/Y",
+   "files": 900,
+   "bytes": 2188475,
+   "mp_first": 0.0164,
+   "ms": {
+    "cpu_all_cores": 114.6,
+    "gpu_alone": 4347.8,
+    "batch": 112.1,
+    "imageio_all_cores": 59.3
+   },
+   "batch_sides": {
+    "gpu": 0,
+    "cpu": 900
+   },
+   "imageio_classes": {
+    "different": 900
+   }
+  },
+  {
+   "folder": "generated/batchset/L-rgb8/0.25MP",
+   "files": 64,
+   "bytes": 19033966,
+   "mp_first": 0.2497,
+   "ms": {
+    "cpu_all_cores": 237.9,
+    "gpu_alone": 837.0,
+    "batch": 223.2,
+    "imageio_all_cores": 344.8
+   },
+   "batch_sides": {
+    "gpu": 9,
+    "cpu": 55
+   },
+   "imageio_classes": {
+    "identical": 64
+   }
+  },
+  {
+   "folder": "generated/batchset/L-rgb8/1MP",
+   "files": 64,
+   "bytes": 78115046,
+   "mp_first": 1.0008,
+   "ms": {
+    "cpu_all_cores": 1018.5,
+    "gpu_alone": 2440.7,
+    "batch": 759.4,
+    "imageio_all_cores": 1391.1
+   },
+   "batch_sides": {
+    "gpu": 18,
+    "cpu": 46
+   },
+   "imageio_classes": {
+    "identical": 64
+   }
+  },
+  {
+   "folder": "generated/batchset/L-rgb8/4MP",
+   "files": 64,
+   "bytes": 325065055,
+   "mp_first": 3.9992,
+   "ms": {
+    "cpu_all_cores": 4246.7,
+    "gpu_alone": 4791.5,
+    "batch": 2513.6,
+    "imageio_all_cores": 6172.4
+   },
+   "batch_sides": {
+    "gpu": 28,
+    "cpu": 36
+   },
+   "imageio_classes": {
+    "identical": 64
+   }
+  },
+  {
+   "folder": "generated/batchset/Y-rgb8/0.25MP",
+   "files": 64,
+   "bytes": 2225582,
+   "mp_first": 0.2497,
+   "ms": {
+    "cpu_all_cores": 58.0,
+    "gpu_alone": 526.1,
+    "batch": 57.1,
+    "imageio_all_cores": 76.9
+   },
+   "batch_sides": {
+    "gpu": 0,
+    "cpu": 64
+   },
+   "imageio_classes": {
+    "different": 63,
+    "identical": 1
+   }
+  },
+  {
+   "folder": "generated/batchset/Y-rgb8/1MP",
+   "files": 64,
+   "bytes": 9452829,
+   "mp_first": 1.0008,
+   "ms": {
+    "cpu_all_cores": 234.2,
+    "gpu_alone": 850.9,
+    "batch": 220.5,
+    "imageio_all_cores": 309.2
+   },
+   "batch_sides": {
+    "gpu": 9,
+    "cpu": 55
+   },
+   "imageio_classes": {
+    "different": 64
+   }
+  },
+  {
+   "folder": "generated/batchset/Y-rgb8/4MP",
+   "files": 64,
+   "bytes": 38388186,
+   "mp_first": 3.9992,
+   "ms": {
+    "cpu_all_cores": 997.4,
+    "gpu_alone": 2215.7,
+    "batch": 837.4,
+    "imageio_all_cores": 1270.6
+   },
+   "batch_sides": {
+    "gpu": 18,
+    "cpu": 46
+   },
+   "imageio_classes": {
+    "different": 64
+   }
+  },
+  {
+   "folder": "sentinel2",
+   "files": 5,
+   "bytes": 189666817,
+   "mp_first": 3.3489,
+   "ms": {
+    "cpu_all_cores": 7283.6,
+    "gpu_alone": 1916.4,
+    "batch": 1922.4,
+    "imageio_all_cores": 9623.3
+   },
+   "batch_sides": {
+    "gpu": 4,
+    "cpu": 1
+   },
+   "imageio_classes": {
+    "identical": 1,
+    "reduced": 4
+   }
+  }
+ ]
+}

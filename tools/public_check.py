@@ -1,4 +1,5 @@
-"""Is the tracked tree fit to publish? Fails on any tracked raw log file, and on any tracked text that holds a local
+"""Is the tracked tree fit to publish? Fails on any tracked raw log file, any built binary (a library, object or
+executable, by name or by its first bytes), and on any tracked text that holds a local
 path or a name of the machine it was made on: Windows drive paths (a drive letter, a colon and a slash), user folders
 (Users or home after a slash), and the user and machine names given by --names or $EJ2K_PRIVATE_NAMES
 (comma-separated; the machine's own user and computer names are always added). Binary files are checked too; in a
@@ -21,6 +22,10 @@ PATTERNS = [
     ("user folder", re.compile(rb"(?i)[\\/](?:Users|home)[\\/][A-Za-z0-9_.-]+")),
 ]
 LOG_SUFFIXES = (".log",)
+# built binaries never go in the repository (tools/build_native.sh makes them): by name, and by content (Mach-O, ELF,
+# PE and ar archives, whatever the name)
+BINARY_SUFFIXES = (".dylib", ".so", ".o", ".a", ".dll", ".exe", ".metallib", ".pyd")
+BINARY_MAGIC = (b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\x7fELF", b"MZ", b"!<arch>\n")
 
 
 def tracked():
@@ -80,7 +85,7 @@ def main():
         if os.environ.get(v):
             names.add(os.environ[v])
     pats = PATTERNS + [(f"name '{n}'", re.compile(re.escape(n.encode()), re.I)) for n in sorted(names)]
-    bad_files, logs, hits = [], [], 0
+    bad_files, logs, bins, hits = [], [], [], 0
     files = tracked()
     for rel in files:
         if rel.lower().endswith(LOG_SUFFIXES):
@@ -90,6 +95,8 @@ def main():
             data = open(os.path.join(ROOT, rel), "rb").read()
         except OSError:
             continue
+        if rel.lower().endswith(BINARY_SUFFIXES) or data.startswith(BINARY_MAGIC):
+            bins.append(rel)
         if rel.lower().endswith(".png"):
             data = png_checked_bytes(data)
         found = []
@@ -105,8 +112,11 @@ def main():
                 print(f"PRIVATE {rel}: {what}: {s!r}")
     for rel in logs:
         print(f"LOG {rel}")
-    print(f"{len(files)} tracked files; {len(logs)} raw log files; {len(bad_files)} files with local paths or names")
-    return 1 if logs or bad_files else 0
+    for rel in bins:
+        print(f"BINARY {rel}")
+    print(f"{len(files)} tracked files; {len(logs)} raw log files; {len(bins)} built binaries; {len(bad_files)} files "
+          f"with local paths or names")
+    return 1 if logs or bins or bad_files else 0
 
 
 if __name__ == "__main__":

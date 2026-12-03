@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 authors = [{ name = "Luke Riley" }]
 dependencies = ["numpy>=1.24"]
 license = "MIT"
-license-files = ["LICENSE", "licenses/*"]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/*"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

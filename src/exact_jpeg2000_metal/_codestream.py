@@ -238,7 +238,7 @@ def jp2_for_guard(data: bytes):
     that comes after jp2h (outside it); a second pclr or cmap box fails it."""
     o, n = 0, len(data)
     seen_jp2h = False
-    pal = {"pclr": None, "cmap": None}
+    pal = {"pclr": None, "cmap": None, "cdef": False}
 
     def sub(tbox, body):                       # a jp2h sub-box OpenJPEG reads: False when it fails there
         if tbox == b"pclr":
@@ -247,7 +247,15 @@ def jp2_for_guard(data: bytes):
             ne, npc = (body[0] << 8) | body[1], body[2]
             if ne == 0 or ne > 1024 or npc == 0 or len(body) < 3 + npc:
                 return False
-            pal["pclr"] = [((body[3 + i] & 0x7F) + 1, body[3 + i] >> 7) for i in range(npc)]
+            chans = [((body[3 + i] & 0x7F) + 1, body[3 + i] >> 7) for i in range(npc)]
+            # every entry must be in the box (opj_jp2_read_pclr fails without a message otherwise)
+            if len(body) < 3 + npc + ne * sum(min((prec + 7) >> 3, 4) for prec, _ in chans):
+                return False
+            pal["pclr"] = chans
+        elif tbox == b"cdef":
+            if pal["cdef"]:
+                return False                   # a second cdef: opj_jp2_read_cdef fails without a message
+            pal["cdef"] = True
         elif tbox == b"cmap":
             if pal["pclr"] is None or pal["cmap"] is not None:
                 return False

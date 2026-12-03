@@ -11,7 +11,8 @@ equal OpenJPEG's decode, and in a batch both known-good results must be unchange
 holds, with "declined" meaning "rejected by both" (with DecodeError, the public error: an internal exception
 escaping a public call is a finding, API-INTERNAL-ERROR-ESCAPED). Also findings with --api: a rejection whose
 reason is that OpenJPEG failed without a message (OPENJPEG-SILENT: in practice an allocation the memory limit should
-have refused), and a file OpenJPEG decoded although the memory limit refuses it (guard_bypassed). A decline's full
+have refused; not when the limit's own JP2 box walk predicts that OpenJPEG's box walk refuses the file, since some of
+its box readers fail silently before any such allocation), and a file OpenJPEG decoded although the memory limit refuses it (guard_bypassed). A decline's full
 reason is checked for the denormal decline ("tiny": counted in the summary as "tiny_declines").
 
 Each case is a deterministic mutation (seed, case index) of one seed file: bit flips, byte overwrites, truncation,
@@ -132,6 +133,12 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
             self.h = h
             self.bypass = bypass                # decoded by OpenJPEG although the memory limit refuses it
 
+    def header_refused(data):
+        """OpenJPEG's JP2 box walk refuses the file, as the memory limit's own walk (jp2_for_guard) predicts: some of
+        its box readers fail without a message (a truncated pclr, a second pclr or cdef), before any allocation that
+        depends on the codestream. A silent failure there is a rejection, not a missed allocation."""
+        return data[:12] == b"\x00\x00\x00\x0cjP  \r\n\x87\n" and csp.jp2_for_guard(data) is None
+
     def bypassed(img, data, threads):
         if img.path != "cpu":
             return False
@@ -210,7 +217,7 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
             rec["status"] = "declined"
             rec["detail"] = f"{type(e).__name__}: {str(e)[:120]}"
             rec["tiny"] = "below 2^-90" in str(e)
-            if api is not None and _openjpeg.SILENT in str(e):
+            if api is not None and _openjpeg.SILENT in str(e) and not header_refused(data):
                 rec["status"] = "OPENJPEG-SILENT"   # an allocation failed in OpenJPEG: the memory limit missed it
             elif api is not None:              # decode() rejected it: OpenJPEG must reject it too
                 conn.send(("stage", idx, "ref"))

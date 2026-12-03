@@ -222,6 +222,26 @@ def test_unknown_marker_before_siz():
         raise AssertionError("OpenJPEG decoded a second unknown marker before SIZ")
 
 
+def test_silent_box_refusals():
+    """OpenJPEG's JP2 box readers that fail without a message (pclr entries past the end of the box, a second cdef):
+    the limit's walk predicts each refusal, so fuzzing does not count the silence as a missed allocation."""
+    from exact_jpeg2000_metal import _codestream as csp
+    short = jp2(RGB, jp2h_extra=pclr([7], [[i] for i in range(256)])[:-10] + cmap(1))
+    short = short.replace(struct.pack(">I", 8 + 3 + 1 + 256) + b"pclr", struct.pack(">I", 8 + 3 + 1 + 246) + b"pclr")
+    cdef = box(b"cdef", struct.pack(">HHHH", 1, 0, 0, 1))
+    twice = jp2(RGB, jp2h_extra=cdef + cdef)
+    for data in (short, twice):
+        assert csp.jp2_for_guard(data) is None
+        try:
+            _openjpeg.decode(data)
+        except _openjpeg.OpenJPEGError as e:
+            assert _openjpeg.SILENT in str(e), str(e)
+        else:
+            raise AssertionError("OpenJPEG decoded a box layout its box readers refuse")
+    once = jp2(RGB, jp2h_extra=cdef)                                     # one cdef: read, and decoded
+    assert csp.jp2_for_guard(once) is not None
+
+
 def test_batch_holds_the_sum():
     """Two files that fit the limit one at a time but not together: both decoded, never both in OpenJPEG at once;
     with room for both, the same call runs them together (so the test can see an overlap)."""

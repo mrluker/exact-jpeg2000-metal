@@ -24,7 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 class DecodeError(Exception):
-    """The file is not one OpenJPEG decodes (it rejects it too)."""
+    """The file is not decoded: OpenJPEG rejects it; or it would need more memory than the limit (the message names
+    EJ2K_MAX_IMAGE_BYTES); or memory ran out while copying OpenJPEG's output (the message says so)."""
 
 
 @dataclass
@@ -74,15 +75,20 @@ def _phys_mem():
 
 
 # OpenJPEG 2.5.4 allocates the whole image (int32 per sample) before decoding it, whatever the file's size: a header
-# can claim more than the Mac has, and macOS then ends the process. A file whose image buffers would need more than
-# this many bytes is refused with DecodeError instead. The default is the Mac's physical memory, so that decode()
-# equals OpenJPEG wherever OpenJPEG can decode the file on this machine (half the memory refused a fuzzed file
-# OpenJPEG decodes in 8.4 GB on a 16 GB Mac: seed 289 case 8768, pinned by bench/fuzz_pins.py).
-# EJ2K_MAX_IMAGE_BYTES overrides it. The estimate is OpenJPEG's image buffers (4 bytes per sample) plus the largest
-# output component in its output type (_openjpeg.decode copies and frees one component at a time). A file just under
-# the limit can still swap or be refused where plain OpenJPEG would succeed, because we need room for our output
-# copy.
+# can claim more than the Mac has, and macOS then ends the process. A file whose estimate (_guard below) is above
+# this many bytes is refused with DecodeError instead, before OpenJPEG is called. The default is the Mac's physical
+# memory (half the memory refused a fuzzed file OpenJPEG decodes in 8.4 GB on a 16 GB Mac: seed 289 case 8768,
+# pinned by bench/fuzz_pins.py); EJ2K_MAX_IMAGE_BYTES overrides it. decode_batch holds the sum of the estimates of
+# the files OpenJPEG decodes at once within the same limit (a file waits until it fits).
+# The estimate covers OpenJPEG's main allocations as the headers state them, not every allocation: it counts our
+# output copy too, so a file is refused before OpenJPEG alone would run out (a 1-component file returned as int32
+# when OpenJPEG's image is half the limit, 16-bit at two thirds, 8-bit at four fifths).
 MAX_IMAGE_BYTES = None
+# OpenJPEG 2.5.4's per-tile allocations at its main header, from its own headers (checked against the built source
+# by tools/build_native.sh): opj_tccp_t per tile and component, and per tile opj_tcp_t, opj_tile_index_t with 100
+# opj_marker_info_t, and 10 each of opj_mct_data_t and opj_simple_mcc_decorrelation_data_t
+OPJ_TCCP_BYTES = 1080
+OPJ_TILE_BYTES = 8792
 
 
 def _max_image_bytes():
@@ -93,56 +99,97 @@ def _max_image_bytes():
     return MAX_IMAGE_BYTES
 
 
-def _image_bytes(data, dtype=None):
-    """The bytes OpenJPEG's image buffers take as the main header (SIZ) states them (sum over components of
-    ceil-divided width x height x 4), plus, with dtype ("narrow" or "int32"), the largest output component in its
-    output type: _openjpeg.decode copies and frees one component at a time, so that is the peak. None when the header
-    cannot be read here (OpenJPEG then decides)."""
+@dataclass
+class _Guard:
+    need: int                   # bytes, the estimate
+    wide: bool                  # every output component comes out as int32 (a palette with a signed channel)
+
+
+def _guard(data, dtype="narrow", out=True):
+    """What OpenJPEG 2.5.4 allocates for this file, from its headers, as decode() returns it (_Guard), or None
+    when the headers cannot be read here (OpenJPEG then decides). The sum of:
+    - the image buffers the main header (SIZ) states: per component, ceil-divided width x height x 4 bytes;
+    - its per-tile header structures: tiles x (OPJ_TILE_BYTES + components x OPJ_TCCP_BYTES) (a header of a few KB
+      can state 65,535 tiles of thousands of components);
+    - for a JP2 file with a palette OpenJPEG applies (pclr and cmap): one int32 plane per palette channel, of the
+      component it maps, allocated while the image is alive (opj_jp2_apply_pclr);
+    - the largest output component in its output type (_openjpeg.decode copies and frees one at a time).
+    The JP2 boxes are found as OpenJPEG finds them (_codestream.jp2_for_guard), so a box layout the GPU parser
+    refuses is still counted. When the palette has a signed channel or a direct use (cmap type 0), every output
+    component comes out as int32, also under "narrow": OpenJPEG gives such a channel values outside its stated type
+    (a signed 8-bit entry 0xFF is 255; a direct use keeps the mapped component's values under the channel's
+    precision), so a narrow type would change them. Every component, not only those channels: a cdef box can
+    reorder the components after the palette is applied."""
     from . import _codestream as csp
+    from ._decode import comp_dtypes
     try:
-        o, end = 0, len(data)
+        o, pal = 0, None
         if data[:12] == b"\x00\x00\x00\x0cjP  \r\n\x87\n":
-            jp = csp.parse_jp2(data)
-            o, end = jp.jp2c_offset, jp.jp2c_offset + jp.jp2c_length
-        b = memoryview(data)[o:end]
+            r = csp.jp2_for_guard(data)
+            if r is None:
+                return None
+            o, pal = r
+        b = memoryview(data)[o:]
         if bytes(b[:4]) != b"\xff\x4f\xff\x51" or len(b) < 4 + 38:
             return None
-        xsiz, ysiz, x0, y0 = struct.unpack_from(">4I", b, 8)
+        xsiz, ysiz, x0, y0, tw, th, tx0, ty0 = struct.unpack_from(">8I", b, 8)
         nc = struct.unpack_from(">H", b, 40)[0]
-        if len(b) < 42 + 3 * nc:
+        if len(b) < 42 + 3 * nc or tw == 0 or th == 0:
             return None
-        total = largest = 0
+        ntiles = max(-(-(xsiz - tx0) // tw), 0) * max(-(-(ysiz - ty0) // th), 0)
+        total = ntiles * (OPJ_TILE_BYTES + nc * OPJ_TCCP_BYTES)
+        sizes, precs, sgnds = [], [], []
         for i in range(nc):
             ss, dx, dy = b[42 + 3 * i], b[43 + 3 * i], b[44 + 3 * i]
             if dx == 0 or dy == 0:
                 return None
             w = -(-xsiz // dx) - -(-x0 // dx)
             h = -(-ysiz // dy) - -(-y0 // dy)
-            n = max(w, 0) * max(h, 0)
-            total += n * 4
-            if dtype is not None:
-                prec = (ss & 0x7F) + 1
-                out = 4 if dtype == "int32" or prec > 16 else 2 if prec > 8 else 1
-                largest = max(largest, n * out)
-        return total + largest
+            sizes.append(max(w, 0) * max(h, 0))
+            precs.append((ss & 0x7F) + 1)
+            sgnds.append(ss >> 7)
+            total += sizes[-1] * 4
+        wide = False
+        if pal is not None:
+            big = max(sizes, default=0)
+            planes = [sizes[c] if c < nc else big for c in pal.cmp]
+            total += 4 * sum(planes)
+            wide = any(pal.sgnd[i] or pal.mtyp[i] == 0 for i in range(len(planes)))
+            sizes, precs, sgnds = planes, pal.prec, pal.sgnd
+        dts = comp_dtypes(precs, sgnds, dtype)
+        largest = max((n * (4 if wide else dt.itemsize) for n, dt in zip(sizes, dts)), default=0)
+        return _Guard(total + (largest if out else 0), wide)
     except (csp.CodestreamError, csp.Unsupported, IndexError, struct.error, ValueError):
         return None
 
 
-def _cpu(data, dtype, threads, why):
+def _image_bytes(data, dtype=None):
+    """_guard's estimate in bytes, or None; with dtype None, without the output copy (OpenJPEG's own allocations)."""
+    g = _guard(data, dtype or "narrow", out=dtype is not None)
+    return None if g is None else g.need
+
+
+def _too_big(need):
+    return DecodeError(f"the image would need {need / 2**30:.1f} GiB in OpenJPEG, more than the limit of "
+                       f"{_max_image_bytes() / 2**30:.1f} GiB (this Mac's physical memory; EJ2K_MAX_IMAGE_BYTES "
+                       f"changes it): OpenJPEG would allocate it and macOS would end the process")
+
+
+def _cpu(data, dtype, threads, why, guard=False):
     from . import _decode, _openjpeg
     _openjpeg.require_reference()
-    need = _image_bytes(data, dtype)
-    if need is not None and need > _max_image_bytes():
-        raise DecodeError(f"the image would need {need / 2**30:.1f} GiB in OpenJPEG, more than the limit of "
-                          f"{_max_image_bytes() / 2**30:.1f} GiB (this Mac's physical memory; EJ2K_MAX_IMAGE_BYTES "
-                          f"changes it): OpenJPEG would allocate it and macOS would end the process")
+    g = _guard(data, dtype) if guard is False else guard
+    if g is not None and g.need > _max_image_bytes():
+        raise _too_big(g.need)
+    wide = g is not None and g.wide
+
+    def dtypes(prec, sgnd):
+        return _decode.comp_dtypes(prec, sgnd, "int32" if wide else dtype)
     try:
-        ref = _openjpeg.decode(data, threads=threads or (os.cpu_count() or 1),
-                               dtypes=lambda prec, sgnd: _decode.comp_dtypes(prec, sgnd, dtype))
+        ref = _openjpeg.decode(data, threads=threads or (os.cpu_count() or 1), dtypes=dtypes)
     except _openjpeg.OpenJPEGError as e:
         raise DecodeError(str(e)) from None
-    dts = _decode.comp_dtypes([i["prec"] for i in ref.info], [i["sgnd"] for i in ref.info], dtype)
+    dts = dtypes([i["prec"] for i in ref.info], [i["sgnd"] for i in ref.info])
     comps = [c.astype(dt, copy=False) for c, dt in zip(ref.comps, dts)]
     info = [dict(dx=i["dx"], dy=i["dy"], x0=i["x0"], y0=i["y0"], w=int(c.shape[1]), h=int(c.shape[0]),
                  prec=i["prec"], sgnd=i["sgnd"]) for i, c in zip(ref.info, ref.comps)]
@@ -280,10 +327,14 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
     the work out: the samples never depend on them. prefer="gpu": every file the GPU path may take goes to the GPU
     (no early stop); prefer="cpu": OpenJPEG only.
 
+    Memory: the files OpenJPEG decodes at once stay within the memory limit together (EJ2K_MAX_IMAGE_BYTES, see
+    _guard): a file whose estimate does not fit beside the ones in progress waits for them; a file above the limit
+    on its own is refused with DecodeError, as decode() refuses it.
+
     Failures: a file OpenJPEG rejects comes back as its DecodeError. A GPU failure on a file (MetalError) or a failure
-    while planning sends the file to OpenJPEG. Anything else a worker raises (NotReference: the OpenJPEG library is
-    not the reference; OSError: no libopenjp2) is raised by decode_batch once every thread has stopped; it never
-    returns a list with a missing entry."""
+    while planning sends the file to OpenJPEG (a planning failure also warns, once per call). Anything else a worker
+    raises (NotReference: the OpenJPEG library is not the reference; OSError: no libopenjp2) is raised by
+    decode_batch once every thread has stopped; it never returns a list with a missing entry."""
     import bisect
     import heapq
     from . import _decode, _host, _metal
@@ -301,16 +352,32 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
     cpu_q = []                      # (coded bytes, index), ascending: workers pop the end, the GPU thread the front
     gpu_q = []
     state = {"planning": True}
+    planning_failed = []
+    limit = _max_image_bytes()
+    mem = {"used": 0}               # the estimates of the files OpenJPEG decodes now (within limit together)
+    mem_cv = threading.Condition()
 
     def cpu_one(i, reason):
         if fatal:                   # the library failed for an earlier file: it would fail again; stop early
             return
+        g = _guard(datas[i], dtype)
+        hold = g.need if g is not None and g.need <= limit else 0      # above the limit: _cpu refuses it
+        if hold:
+            with mem_cv:
+                while mem["used"] and mem["used"] + hold > limit:
+                    mem_cv.wait()
+                mem["used"] += hold
         try:
-            out[i] = _cpu(datas[i], dtype, 1, reason)
+            out[i] = _cpu(datas[i], dtype, 1, reason, guard=g)
         except DecodeError as e:
             out[i] = e
         except BaseException as e:  # NotReference, OSError, ...: not this file's result; raised after join
             fatal.append(e)
+        finally:
+            if hold:
+                with mem_cv:
+                    mem["used"] -= hold
+                    mem_cv.notify_all()
 
     def take_cpu(largest):
         with cv:
@@ -367,6 +434,7 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
                         heapq.heapreplace(loads, loads[0] + (tc if ok else cpu_h))
                     cv.notify_all()
         except BaseException as e:  # a planning failure: this file and every one not yet planned go to OpenJPEG
+            planning_failed.append(e)
             with cv:
                 for j in order[k:]:
                     if j not in placed:
@@ -410,6 +478,11 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
         t.join()
     if fatal:
         raise fatal[0]
+    if planning_failed:
+        import warnings
+        e = planning_failed[0]
+        warnings.warn(f"decode_batch: planning failed ({type(e).__name__}: {e}); the files not yet planned were "
+                      f"decoded by OpenJPEG", RuntimeWarning, stacklevel=2)
     if any(o is None for o in out):         # cannot happen: every file is decoded, rejected or raised above
         raise RuntimeError("decode_batch: a file was left without a result")
     return out

@@ -29,6 +29,16 @@ if [ -z "$SRC" ]; then
 fi
 tools/openjpeg/build.sh "$SRC" build/openjpeg-strict -ffp-contract=off > /dev/null
 cp build/openjpeg-strict/bin/libopenjp2.7.dylib "$OUT/libopenjp2.7.dylib"
+# the memory limit's per-tile constants must be this OpenJPEG's struct sizes
+${CC:-clang} -std=gnu99 -DMUTEX_pthread -Ibuild/openjpeg-strict/gen -I"$SRC/src/lib/openjp2" \
+    -o build/openjpeg-strict/opj_sizes tools/openjpeg/opj_sizes.c
+"$PY" -I -c "
+import sys, subprocess; sys.path.insert(0, 'src')
+import exact_jpeg2000_metal as ej
+got = subprocess.run(['build/openjpeg-strict/opj_sizes'], capture_output=True, text=True, check=True).stdout.split()
+want = [str(ej.OPJ_TCCP_BYTES), str(ej.OPJ_TILE_BYTES)]
+print('OpenJPEG per-tile sizes (tccp, tile):', ' '.join(got), 'match' if got == want else 'DIFFER from ' + ' '.join(want))
+sys.exit(0 if got == want else 1)"
 # the copy must decode like the reference (three probe files; _openjpeg.reference_check)
 "$PY" -I -c "
 import sys; sys.path.insert(0, 'src')

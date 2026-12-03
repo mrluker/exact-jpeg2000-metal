@@ -11,7 +11,7 @@
     "tools"
    ],
    "licence": "BSD-2-Clause",
-   "use": "the reference: build libopenjp2 and opj_compress from it (docs/getting-started.md)"
+   "use": "the reference: build libopenjp2 and opj_compress from it (tools/build_native.sh, docs/reference-build.md)"
   },
   {
    "id": "imagecompression-rgb8bit",

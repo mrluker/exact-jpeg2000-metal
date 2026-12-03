@@ -219,6 +219,91 @@ def parse_jp2(data: bytes) -> JP2Info:
     raise CodestreamError("no jp2c box")
 
 
+@dataclass
+class JP2Palette:
+    """The palette OpenJPEG applies (a pclr box and a cmap box, both read): per output channel its precision, sign,
+    and the cmap entry (component, mapping type: 1 palette, 0 direct use)."""
+    prec: list
+    sgnd: list
+    cmp: list
+    mtyp: list
+
+
+def jp2_for_guard(data: bytes):
+    """Where OpenJPEG 2.5.4 starts reading the codestream of a JP2 file, and the palette it applies, found as
+    opj_jp2_read_header_procedure does (jp2.c), more leniently than parse_jp2: for the memory limit only, which must
+    see every file OpenJPEG decodes. (codestream offset, JP2Palette or None), or None when OpenJPEG fails before it
+    reads the codestream. OpenJPEG reads the codestream from just after the jp2c box header to the end of the file,
+    whatever the box length says (past the end, or 8: an empty box); it reads a second jp2h box, and a jp2h sub-box
+    that comes after jp2h (outside it); a second pclr or cmap box fails it."""
+    o, n = 0, len(data)
+    seen_jp2h = False
+    pal = {"pclr": None, "cmap": None}
+
+    def sub(tbox, body):                       # a jp2h sub-box OpenJPEG reads: False when it fails there
+        if tbox == b"pclr":
+            if pal["pclr"] is not None or len(body) < 3:
+                return False
+            ne, npc = (body[0] << 8) | body[1], body[2]
+            if ne == 0 or ne > 1024 or npc == 0 or len(body) < 3 + npc:
+                return False
+            pal["pclr"] = [((body[3 + i] & 0x7F) + 1, body[3 + i] >> 7) for i in range(npc)]
+        elif tbox == b"cmap":
+            if pal["pclr"] is None or pal["cmap"] is not None:
+                return False
+            npc = len(pal["pclr"])
+            if len(body) < 4 * npc:
+                return False
+            pal["cmap"] = [((body[4 * i] << 8) | body[4 * i + 1], body[4 * i + 2]) for i in range(npc)]
+        return True
+
+    while o + 8 <= n:
+        lbox = struct.unpack_from(">I", data, o)[0]
+        tbox = bytes(data[o + 4:o + 8])
+        hdr = 8
+        if lbox == 1:
+            if o + 16 > n:
+                return None
+            lbox = struct.unpack_from(">Q", data, o + 8)[0]
+            hdr = 16
+        if tbox == b"jp2c":
+            if not seen_jp2h:
+                return None
+            p = None
+            if pal["pclr"] is not None and pal["cmap"] is not None:
+                p = JP2Palette([c[0] for c in pal["pclr"]], [c[1] for c in pal["pclr"]],
+                               [m[0] for m in pal["cmap"]], [m[1] for m in pal["cmap"]])
+            return o + hdr, p
+        if lbox == 0 or lbox < hdr:
+            return None
+        end = o + lbox
+        if tbox == b"jp2h" or (tbox in _JP2H_SUBBOXES and seen_jp2h):
+            if end > n:
+                return None
+            if tbox == b"jp2h":
+                q = o + hdr
+                while q < end:
+                    if end - q < 8:
+                        return None
+                    sl, sh = struct.unpack_from(">I", data, q)[0], 8
+                    if sl == 1:                # an XL sub-box (opj_jp2_read_boxhdr_char): high word must be 0
+                        if end - q < 16 or struct.unpack_from(">I", data, q + 8)[0] != 0:
+                            return None
+                        sl, sh = struct.unpack_from(">I", data, q + 12)[0], 16
+                    if sl < sh or q + sl > end:
+                        return None
+                    if not sub(bytes(data[q + 4:q + 8]), data[q + sh:q + sl]):
+                        return None
+                    q += sl
+                seen_jp2h = True
+            elif not sub(tbox, data[o + hdr:end]):
+                return None
+        elif end > n:
+            return None
+        o = end
+    return None
+
+
 def _parse_jp2h(b, info):
     """The jp2h sub-boxes, with OpenJPEG 2.5.4's rules (jp2.c opj_jp2_read_jp2h and the box handlers): an error
     there fails OpenJPEG's decode, so it is a CodestreamError here (decode() then leaves the file to OpenJPEG)."""

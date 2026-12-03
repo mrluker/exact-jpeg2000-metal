@@ -37,10 +37,10 @@ def test_order_and_once():
     victim = BASE[3]                              # the GPU path declines this file after taking it
     gpu_calls = collections.Counter()
 
-    def counting_cpu(data, dtype, threads, why):
+    def counting_cpu(data, dtype, threads, why, guard=False):
         with lock:
             calls[(id(data), why.split(":")[0])] += 1
-        return real_cpu(data, dtype, threads, why)
+        return real_cpu(data, dtype, threads, why, guard=guard)
 
     def declining_gpu(data, *a, **k):
         with lock:

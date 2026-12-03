@@ -101,10 +101,14 @@ def test_batch_planner_other_error():
                 raise RuntimeError("test: planner bug")
             return real(data, prefer)
         return f
-    with patched(ej, "_plan_header", wrap):
-        out = ej.decode_batch(datas, prefer="gpu", cpu_workers=3)
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        with patched(ej, "_plan_header", wrap):
+            out = ej.decode_batch(datas, prefer="gpu", cpu_workers=3)
     check_batch(out, datas)
     assert any(o.why.startswith("planning failed") for o in out)
+    planning = [x for x in w if "planning failed" in str(x.message)]
+    assert len(planning) == 1 and "test: planner bug" in str(planning[0].message), [str(x.message) for x in w]
 
 
 def test_batch_library_failure_raises():
@@ -202,7 +206,7 @@ def test_copy_failure_midway():
         try:
             ej.decode(rgb, prefer="cpu")
         except ej.DecodeError as e:
-            assert "copying component 1" in str(e), str(e)
+            assert "ran out of memory copying component 1" in str(e), str(e)
         else:
             raise AssertionError("not raised")
     assert h(ej.decode(rgb, prefer="cpu")) == want

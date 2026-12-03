@@ -212,8 +212,9 @@ def codec_of(data: bytes) -> int:
 
 def _copy_component(ptr, h, w, dt):
     """One OpenJPEG component (int32) as a new array of dtype dt: NumPy's astype, the same cast as the int32 copy
-    followed by astype that this replaced (values out of dt's range wrap as that cast does; they never occur in a
-    component OpenJPEG decoded at that precision)."""
+    followed by astype that this replaced (a value out of dt's range would wrap as that cast does). A codestream
+    component's values fit the narrow type of its precision; a JP2 palette channel's need not (a signed channel's
+    entries are read unsigned), so __init__._guard asks for int32 for every component of such a file."""
     return np.ctypeslib.as_array(ptr, shape=(h, w)).astype(dt, copy=True)
 
 
@@ -304,7 +305,10 @@ def decode(data: bytes, threads: int = 1, dtypes=None) -> RefImage:
             c = im.comps[i]
             try:
                 a = _copy_component(c.data, c.h, c.w, dts[i])
-            except Exception as e:                 # MemoryError, ...: the finally below frees what is left, once
+            except MemoryError as e:               # ours, not OpenJPEG's: the finally below frees what is left, once
+                raise OpenJPEGError(f"ran out of memory copying component {i} of OpenJPEG's output "
+                                    f"({c.w} x {c.h} as {dts[i]}): {e}", errors, warnings) from None
+            except Exception as e:                 # the finally below frees what is left, once
                 raise OpenJPEGError(f"copying component {i} failed: {type(e).__name__}: {e}", errors, warnings) \
                     from None
             # free this component's buffer now and set it to NULL, so opj_image_destroy (which skips NULL data)

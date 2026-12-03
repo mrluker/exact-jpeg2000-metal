@@ -14,7 +14,8 @@ Stages (all by default, in this order; each logs to <out>/logs/<stage>.log; the 
             generated sets and medical series made with opj_compress, every file checked against bench/datasets.json
   validate  bench/validate.sh: the gate in six modes against OpenJPEG and against exact-gpu-jpeg2000's published
             results (--pc-results: its survey.json and gate_native.json), the decode() and decode_batch gates, the
-            unit tests, 10 fuzz runs of 10,000 cases, the fuzz pins, the concurrency gate -> <out>/validate/
+            unit tests, 11 fuzz runs of 10,000 cases, the fuzz pins, the concurrency gate -> <out>/validate/;
+            it fails on any failed step, and on any expected line missing (validation_failures)
   bench     bench/bench.py on the 117 benchmark files (bench/bench_files.tsv): one image at a time -> bench.json
   batch     bench/batch_bench.py on the batch folders (BATCH below): many images at once -> batch.json
   imageio   bench/imageio_compare.py exact: Apple ImageIO (default options) against OpenJPEG on all 1,148 gate
@@ -26,6 +27,7 @@ Stages (all by default, in this order; each logs to <out>/logs/<stage>.log; the 
 The data root is $EJ2K_DATA (default: data/ next to bench/). Python: this interpreter (NumPy and Pillow needed).
 """
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -57,6 +59,36 @@ def run(stage, cmd, out, env=None):
         sys.exit(f"stage {stage} failed (log: {log})")
 
 
+GATES = ("rule", "wpb", "shared32", "dwtlines", "t2serial", "poison")
+FUZZ = ("native", "t2serial", "t1wpb", "t1il", "dwtlines", "t1wpb8", "t1shared", "native2", "api", "apibatch", "apijp2")
+
+
+def validation_failures(log):
+    """Every reason validate.log shows a failure: bench/validate.sh exits 1 when a step fails (the run stops there),
+    and each expected line must also be present exactly once and say what a pass says, so a step that crashed after
+    printing something else, or a line that is missing, fails too."""
+    import re
+    lines = log.splitlines()
+    fails = [ln for ln in lines if "FAILED" in ln or "MISMATCH" in ln or ln.startswith("  finding:")]
+    want = [(f"gate {g}", re.compile(rf"gate {g}: \{{'identical': \d+.*\}} [\d.]+ s \| \d+ files agree with the PC "
+                                     rf"gate, 0 differ$")) for g in GATES]
+    want += [(f"api gate prefer={p}", re.compile(rf"api gate prefer={p}: \{{'identical': \d+(, 'rejected': \d+)?\}} "
+                                                 rf"paths ")) for p in ("auto", "gpu")]
+    want += [("batch gate", re.compile(r"batch gate \(poisoned pools\): \d+ results in \d+ modes .*: 0 different or "
+                                       r"failed; poison True;"))]
+    want += [(f"test {t}", re.compile(rf"test {re.escape(t)}: ok \([1-9]\d* tests\)$"))
+             for t in sorted(os.listdir(os.path.join(REPO, "tests"))) if t.startswith("test_") and t.endswith(".py")]
+    want += [(f"fuzz {f}", re.compile(rf"fuzz {f} \(seed \d+, t1 \w+\): findings: 0; cases 10000; ")) for f in FUZZ]
+    want += [("fuzz pins", re.compile(r"fuzz pins: .*pins: ok\s*$")),
+             ("concurrency", re.compile(r"concurrency: \d+ decodes .*: 0 different or failed, 0 inconsistent$")),
+             ("validate", re.compile(r"validate: every step passed$"))]
+    for name, rx in want:
+        n = sum(1 for ln in lines if rx.match(ln))
+        if n != 1:
+            fails.append(f"{name}: {n} passing lines (want 1)")
+    return fails
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pc-results", required=True)
@@ -71,6 +103,13 @@ def main():
     if bad:
         sys.exit(f"unknown stages {bad}; choose from {STAGES}")
     py = sys.executable
+    # the commit and whether the tree is clean when the run starts (run.json records them again at the info stage)
+    os.makedirs(out, exist_ok=True)
+    git = lambda *a: subprocess.run(["git", "-C", REPO, *a], capture_output=True, text=True).stdout.strip()  # noqa
+    with open(os.path.join(out, "start.json"), "w") as fh:
+        json.dump({"commit": git("rev-parse", "HEAD"), "stages": stages,
+                   "tree_clean": git("status", "--porcelain", "--", ".", ":(exclude)bench/results") == ""}, fh,
+                  indent=1)
     data = os.environ.get("EJ2K_DATA") or os.path.join(REPO, "data")
     env = {"EJ2K_DATA": data}
     # without --lib: the reference build the native stage makes (tools/build_native.sh), and its opj_compress
@@ -86,14 +125,7 @@ def main():
     if "validate" in stages:
         run("validate", ["bench/validate.sh", lib, data, os.path.join(data, "fuzzseeds", "seeds"),
                          os.path.abspath(a.pc_results), os.path.join(out, "validate")], out, dict(env, PYTHON=py))
-        log = open(os.path.join(out, "logs", "validate.log")).read()
-        # a fuzz run fails on its findings count (bench/fuzz_report.py); the pinned cases on "pins: ok"
-        fails = [ln for ln in log.splitlines() if "FAILED" in ln
-                 or (ln.startswith("fuzz pins") and "pins: ok" not in ln)
-                 or (ln.startswith("fuzz") and not ln.startswith("fuzz pins") and "findings: 0;" not in ln)
-                 or ln.startswith("  finding:")
-                 or (ln.startswith("gate") and ", 0 differ" not in ln)
-                 or (" different or failed" in ln and ": 0 different" not in ln)]
+        fails = validation_failures(open(os.path.join(out, "logs", "validate.log")).read())
         if fails:
             sys.exit("validation failed:\n" + "\n".join(fails))
     if "bench" in stages:

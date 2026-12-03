@@ -150,6 +150,21 @@ def won_split_open():
     return (sum(1 for r in rows if r["api_path"] == "gpu"), len(cpu), f"{min(cpu):.3f}" if cpu else "none")
 
 
+def held_out_split():
+    """The held-out files decode() wins against OpenJPEG on all cores, by the side it took: (on the GPU, on the CPU,
+    where it is OpenJPEG against itself: run to run noise)."""
+    timed = {r["file"] for r in json.load(open(os.path.join(ROOT, "bench", "results", "20261202_crossover",
+                                                            "times.json")))["files"]}
+    half = lambda f: int(hashlib.sha256(f.encode()).hexdigest(), 16) % 2      # noqa: E731
+    held = [r for r in bench_rows("open") if not (r["file"] in timed and half(r["file"]) == 0)]
+    wins = [r for r in held if r["api_ms"] < r["opj_all_ms"]]
+    return sum(1 for r in wins if r["api_path"] == "gpu"), sum(1 for r in wins if r["api_path"] == "cpu")
+
+
+def fuzz_runs():
+    return [json.load(open(p)) for p in sorted(glob.glob(path("validate", "fuzz", "fuzz_*.json")))]
+
+
 def held_out_open():
     """The open benchmark files split as bench/crossover_study.py splits its timing set (a hash of the path): the
     crossover table was fitted on half 0 (bench/results/20261202_crossover/times.json, which holds every benchmark
@@ -188,6 +203,10 @@ CLAIMS = {
     "fuzz": lambda: (sum(json.load(open(p))["cases"] for p in glob.glob(path("validate", "fuzz", "fuzz_*.json"))),
                      sum(len(json.load(open(p))["findings"])
                          for p in glob.glob(path("validate", "fuzz", "fuzz_*.json")))),
+    "fuzz-runs": lambda: len(fuzz_runs()),
+    "fuzz-both-refuse": lambda: sum(d["counts"].get("both_refuse", 0) for d in fuzz_runs()),
+    "fuzz-jp2": lambda: (sum(d["cases"] for d in fuzz_runs() if any(x.endswith(".jp2") for x in d["seeds"])),
+                         len({x for d in fuzz_runs() for x in d["seeds"] if x.endswith(".jp2")})),
     "concurrency": lambda: (load("validate", "concurrency.json")["decodes"],
                             load("validate", "concurrency.json")["failures"]),
     "tiny-declines": lambda: (tiny_gate(), tiny_fuzz()),
@@ -207,6 +226,7 @@ CLAIMS = {
                                 f"{sum(1 for r in bench_rows('open') if 'imageio_ms' in r)}",
     "median-vs-opj-open": lambda: ratio_median(bench_rows("open"), "api_ms", "opj_all_ms"),
     "held-out-open": held_out_open,
+    "held-out-split": held_out_split,
     "median-vs-imageio-open": lambda: ratio_median([r for r in bench_rows("open") if "imageio_ms" in r],
                                                    "api_ms", "imageio_ms"),
     "worst-vs-opj-open": lambda: round(max(r["api_ms"] / r["opj_all_ms"] for r in bench_rows("open")), 3),

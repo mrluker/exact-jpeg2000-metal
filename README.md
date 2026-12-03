@@ -50,9 +50,13 @@ the other <!--claim:api-identical#2-->83, every one of which OpenJPEG rejects to
 
 - `decode_batch()`: <!--claim:batch-gate#1-->12628 results checked (batches of 1, 7, 64 and the whole corpus, three
   orders, two threads at once, poisoned buffers), <!--claim:batch-gate#2-->0 failures;
-- fuzzing: <!--claim:fuzz#1-->100000 mutated files, <!--claim:fuzz#2-->0 findings (no difference from OpenJPEG, crash
-  or hang), through the GPU path with each Tier-1 kernel, through `decode()`, and through `decode_batch()` with
-  poisoned buffers;
+- fuzzing: <!--claim:fuzz#1-->100000 mutated files in <!--claim:fuzz-runs-->10 runs, <!--claim:fuzz#2-->0 findings (no
+  difference from OpenJPEG, crash, hang, or an internal error escaping a public call), through the GPU path with each
+  Tier-1 kernel, through `decode()`, through `decode_batch()` with poisoned buffers, and through `decode()` on
+  <!--claim:fuzz-jp2#2-->0 JP2 seeds (<!--claim:fuzz-jp2#1-->0 cases: JP2 boxes and palettes, among them a signed
+  palette channel, made from the codestream seeds). In <!--claim:fuzz-both-refuse-->145 of them `decode()` refused
+  the file for the memory limit (below), and the reference could not be run on it either, so they were not
+  compared;
 - <!--claim:concurrency#1-->900 decodes by 4 threads at once, <!--claim:concurrency#2-->0 failures.
 
 Apple GPUs flush denormal floats to zero, which OpenJPEG on the CPU does not. The GPU path therefore declines a file
@@ -86,8 +90,10 @@ OpenJPEG it costs, in general, a little more than OpenJPEG alone, the time it ta
 and decide; so the median file takes <!--claim:median-vs-opj-open-->1.007 times OpenJPEG's time, and the worst
 <!--claim:worst-vs-opj-open-->1.112 times (a very small lossy file). The crossover table that picks the side was fitted on
 <!--claim:held-out-open#1-->39 of these files (bench/crossover_study.py fits on half its timing set); on the other
-<!--claim:held-out-open#2-->38, `decode()` is faster on <!--claim:held-out-open#3-->15/38, in a median
-<!--claim:held-out-open#4-->1.007 of OpenJPEG's time. Against Apple ImageIO, `decode()` is faster on
+<!--claim:held-out-open#2-->38, `decode()` is faster on <!--claim:held-out-open#3-->15/38
+(<!--claim:held-out-split#1-->12 on the GPU, <!--claim:held-out-split#2-->3 sent to OpenJPEG, which is noise as above),
+in a median <!--claim:held-out-open#4-->1.007 of OpenJPEG's time. That half is not untouched: the table's cells were
+designed looking at the held-out misses (`bench/crossover_study.py`, `cell`). Against Apple ImageIO, `decode()` is faster on
 <!--claim:won-imageio-open-->77/77 of the open files ImageIO decodes, in a median
 <!--claim:median-vs-imageio-open-->0.132 of its time.
 
@@ -307,11 +313,18 @@ the GPU only after `self_check()` has passed on this GPU and macOS build (the re
   denormal case above. OpenJPEG decodes those.
 - OpenJPEG allocates a whole image before decoding it, so a file whose header claims an image larger than the Mac's
   memory would end the calling process. `decode()` and `decode_batch()` refuse such a file with `DecodeError`
-  before OpenJPEG is called: one whose OpenJPEG image buffers (4 bytes per sample, as the header states them) plus
-  the largest output component in its output type exceed the Mac's physical memory. `EJ2K_MAX_IMAGE_BYTES` changes
-  the limit. Components are copied out and freed one at a time, so the peak is OpenJPEG's image plus one output
-  component. A file just under the limit can still swap or be refused where plain OpenJPEG would succeed, because
-  we need room for our output copy. Below the limit, `decode()` returns what OpenJPEG returns.
+  before OpenJPEG is called. The limit is the Mac's physical memory (`EJ2K_MAX_IMAGE_BYTES` changes it), against an
+  estimate of OpenJPEG's main allocations as the headers state them: its image buffers (4 bytes per sample), its
+  per-tile header structures (tiles times components), a JP2 palette's expanded planes, and our output copy of the
+  largest component (components are copied out and freed one at a time). It is an estimate of the main
+  allocations, not of every allocation. `decode_batch()` keeps the files OpenJPEG decodes at once within the limit
+  together (a file waits until it fits). Because our copy is counted, a file is refused before OpenJPEG alone would
+  run out: a one-component file returned as int32 when OpenJPEG's image is half the limit, a 16-bit one at two
+  thirds, an 8-bit one at four fifths. A file under the limit can still swap. Below the limit, `decode()` returns
+  what OpenJPEG returns.
+- `dtype="narrow"` gives each component the smallest type of its precision, with one exception: a JP2 file whose
+  palette has a signed channel or a channel used directly (cmap type 0) comes out as int32, because OpenJPEG gives
+  such channels values outside their stated type (a signed 8-bit palette entry 0xFF is 255).
 
 ## Reproduce
 

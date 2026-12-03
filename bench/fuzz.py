@@ -8,8 +8,9 @@ exact-gpu-jpeg2000's bench/fuzz.py (the same mutations, cases and checks) with t
 (decode_batch([known-good, case, known-good], prefer="gpu")). --lib names the reference OpenJPEG (built with
 -ffp-contract=off). With --api a file decode() rejects must be one OpenJPEG rejects too, a file it decodes must
 equal OpenJPEG's decode, and in a batch both known-good results must be unchanged; the rest of the description
-holds, with "declined" meaning "rejected by both". A decline's full reason is checked for the denormal decline
-("tiny": counted in the summary as "tiny_declines").
+holds, with "declined" meaning "rejected by both" (with DecodeError, the public error: an internal exception
+escaping a public call is a finding, API-INTERNAL-ERROR-ESCAPED). A decline's full reason is checked for the
+denormal decline ("tiny": counted in the summary as "tiny_declines").
 
 Each case is a deterministic mutation (seed, case index) of one seed file: bit flips, byte overwrites, truncation,
 insertion, deletion, mutations aimed at the marker segments or at the packet data, extreme 16-bit fields, and
@@ -116,6 +117,14 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
     def api_hash(img):
         return refhash.image_hash((img.x0, img.y0, img.x1, img.y1), img.components, img.info)
 
+    class Rejected(Exception):
+        """The public call rejected the file with its public error (DecodeError)."""
+
+    # what counts as a decline: the GPU path's own exceptions; for the public calls only their public error (an
+    # internal Unsupported, CodestreamError or GpuDeclined escaping decode() or decode_batch() is a finding)
+    declined_types = (Rejected,) if api else (csp.Unsupported, csp.CodestreamError, _host.GpuDeclined)
+    internal_types = (csp.Unsupported, csp.CodestreamError, _host.GpuDeclined)
+
     class _Img:                                # an API result in the form refhash.gpu_hash takes
         def __init__(self, h):
             self.h = h
@@ -127,12 +136,12 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
             try:
                 return _Img(api_hash(ej.decode(data, prefer="gpu"))), None
             except ej.DecodeError as e:
-                raise csp.CodestreamError(f"rejected: {e}") from e
+                raise Rejected(f"rejected: {e}") from e
         out = ej.decode_batch([good_data, data, good_data], prefer="gpu", cpu_workers=1)
         nb = None if all(isinstance(o, ej.Image) and api_hash(o) == good_hash for o in (out[0], out[2])) \
             else "known-good neighbour WRONG in the batch"
         if isinstance(out[1], ej.DecodeError):
-            raise csp.CodestreamError(f"rejected: {out[1]}")
+            raise Rejected(f"rejected: {out[1]}")
         return _Img(api_hash(out[1])), nb
 
     class RefRefuses(Exception):
@@ -185,7 +194,7 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
             except _openjpeg.OpenJPEGError as e:
                 rec["status"] = "GPU-DECODED-REF-FAILED"
                 rec["detail"] = str(e)[:200]
-        except (csp.Unsupported, csp.CodestreamError, _host.GpuDeclined) as e:
+        except declined_types as e:
             rec["status"] = "declined"
             rec["detail"] = f"{type(e).__name__}: {str(e)[:120]}"
             rec["tiny"] = "below 2^-90" in str(e)
@@ -198,6 +207,9 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
                     rec["status"] = "both_refuse"
                 except _openjpeg.OpenJPEGError:
                     pass
+        except internal_types:                         # only reached with --api: an internal error escaped
+            rec["status"] = "API-INTERNAL-ERROR-ESCAPED"
+            rec["detail"] = traceback.format_exc()[-800:]
         except Exception:                              # noqa: BLE001
             rec["status"] = "CRASH"
             rec["detail"] = traceback.format_exc()[-800:]

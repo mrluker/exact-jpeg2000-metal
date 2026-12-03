@@ -77,7 +77,7 @@ def main():
         except ej.DecodeError as e:
             got = "refused" if "EJ2K_MAX_IMAGE_BYTES" in str(e) else f"rejected: {str(e)[:80]}"
         ok &= got == want
-        print(f"seed {seed} case {idx}: {need / 2**30:.1f} GiB estimated (OpenJPEG image + largest output "
+        print(f"seed {seed} case {idx}: {need / 2**30:.1f} GiB estimated (OpenJPEG's main allocations + largest output "
               f"component), limit {ej._max_image_bytes() / 2**30:.1f} GiB: {got} (want {want}){peak}", flush=True)
     if a.peak_file:
         import subprocess

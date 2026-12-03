@@ -50,6 +50,9 @@ def main():
         "python": platform.python_version(),
         "clang": cc[0] if cc else None,
         "device": ejm.device_report(),
+        # Apple ImageIO, measured by bench.py, batch_bench.py and imageio_compare.py: it changes with macOS updates
+        "imageio_framework": _selfcheck._plist(
+            "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/version.plist", "SourceVersion"),
         "self_check": _selfcheck.run(use_cache=False),
         "commit": git("rev-parse", "HEAD"),
         "tree_clean": git("status", "--porcelain") == "",

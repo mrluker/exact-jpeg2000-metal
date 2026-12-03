@@ -1,10 +1,17 @@
 """Apple ImageIO's JPEG 2000 decoder against OpenJPEG 2.5.4: how many files it decodes to the same samples.
 
 python -I bench/imageio_compare.py exact --lib <libopenjp2 2.5.4, -ffp-contract=off> --out <json> [--sets a,b]
+python -I bench/imageio_compare.py depth --lib <...> --out <json> [--sets a,b]
+
+exact: ImageIO with default options (mode "default" below). depth: every gate file deeper than 8 bits through each
+way of asking for its samples (ej2k_imageio.m): default options; kCGImageSourceShouldAllowFloat;
+kCGImageSourceDecodeRequest = kCGImageSourceDecodeToHDR; the default image drawn into a 16-bit-per-component
+CGBitmapContext in its own colour space; Core Image (no colour spaces, float working format) rendered to 16-bit RGBA.
+For each: the bits per component returned and whether the values carry more than 8 bits.
 
 ImageIO is called through bench/imageio/ej2k_imageio.m (built on first use into bench/imageio/build, not part of the
-package): CGImageSourceCreateWithData, CGImageSourceCreateImageAtIndex(0), and the image's own pixel bytes
-(CGDataProviderCopyData: no colour conversion and no redraw by this script). ImageIO is an outside decoder with its
+package). With default options: CGImageSourceCreateWithData, CGImageSourceCreateImageAtIndex(0), and the image's own
+pixel bytes (CGDataProviderCopyData: no colour conversion and no redraw by this script). ImageIO is an outside decoder with its
 own output form, so each file falls in one class:
 - "identical": every channel equals OpenJPEG's component, sample for sample;
 - "identical_rescaled": equal after a change of form that keeps every sample's value: signed samples offset by
@@ -68,10 +75,10 @@ def lib():
             os.makedirs(os.path.dirname(LIB), exist_ok=True)
             subprocess.run(["clang", "-O2", "-fobjc-arc", "-dynamiclib", "-fvisibility=hidden",
                             "-mmacosx-version-min=14.0", "-framework", "Foundation", "-framework", "ImageIO",
-                            "-framework", "CoreGraphics", "-o", LIB, SRC], check=True)
+                            "-framework", "CoreGraphics", "-framework", "CoreImage", "-o", LIB, SRC], check=True)
         _lib = ctypes.CDLL(LIB)
-        _lib.ejio_decode.restype = ctypes.c_void_p
-        _lib.ejio_decode.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.POINTER(Info)]
+        _lib.ejio_decode_mode.restype = ctypes.c_void_p
+        _lib.ejio_decode_mode.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_int, ctypes.POINTER(Info)]
         _lib.ejio_bytes.restype = ctypes.c_void_p
         _lib.ejio_bytes.argtypes = [ctypes.c_void_p]
         _lib.ejio_length.restype = ctypes.c_size_t
@@ -80,11 +87,14 @@ def lib():
     return _lib
 
 
-def imageio_decode(data):
-    """(info dict, pixel bytes) or (info dict, None) when ImageIO returns no image."""
+MODES = {"default": 0, "float": 1, "hdr": 2, "redraw16": 3, "coreimage": 4}
+
+
+def imageio_decode(data, mode="default"):
+    """(info dict, pixel bytes) or (info dict, None) when ImageIO returns no image. mode: MODES (ej2k_imageio.m)."""
     L = lib()
     inf = Info()
-    h = L.ejio_decode(data, len(data), ctypes.byref(inf))
+    h = L.ejio_decode_mode(data, len(data), MODES[mode], ctypes.byref(inf))
     d = {k: getattr(inf, k) for k, _ in Info._fields_}
     if not h:
         return d, None
@@ -107,6 +117,8 @@ def channels(d, px, little):
     a = a.view(dt).reshape(h, w, n).astype(np.int64)
     kind = ALPHA.get(d["alpha_info"], "?")
     chans = [a[:, :, k] for k in range(n)]
+    if d["color_model"] == -2:                # Core Image's RGBA16: gray in R, RGB in R, G, B, alpha last
+        return chans, "coreimage"
     if kind in ("skip_last", "skip_first"):
         chans = chans[:-1] if kind == "skip_last" else chans[1:]
     elif kind in ("first", "premultiplied_first"):
@@ -114,7 +126,7 @@ def channels(d, px, little):
     return chans, kind
 
 
-def classify(ref, d, px):
+def classify(ref, d, px, flip=False):
     """(class, detail) of one file both decoders returned an image for."""
     comps = ref.comps
     detail = {"imageio": {k: d[k] for k in ("width", "height", "bits_per_component", "bits_per_pixel",
@@ -131,6 +143,12 @@ def classify(ref, d, px):
         if got is None:
             return "layout", dict(detail, why="float or unusual component size")
         chans, kind = got
+        if kind == "coreimage":
+            opaque = all(int(chans[3].min()) == 65535 for _ in [0])
+            chans = chans[:1] if len(comps) == 1 else chans[:3] if len(comps) == 3 and opaque else chans
+            kind = "none"
+            if flip:
+                chans = [c[::-1] for c in chans]
         if len(chans) != len(comps) or any(c.shape != ch.shape for c, ch in zip(comps, chans)):
             return "layout", dict(detail, why=f"{len(chans)} channels of {chans[0].shape if chans else None}, "
                                               f"alpha {kind}")
@@ -216,6 +234,48 @@ def exact(a):
         print(f"  {k}: {dict(v)}")
 
 
+def depth(a):
+    """Every gate file deeper than 8 bits, through each way of asking ImageIO for its samples (MODES): the bits per
+    component returned, and whether they carry more than 8 bits (a 16-bit result whose every value is a multiple
+    of 257 is 8-bit data widened, v * 257)."""
+    _openjpeg.load(a.lib)
+    rows = []
+    summary = {m: collections.Counter() for m in MODES}
+    t0 = P()
+    for st, path in corpus.files([s for s in a.sets.split(",") if s]):
+        data = open(path, "rb").read()
+        try:
+            ref = _openjpeg.decode(data)
+        except _openjpeg.OpenJPEGError:
+            continue
+        prec = max(i["prec"] for i in ref.info)
+        if prec <= 8:
+            continue
+        row = {"set": st, "file": os.path.relpath(path, corpus.ROOT), "prec": prec, "modes": {}}
+        for m in MODES:
+            d, px = imageio_decode(data, m)
+            if px is None:
+                row["modes"][m] = {"status": d["status"]}
+                summary[m]["no image"] += 1
+                continue
+            r = {"bits": d["bits_per_component"], "float": bool(d["is_float"])}
+            got = channels(d, px, d["byte_order"] == 4096 or d["bits_per_component"] == 8)
+            if got is not None and not d["is_float"]:
+                v = np.concatenate([c.ravel() for c in got[0]])
+                r["more_than_8_bits"] = bool(d["bits_per_component"] > 8 and (v % 257).any())
+                r["class"] = classify(ref, d, px)[0]
+            else:
+                r["more_than_8_bits"] = None
+            row["modes"][m] = r
+            summary[m]["more than 8 bits" if r["more_than_8_bits"] else
+                       "8 bits or fewer" if r["more_than_8_bits"] is False else "float: not checked"] += 1
+        rows.append(row)
+    res = {"files": len(rows), "modes": {m: dict(c) for m, c in summary.items()},
+           "macos": __import__("platform").mac_ver()[0], "seconds": round(P() - t0, 1), "rows": rows}
+    write(a.out, res)
+    print(f"{len(rows)} files deeper than 8 bits; per mode: {res['modes']}")
+
+
 def write(path, res):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w") as fh:
@@ -224,12 +284,12 @@ def write(path, res):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=("exact",))
+    ap.add_argument("mode", choices=("exact", "depth"))
     ap.add_argument("--lib", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--sets", default="")
     a = ap.parse_args()
-    exact(a)
+    {"exact": exact, "depth": depth}[a.mode](a)
 
 
 if __name__ == "__main__":

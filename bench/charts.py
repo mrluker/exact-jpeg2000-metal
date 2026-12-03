@@ -26,6 +26,8 @@ def specs(folder):
     run = json.load(open(os.path.join(folder, "run.json")))
     chip = run.get("chip") or run.get("machine", {}).get("chip") or "Apple silicon"
     t = dn.threads()
+    mac = run.get("device", {}).get("environment", {}).get("macos_version", "?")
+    io = f"Apple ImageIO (macOS {mac})"
     out = []
     # exactness: decode() is identical on every file OpenJPEG decodes (the decode() gate, api_auto.json); ImageIO's
     # classes come from imageio_exact.json, over the same files
@@ -38,11 +40,12 @@ def specs(folder):
                 "higher", "files identical, sample for sample",
                 [(f"the {len(go):,} open gate files (photo sets, Sentinel-2)", [
                     ("ours", "exact-jpeg2000-metal, decode()", float(len(go))),
-                    ("imageio", "Apple ImageIO", float(dn.io_identical(go)))]),
+                    ("imageio", io, float(dn.io_identical(go)))]),
                  (f"all {len(gi):,} gate files OpenJPEG decodes", [
                     ("ours", "exact-jpeg2000-metal, decode()", float(api["identical"])),
-                    ("imageio", "Apple ImageIO", float(dn.io_identical(gi)))])],
-                ["ImageIO: identical, or identical after a change of form that keeps every value (bench/imageio_compare.py).",
+                    ("imageio", io, float(dn.io_identical(gi)))])],
+                ["ImageIO with default options: identical, or identical after a change of form that keeps every value",
+                 "(bench/imageio_compare.py). Lossy files: ImageIO differs from OpenJPEG by 1 or 2 levels, within the standard.",
                  "decode(): every file of the decode() gate (bench/api_gate.py) is identical."]))
     # one image at a time: the 39 MP photo
     groups = []
@@ -51,9 +54,9 @@ def specs(folder):
         groups.append((f"{coding}, {round(r['mp'])} MP photo", [
             ("ours", "exact-jpeg2000-metal, decode()", dn.r1(r["api_ms"])),
             ("opj_all", f"OpenJPEG 2.5.4, {t} threads", dn.r1(r["opj_all_ms"])),
-            ("imageio", "Apple ImageIO", dn.r1(r["imageio_ms"])),
+            ("imageio", io, dn.r1(r["imageio_ms"])),
             ("opj_1", "OpenJPEG 2.5.4, 1 thread", dn.r1(r["opj_1_ms"]))]))
-    out.append(("decode-time.png", "Decode time, one image at a time", f"RGB 8-bit; {chip}", "lower",
+    out.append(("decode-time.png", "Decode time, one image at a time", f"RGB 8-bit; {chip}; ImageIO with default options", "lower",
                 "milliseconds per image", groups, []))
     # many images at once
     b = dn.batch_rows()
@@ -62,10 +65,10 @@ def specs(folder):
                                 ("batch-photos.png", "generated/batchset/L-rgb8/4MP", "64 photos of 4 MP, lossless"),
                                 ("batch-ct.png", "medical-series/ct-lidc0001/L", "CT series: 133 slices, lossless")):
         ms = b[folder_]["ms"]
-        out.append((png, title, f"every file of the set at once; {chip}", "lower", "milliseconds for the whole set",
+        out.append((png, title, f"every file of the set at once; {chip}; ImageIO with default options", "lower", "milliseconds for the whole set",
                     [("", [("ours", "exact-jpeg2000-metal, decode_batch", dn.r1(ms["batch"])),
                            ("opj_all", f"OpenJPEG 2.5.4, {c} files at once", dn.r1(ms["cpu_all_cores"])),
-                           ("imageio", f"Apple ImageIO, {c} files at once", dn.r1(ms["imageio_all_cores"]))])],
+                           ("imageio", f"{io}, {c} files at once", dn.r1(ms["imageio_all_cores"]))])],
                     []))
     return out
 

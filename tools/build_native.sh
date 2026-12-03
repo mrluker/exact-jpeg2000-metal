@@ -1,15 +1,39 @@
-#!/bin/sh
-# Build the native helpers into the package folder (macOS, Apple silicon; Command Line Tools are enough):
+#!/bin/bash
+# Build the native helpers into the package folder (macOS, Apple silicon; the Command Line Tools are enough):
 #   libej2km_metal.dylib  the Metal bridge (Objective-C++, ARC)
-set -e
+#   libej2k_t2.dylib      Tier-2 on the CPU (C++; the same source as exact-gpu-jpeg2000's, _t2_core.h)
+#   libopenjp2.7.dylib    OpenJPEG 2.5.4 built with -ffp-contract=off: the reference the GPU path reproduces, and
+#                         the decoder of the CPU route. The package loads this copy unless EJ2K_OPENJPEG names
+#                         another. Source: $OPENJPEG_SRC (an unpacked openjpeg-2.5.4), or the v2.5.4 release archive
+#                         fetched by tools/fetch_openjpeg.py (its size and SHA-256 checked against
+#                         bench/sources.json). --no-openjpeg skips it.
+# usage: tools/build_native.sh [--no-openjpeg]
+set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=src/exact_jpeg2000_metal
 CXX=${CXX:-clang++}
+PY=${PYTHON:-python3}
 $CXX -std=c++17 -O2 -fobjc-arc -fPIC -dynamiclib -fvisibility=hidden -ffp-contract=off \
      -mmacosx-version-min=14.0 -framework Metal -framework Foundation \
      -o "$OUT/libej2km_metal.dylib" native/ej2km_metal.mm
 echo "built $OUT/libej2km_metal.dylib"
-#   libej2k_t2.dylib      Tier-2 on the CPU (C++; the same source as exact-gpu-jpeg2000's, _t2_core.h)
 $CXX -std=c++17 -O2 -fPIC -dynamiclib -fvisibility=hidden -ffp-contract=off -mmacosx-version-min=14.0 \
      -o "$OUT/libej2k_t2.dylib" native/ej2k_t2.cpp
 echo "built $OUT/libej2k_t2.dylib"
+[ "${1:-}" = "--no-openjpeg" ] && exit 0
+
+SRC=${OPENJPEG_SRC:-}
+if [ -z "$SRC" ]; then
+  rm -rf build/openjpeg-src && mkdir -p build/openjpeg-src
+  SRC=$("$PY" -I tools/fetch_openjpeg.py build/openjpeg-src | tail -1)
+fi
+tools/openjpeg/build.sh "$SRC" build/openjpeg-strict -ffp-contract=off > /dev/null
+cp build/openjpeg-strict/bin/libopenjp2.7.dylib "$OUT/libopenjp2.7.dylib"
+# the copy must decode like the reference (three probe files; _openjpeg.reference_check)
+"$PY" -I -c "
+import sys; sys.path.insert(0, 'src')
+from exact_jpeg2000_metal import _openjpeg
+_openjpeg.load('$OUT/libopenjp2.7.dylib')
+r = _openjpeg.reference_check()
+print('built $OUT/libopenjp2.7.dylib: OpenJPEG', r['version'], '- reference check', 'passed' if r['ok'] else 'FAILED', r['differ'] or '')
+sys.exit(0 if r['ok'] else 1)"

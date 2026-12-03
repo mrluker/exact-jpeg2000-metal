@@ -235,8 +235,8 @@ def table_main():
         pick.append((f"photo, {round(biggest(ladder)['mp'])} MP", coding, biggest(ladder)))
     t = threads()
     out = [f"Release `{CURRENT}`; ms per image, one at a time, RGB 8-bit, public data; this library as `decode()` is "
-           f"called (the route it picks, its own overhead included); fastest in bold. Identical: every sample equals "
-           f"OpenJPEG 2.5.4's (`-ffp-contract=off`).", "",
+           f"called (the route it picks, its own overhead included); Apple ImageIO with default options, macOS {macos()}; "
+           f"fastest in bold. Identical: every sample equals OpenJPEG 2.5.4's (`-ffp-contract=off`).", "",
            f"| image | coding | this library | OpenJPEG, {t} threads | Apple ImageIO | OpenJPEG, 1 thread | "
            f"identical: this library / ImageIO |", "|---|---|---|---|---|---|---|"]
     for name, coding, r in pick:
@@ -246,6 +246,10 @@ def table_main():
         io = "yes" if r.get("imageio_class") in ("identical", "identical_rescaled") else "no"
         out.append(f"| {name} | {coding} | " + " | ".join(cells) + f" | yes / {io} |")
     return "\n".join(out)
+
+
+def macos():
+    return load("run.json").get("device", {}).get("environment", {}).get("macos_version", "?")
 
 
 def tf(v):
@@ -281,7 +285,8 @@ def table_losses():
 def table_batch():
     t = load("batch.json")["cpu_count"]
     out = [f"Release `{CURRENT}`; ms for every file of the folder, from bytes in memory to samples in memory; fastest "
-           f"in bold. `decode_batch` and OpenJPEG: every sample checked against OpenJPEG's.", "",
+           f"in bold. `decode_batch` and OpenJPEG: every sample checked against OpenJPEG's. Apple ImageIO with default "
+           f"options, macOS {macos()}, one file per thread on {t} threads.", "",
            f"| files | count | decode_batch | OpenJPEG, {t} at once | Apple ImageIO, {t} at once | "
            f"GPU alone, one by one | files on the GPU |", "|---|---|---|---|---|---|---|"]
     for f, r in batch_rows().items():
@@ -300,7 +305,8 @@ def table_imageio():
     sets = ("generated", "satellite", "medical", "conformance", "nonregression")
     label = {"generated": "photo sets (open)", "satellite": "Sentinel-2 (open)", "medical": "DICOM WG04",
              "conformance": "ITU-T T.803 conformance", "nonregression": "OpenJPEG non-regression"}
-    out = [f"Release `{CURRENT}`: Apple ImageIO (CGImageSource, its own pixel bytes) against OpenJPEG 2.5.4 on the "
+    out = [f"Release `{CURRENT}`: Apple ImageIO, macOS {macos()}, with default options (CGImageSource, its own pixel "
+           f"bytes) against OpenJPEG 2.5.4 on the "
            f"{len(rows)} gate files; classes as `bench/imageio_compare.py` defines them.", "",
            "| set | files | " + " | ".join(c.replace("_", " ") for c in classes) + " |",
            "|---|---|" + "---|" * len(classes)]

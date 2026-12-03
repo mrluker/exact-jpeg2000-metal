@@ -3,14 +3,13 @@ fetch and check the data, run every correctness gate, the fuzzing and every benc
 each claim with the published value.
 
 python3 bench/reproduce.py --pc-results <exact-gpu-jpeg2000/bench/results/release20_20261201> [--out <folder>]
-                           [--lib <libopenjp2 2.5.4 built with -ffp-contract=off>] [--opj <its opj_compress>]
-                           [--stages openjpeg,native,fetch,validate,bench,batch,imageio,info,charts,claims]
+                           [--lib <libopenjp2 2.5.4 built with -ffp-contract=off> --opj <its opj_compress>]
+                           [--stages native,fetch,validate,bench,batch,imageio,info,charts,claims]
 
 Stages (all by default, in this order; each logs to <out>/logs/<stage>.log; the run stops at the first failure):
-  openjpeg  without --lib: bench/fetch_datasets.py --sets tools (OpenJPEG 2.5.4's source, SHA-256 checked), then
-            tools/openjpeg/build.sh with -ffp-contract=off into <out>/../openjpeg-strict (libopenjp2.dylib and
-            opj_compress). That build is the reference (docs/reference-build.md)
-  native    tools/build_native.sh: the Metal bridge and the Tier-2 helper
+  native    tools/build_native.sh: the Metal bridge, the Tier-2 helper and, without --lib, OpenJPEG 2.5.4 built
+            with -ffp-contract=off (tools/fetch_openjpeg.py: the release source, size and SHA-256 checked), the
+            reference every result is compared with (docs/reference-build.md); its opj_compress makes the data
   fetch     bench/fetch_datasets.py --sets all: every data set from its original source, SHA-256 checked, the
             generated sets and medical series made with opj_compress, every file checked against bench/datasets.json
   validate  bench/validate.sh: the gate in six modes against OpenJPEG and against exact-gpu-jpeg2000's published
@@ -18,8 +17,9 @@ Stages (all by default, in this order; each logs to <out>/logs/<stage>.log; the 
             unit tests, 8 fuzz runs of 10,000 cases, the concurrency gate -> <out>/validate/
   bench     bench/bench.py on the 117 benchmark files (bench/bench_files.tsv): one image at a time -> bench.json
   batch     bench/batch_bench.py on the batch folders (BATCH below): many images at once -> batch.json
-  imageio   bench/imageio_compare.py exact: Apple ImageIO against OpenJPEG on all 1,148 gate files
-            -> imageio_exact.json
+  imageio   bench/imageio_compare.py exact: Apple ImageIO (default options) against OpenJPEG on all 1,148 gate
+            files -> imageio_exact.json; then depth: every gate file deeper than 8 bits through each way of asking
+            ImageIO for more bits -> imageio_depth.json
   info      bench/run_info.py: the machine and software (no user or machine names) -> run.json
   charts    bench/charts.py: the charts from this run -> <out>/charts/ (docs/images holds the published ones)
   claims    tools/doc_numbers.py --results <out> --compare: every claim from this run beside the published value
@@ -33,7 +33,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-STAGES = ("openjpeg", "native", "fetch", "validate", "bench", "batch", "imageio", "info", "charts", "claims")
+STAGES = ("native", "fetch", "validate", "bench", "batch", "imageio", "info", "charts", "claims")
 BATCH = ["medical-series/ct-lidc0001/L", "medical-series/ct-lidc0001/Y", "medical-series/mr-upenn-t2/L",
          "medical-series/mr-upenn-t2/Y", "medical-series/mr-upenn-perf/L", "medical-series/mr-upenn-perf/Y",
          "generated/batchset/L-rgb8/0.25MP", "generated/batchset/L-rgb8/1MP", "generated/batchset/L-rgb8/4MP",
@@ -73,24 +73,14 @@ def main():
     py = sys.executable
     data = os.environ.get("EJ2K_DATA") or os.path.join(REPO, "data")
     env = {"EJ2K_DATA": data}
-    lib, opj = a.lib, a.opj
-    if not lib:
-        build = os.path.join(os.path.dirname(out), "openjpeg-strict")
-        lib = os.path.join(build, "bin", "libopenjp2.7.dylib")
-        opj = opj or os.path.join(build, "bin", "opj_compress")
-        if "openjpeg" in stages:
-            run("openjpeg-fetch", [py, "-I", "bench/fetch_datasets.py", "--sets", "tools"], out, env)
-            dl = os.environ.get("EJ2K_DOWNLOADS") or os.path.join(REPO, "downloads")
-            src = os.path.join(os.path.dirname(out), "openjpeg-src")
-            os.makedirs(src, exist_ok=True)
-            run("openjpeg-unpack", ["tar", "-xzf", os.path.join(dl, "openjpeg-2.5.4", "openjpeg-2.5.4.tar.gz"),
-                                    "-C", src, "--strip-components", "1"], out)
-            run("openjpeg-build", ["tools/openjpeg/build.sh", src, build, "-ffp-contract=off"], out)
+    # without --lib: the reference build the native stage makes (tools/build_native.sh), and its opj_compress
+    lib = a.lib or os.path.join(REPO, "src", "exact_jpeg2000_metal", "libopenjp2.7.dylib")
+    opj = a.opj or (None if a.lib else os.path.join(REPO, "build", "openjpeg-strict", "bin", "opj_compress"))
     env["EJ2K_OPENJPEG"] = lib
     if opj:
         env["EJ2K_OPJ_COMPRESS"] = opj
     if "native" in stages:
-        run("native", ["tools/build_native.sh"], out)
+        run("native", ["tools/build_native.sh"] + (["--no-openjpeg"] if a.lib else []), out, dict(env, PYTHON=py))
     if "fetch" in stages:
         run("fetch", [py, "-I", "bench/fetch_datasets.py", "--sets", "all"], out, env)
     if "validate" in stages:
@@ -111,6 +101,8 @@ def main():
     if "imageio" in stages:
         run("imageio", [py, "-I", "bench/imageio_compare.py", "exact", "--lib", lib,
                         "--out", os.path.join(out, "imageio_exact.json")], out, env)
+        run("imageio-depth", [py, "-I", "bench/imageio_compare.py", "depth", "--lib", lib,
+                              "--out", os.path.join(out, "imageio_depth.json")], out, env)
     if "info" in stages:
         run("info", [py, "-I", "bench/run_info.py", os.path.join(out, "run.json")], out, env)
     if "charts" in stages:

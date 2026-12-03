@@ -53,8 +53,8 @@ the other <!--claim:api-identical#2-->83, every one of which OpenJPEG rejects to
 - fuzzing: <!--claim:fuzz#1-->110000 mutated files in <!--claim:fuzz-runs-->11 runs, <!--claim:fuzz#2-->0 findings (no
   difference from OpenJPEG, crash, hang, or an internal error escaping a public call), through the GPU path with each
   Tier-1 kernel, through `decode()`, through `decode_batch()` with poisoned buffers, and through `decode()` on
-  <!--claim:fuzz-jp2#2-->9 JP2 seeds (<!--claim:fuzz-jp2#1-->10000 cases: JP2 boxes and palettes, among them a signed
-  palette channel, made from the codestream seeds). In <!--claim:fuzz-both-refuse-->184 of them the public call refused
+  <!--claim:fuzz-jp2#2-->10 JP2 seeds (<!--claim:fuzz-jp2#1-->10000 cases: JP2 boxes and palettes, among them a signed
+  palette channel, made from the codestream seeds). In <!--claim:fuzz-both-refuse-->181 of them the public call refused
   the file for the memory limit (below), and the reference could not be run on it either, so they were not
   compared;
 - <!--claim:concurrency#1-->900 decodes by 4 threads at once, <!--claim:concurrency#2-->0 failures.
@@ -339,7 +339,7 @@ the GPU only after `self_check()` has passed on this GPU and macOS build (the re
   run out: a one-component file returned as int32 when OpenJPEG's image is about half the limit, a 16-bit one at two
   thirds, an 8-bit one at four fifths, and less with small code-blocks. A file under the limit can still swap. A
   file whose headers the limit cannot read gets no estimate and is decoded by OpenJPEG unguarded; validation checks
-  that no known decodable layout is in that class: of <!--claim:guard-readable#1-->1241 files (every gate file and
+  that no known decodable layout is in that class: of <!--claim:guard-readable#1-->1242 files (every gate file and
   fuzz seed), the limit cannot read <!--claim:guard-readable#2-->20, and OpenJPEG decodes
   <!--claim:guard-readable#3-->0 of those (`bench/guard_readable.py`), and fuzzing counts any such decode as a finding.
   Below the limit, `decode()` returns what OpenJPEG returns.
@@ -363,6 +363,7 @@ python3 bench/reproduce.py --pc-results <exact-gpu-jpeg2000>/bench/results/relea
 
 builds everything, fetches every data set from its original source (SHA-256 checked, `docs/DATASETS.md`), runs every
 gate, the fuzzing and every benchmark, draws the charts and prints each claim beside the published value. The
-results of this release are in `bench/results/release1_20261203e/`.
+timed results of this release are in `bench/results/release1_20261203e/` and its validation results in
+`bench/results/release1_20261203g/` (`docs/CLAIMS.md` says which run each comes from).
 
 MIT licence (`LICENSE`). OpenJPEG (BSD-2) and the parts ported from it: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

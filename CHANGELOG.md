@@ -55,6 +55,11 @@ First public release: decoding.
 - `run.json` records the SHA-256 of every built library and of the OpenJPEG library used, and the commit and tree
   state at the start of the run as well as at its end.
 
+- `bench/route_equality.py` (every benchmark and batch file plans the same route under two commits) and
+  `bench/header_cost.py` (the memory limit's header read against OpenJPEG's decode time): the evidence that lets a
+  fix touching only the header walk, the memory limit, tests, harness or docs keep the timed results of the last
+  full run, with a validate-only run on the fix (docs/CLAIMS.md names both runs).
+
 ## Planned for 0.2
 
 - Decline files with more than 16,384 tiles straight to OpenJPEG (overridable), before the GPU planning: the largest

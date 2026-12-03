@@ -2,11 +2,19 @@
 
 Every number the README states, with the result file it is computed from and how. `tools/doc_numbers.py` computes
 each value again from that file and fails when this table, a tagged number in the docs, a generated table or a chart
-disagrees with it. All results are from one release run (`bench/reproduce.py`), in `bench/results/release1_20261203e/`
-unless the row says otherwise. That run was made on commit `8d79297` with a clean working tree at its start and at
-its end (`run.json`: `commit_at_start`, `tree_clean_at_start`, `commit`, `tree_clean`; the built libraries, which
-git does not track, by their SHA-256 in `native_sha256`); the commit that adds its results changes only
-documentation, results and the documentation checker (`tools/doc_numbers.py`), never the code that was measured. The machine and software it
+disagrees with it. The results come from two runs of `bench/reproduce.py`, each on a clean working tree at its start
+and its end (`run.json`: `commit_at_start`, `tree_clean_at_start`, `commit`, `tree_clean`; the built libraries, which
+git does not track, by their SHA-256 in `native_sha256`):
+- the timed results (`bench.json`, `batch.json`, `imageio_*.json`, the charts) from the full release run on commit
+  `8d79297`, in `bench/results/release1_20261203e/`;
+- the validation results (`validate/`) from a validate-only run on commit `2440af1`, in
+  `bench/results/release1_20261203g/`, with `route_equality.json` and `header_cost.json`.
+Between the two commits `src/` changed only in the JP2 box walk, the memory limit and the GPU path's last decline
+(`git diff --stat 8d79297 2440af1 -- src`: `_alloc.py` 19 lines, `_codestream.py` 96, `_host.py` 4; no decode,
+kernel or routing table code). Every benchmark and batch file plans the same route under both commits
+(route-equality below), and the header read stays under 1 % of OpenJPEG's time (header-cost), so the timed results
+describe `2440af1`. The commit that adds these results changes only documentation, results, two result tools
+(`bench/route_equality.py`, `bench/header_cost.py`) and the documentation checker (`tools/doc_numbers.py`). The machine and software it
 ran on are in that folder's `run.json`: an Apple M4
 (4 performance and 6 efficiency cores, 16 GB), macOS, OpenJPEG 2.5.4 built with `-ffp-contract=off` (0 fused
 multiply-add instructions, recorded in `run.json`).
@@ -27,10 +35,13 @@ on a machine running nothing else. They depend on the machine; the counts of ide
 | api-paths | 123 / 942 | `decode()`: files it decoded on the GPU / on the CPU (OpenJPEG) | `validate/api_auto.json` |
 | batch-gate | 12628 / 0 | `decode_batch` results checked (batches of 1, 7, 64 and all, three orders, two threads at once, poisoned buffers) / failures | `validate/batch_gate.json` |
 | fuzz | 110000 / 0 | fuzzed files (runs of 10,000: the GPU path with each Tier-1 kernel, `decode()`, poisoned `decode_batch()`, `decode()` on JP2 seeds) / findings (a difference, crash, hang, a missing case, an internal error escaping a public call, or a CPU-route public decode whose headers the memory limit cannot read (GUARD-BYPASSED); a hang is a case past its time limit, 20 s, or 60 s in the three API modes where a declined file is decoded twice by OpenJPEG; seed 289 case 8768, 65,534 empty tiles, passed 20 s). A case `decode()` refuses for the memory limit, on which the reference cannot be run either, counts as "both refuse", reported per run, not a finding; `bench/fuzz_pins.py` pins one refused (seed 289 case 8542) and one decoded near the limit (case 8768, identical), and checks the CPU route's peak memory on the 120 MP Sentinel-2 TCI against a stated allowance | `validate/fuzz/` |
-| guard-readable | 1241 / 20 / 0 | files checked (every gate file, the fuzz codestream seeds, the JP2 seeds) / files whose headers the memory limit cannot read / of those, files OpenJPEG decodes: must be 0 (`bench/guard_readable.py`; such a file would be decoded by OpenJPEG with no estimate) | `validate/guard_readable.json` |
+| guard-readable | 1242 / 20 / 0 | files checked (every gate file, the fuzz codestream seeds, the JP2 seeds) / files whose headers the memory limit cannot read / of those, files OpenJPEG decodes: must be 0 (`bench/guard_readable.py`; such a file would be decoded by OpenJPEG with no estimate) | `validate/guard_readable.json` |
+| guard-components | 1159 / 1159 | of the files the memory limit reads (under the limit) and OpenJPEG decodes: those whose components, as the limit's JP2 box walk expects them (a palette's channels or the SIZ components), are the ones OpenJPEG returns / all of them (`bench/guard_readable.py`) | `validate/guard_readable.json` |
+| route-equality | 2956 / 2956 | benchmark and batch-folder files whose planned route (`decode()`'s decision before any GPU work: decline and reason, self-check, crossover table) is the same under `8d79297` (the timed run) and `2440af1` (the validate run) / all of them (`bench/route_equality.py`) | `route_equality.json` (validate run) |
+| header-cost | 0.032 / 0.799 / 90 | the memory limit's header read as a share of OpenJPEG's decode time on all cores, in %: median / worst over the CPU-routed benchmark files / their count (fastest of 7 reads; `bench/header_cost.py`) | `header_cost.json` (validate run), `bench.json` |
 | fuzz-runs | 11 | fuzz runs of 10,000 cases | `validate/fuzz/` |
-| fuzz-both-refuse | 184 | fuzzed cases `decode()` or `decode_batch()` refused for the memory limit where the reference cannot be run either (not compared) | `validate/fuzz/` |
-| fuzz-jp2 | 10000 / 9 | fuzzed cases from JP2 seeds / JP2 seeds (`bench/make_jp2_seeds.py`: the codestream seeds in JP2 boxes, with palettes) | `validate/fuzz/fuzz_apijp2.json` |
+| fuzz-both-refuse | 181 | fuzzed cases `decode()` or `decode_batch()` refused for the memory limit where the reference cannot be run either (not compared) | `validate/fuzz/` |
+| fuzz-jp2 | 10000 / 10 | fuzzed cases from JP2 seeds / JP2 seeds (`bench/make_jp2_seeds.py`: the codestream seeds in JP2 boxes, with palettes) | `validate/fuzz/fuzz_apijp2.json` |
 | concurrency | 900 / 0 | decodes by 4 threads at once / failures | `validate/concurrency.json` |
 | tiny-declines | 0 / 0 | files declined because a 9/7 or ICT value could fall below 2^-90 (Apple GPUs flush denormals to zero): gate files (most in any mode) / fuzzed files | `validate/` |
 

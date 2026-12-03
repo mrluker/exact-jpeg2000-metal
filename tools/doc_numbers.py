@@ -27,14 +27,18 @@ import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 RES = os.path.join(ROOT, "bench", "results")
-CURRENT = "release1_20261203e"           # the release folder every claim reads
+CURRENT = "release1_20261203e"           # the release folder of the timed results (the full run)
+# the validation results: a validate-only run on a later commit whose fix touches only the header walk, the memory
+# limit, tests, harness or docs (route_equality.json shows that every benchmark and batch file plans the same route)
+VALIDATE_RUN = "release1_20261203g"
+VALIDATE_FILES = ("validate", "route_equality.json", "header_cost.json")
 BUILDS = os.path.join(ROOT, "bench", "results", "20261202_step1")   # the reference-build study (openjpeg_builds.py)
 WG04_SETS = ("medical", "medical-lossy")  # NEMA WG04 samples: licence not stated (docs/DATASETS.md)
 OPEN_EXACT_SETS = ("generated", "satellite")   # imageio_exact.json: the openly licensed gate sets
 
 
 def path(*p):
-    return os.path.join(RES, CURRENT, *p)
+    return os.path.join(RES, VALIDATE_RUN if p and p[0] in VALIDATE_FILES else CURRENT, *p)
 
 
 def load(*p):
@@ -210,6 +214,13 @@ CLAIMS = {
     "guard-readable": lambda: (load("validate", "guard_readable.json")["files"],
                                load("validate", "guard_readable.json")["unread"],
                                load("validate", "guard_readable.json")["unread_decoded"]),
+    "guard-components": lambda: (load("validate", "guard_readable.json")["components_checked"]
+                                 - load("validate", "guard_readable.json")["components_misread"],
+                                 load("validate", "guard_readable.json")["components_checked"]),
+    "route-equality": lambda: (load("route_equality.json")["equal"], load("route_equality.json")["files"]),
+    "header-cost": lambda: (f"{100 * load('header_cost.json')['median_share_cpu']:.3f}",
+                            f"{100 * load('header_cost.json')['worst_share_cpu']:.3f}",
+                            load("header_cost.json")["cpu_routed"]),
     "concurrency": lambda: (load("validate", "concurrency.json")["decodes"],
                             load("validate", "concurrency.json")["failures"]),
     "tiny-declines": lambda: (tiny_gate(), tiny_fuzz()),

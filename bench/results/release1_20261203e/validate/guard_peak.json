@@ -1,0 +1,537 @@
+{
+ "rows": [
+  {
+   "file": "gray-default",
+   "bytes": 600013,
+   "threads": 1,
+   "estimate": 64346138,
+   "parts": {
+    "image": 48000000,
+    "palette": 0,
+    "params": 17288,
+    "tile": 1824248,
+    "wavelet": 256000,
+    "input": 2248602,
+    "output": 12000000
+   },
+   "measured": 63062064,
+   "na": false,
+   "ratio": 1.02,
+   "ok": true
+  },
+  {
+   "file": "gray-default",
+   "bytes": 600013,
+   "threads": 10,
+   "estimate": 65498138,
+   "parts": {
+    "image": 48000000,
+    "palette": 0,
+    "params": 17288,
+    "tile": 1824248,
+    "wavelet": 1408000,
+    "input": 2248602,
+    "output": 12000000
+   },
+   "measured": 63733808,
+   "na": false,
+   "ratio": 1.028,
+   "ok": true
+  },
+  {
+   "file": "gray-cb4",
+   "bytes": 595339,
+   "threads": 1,
+   "estimate": 445424294,
+   "parts": {
+    "image": 48000000,
+    "palette": 0,
+    "params": 17288,
+    "tile": 382911752,
+    "wavelet": 256000,
+    "input": 2239254,
+    "output": 12000000
+   },
+   "measured": 371212576,
+   "na": false,
+   "ratio": 1.2,
+   "ok": true
+  },
+  {
+   "file": "gray-cb4",
+   "bytes": 595339,
+   "threads": 10,
+   "estimate": 446576294,
+   "parts": {
+    "image": 48000000,
+    "palette": 0,
+    "params": 17288,
+    "tile": 382911752,
+    "wavelet": 1408000,
+    "input": 2239254,
+    "output": 12000000
+   },
+   "measured": 371818808,
+   "na": false,
+   "ratio": 1.201,
+   "ok": true
+  },
+  {
+   "file": "gray-cb4-prec2",
+   "bytes": 102524,
+   "threads": 1,
+   "estimate": 640039632,
+   "parts": {
+    "image": 1228800,
+    "palette": 0,
+    "params": 17288,
+    "tile": 637191760,
+    "wavelet": 40960,
+    "input": 1253624,
+    "output": 307200
+   },
+   "measured": 167657592,
+   "na": false,
+   "ratio": 3.818,
+   "ok": true
+  },
+  {
+   "file": "gray-cb4-prec2",
+   "bytes": 102524,
+   "threads": 10,
+   "estimate": 640223952,
+   "parts": {
+    "image": 1228800,
+    "palette": 0,
+    "params": 17288,
+    "tile": 637191760,
+    "wavelet": 225280,
+    "input": 1253624,
+    "output": 307200
+   },
+   "measured": 168296592,
+   "na": false,
+   "ratio": 3.804,
+   "ok": true
+  },
+  {
+   "file": "gray-tiles1000",
+   "bytes": 598684,
+   "threads": 1,
+   "estimate": 66730940,
+   "parts": {
+    "image": 48000000,
+    "palette": 0,
+    "params": 125880,
+    "tile": 4295052,
+    "wavelet": 64064,
+    "input": 2245944,
+    "output": 12000000
+   },
+   "measured": 65634352,
+   "na": false,
+   "ratio": 1.017,
+   "ok": true
+  },
+  {
+   "file": "gray-tiles1000",
+   "bytes": 598684,
+   "threads": 10,
+   "estimate": 67019228,
+   "parts": {
+    "image": 48000000,
+    "palette": 0,
+    "params": 125880,
+    "tile": 4295052,
+    "wavelet": 352352,
+    "input": 2245944,
+    "output": 12000000
+   },
+   "measured": 66273328,
+   "na": false,
+   "ratio": 1.011,
+   "ok": true
+  },
+  {
+   "file": "gray-tiles1500-cb4",
+   "bytes": 596911,
+   "threads": 1,
+   "estimate": 144376930,
+   "parts": {
+    "image": 48000000,
+    "palette": 0,
+    "params": 66648,
+    "tile": 81971820,
+    "wavelet": 96064,
+    "input": 2242398,
+    "output": 12000000
+   },
+   "measured": 133136480,
+   "na": false,
+   "ratio": 1.084,
+   "ok": true
+  },
+  {
+   "file": "gray-tiles1500-cb4",
+   "bytes": 596911,
+   "threads": 10,
+   "estimate": 144809218,
+   "parts": {
+    "image": 48000000,
+    "palette": 0,
+    "params": 66648,
+    "tile": 81971820,
+    "wavelet": 528352,
+    "input": 2242398,
+    "output": 12000000
+   },
+   "measured": 133644384,
+   "na": false,
+   "ratio": 1.084,
+   "ok": true
+  },
+  {
+   "file": "gray-i97-n9",
+   "bytes": 599644,
+   "threads": 1,
+   "estimate": 64416608,
+   "parts": {
+    "image": 48000000,
+    "palette": 0,
+    "params": 17288,
+    "tile": 1895456,
+    "wavelet": 256000,
+    "input": 2247864,
+    "output": 12000000
+   },
+   "measured": 63242288,
+   "na": false,
+   "ratio": 1.019,
+   "ok": true
+  },
+  {
+   "file": "gray-i97-n9",
+   "bytes": 599644,
+   "threads": 10,
+   "estimate": 65568608,
+   "parts": {
+    "image": 48000000,
+    "palette": 0,
+    "params": 17288,
+    "tile": 1895456,
+    "wavelet": 1408000,
+    "input": 2247864,
+    "output": 12000000
+   },
+   "measured": 65142880,
+   "na": false,
+   "ratio": 1.007,
+   "ok": true
+  },
+  {
+   "file": "gray-i97-cb4",
+   "bytes": 598871,
+   "threads": 1,
+   "estimate": 445431358,
+   "parts": {
+    "image": 48000000,
+    "palette": 0,
+    "params": 17288,
+    "tile": 382911752,
+    "wavelet": 256000,
+    "input": 2246318,
+    "output": 12000000
+   },
+   "measured": 371392800,
+   "na": false,
+   "ratio": 1.199,
+   "ok": true
+  },
+  {
+   "file": "gray-i97-cb4",
+   "bytes": 598871,
+   "threads": 10,
+   "estimate": 446583358,
+   "parts": {
+    "image": 48000000,
+    "palette": 0,
+    "params": 17288,
+    "tile": 382911752,
+    "wavelet": 1408000,
+    "input": 2246318,
+    "output": 12000000
+   },
+   "measured": 373096736,
+   "na": false,
+   "ratio": 1.197,
+   "ok": true
+  },
+  {
+   "file": "rgb-default",
+   "bytes": 1799878,
+   "threads": 1,
+   "estimate": 190398684,
+   "parts": {
+    "image": 144000000,
+    "palette": 0,
+    "params": 21608,
+    "tile": 5472744,
+    "wavelet": 256000,
+    "input": 4648332,
+    "output": 36000000
+   },
+   "measured": 188891280,
+   "na": false,
+   "ratio": 1.008,
+   "ok": true
+  },
+  {
+   "file": "rgb-default",
+   "bytes": 1799878,
+   "threads": 10,
+   "estimate": 191550684,
+   "parts": {
+    "image": 144000000,
+    "palette": 0,
+    "params": 21608,
+    "tile": 5472744,
+    "wavelet": 1408000,
+    "input": 4648332,
+    "output": 36000000
+   },
+   "measured": 189579408,
+   "na": false,
+   "ratio": 1.01,
+   "ok": true
+  },
+  {
+   "file": "rgb-cb4",
+   "bytes": 1799557,
+   "threads": 1,
+   "estimate": 1333660554,
+   "parts": {
+    "image": 144000000,
+    "palette": 0,
+    "params": 21608,
+    "tile": 1148735256,
+    "wavelet": 256000,
+    "input": 4647690,
+    "output": 36000000
+   },
+   "measured": 1113310024,
+   "na": false,
+   "ratio": 1.198,
+   "ok": true
+  },
+  {
+   "file": "rgb-cb4",
+   "bytes": 1799557,
+   "threads": 10,
+   "estimate": 1334812554,
+   "parts": {
+    "image": 144000000,
+    "palette": 0,
+    "params": 21608,
+    "tile": 1148735256,
+    "wavelet": 1408000,
+    "input": 4647690,
+    "output": 36000000
+   },
+   "measured": 1113850672,
+   "na": false,
+   "ratio": 1.198,
+   "ok": true
+  },
+  {
+   "file": "rgb-cb4-prec2",
+   "bytes": 307295,
+   "threads": 1,
+   "estimate": 1917909014,
+   "parts": {
+    "image": 3686400,
+    "palette": 0,
+    "params": 21608,
+    "tile": 1911575280,
+    "wavelet": 40960,
+    "input": 1663166,
+    "output": 921600
+   },
+   "measured": 502759808,
+   "na": false,
+   "ratio": 3.815,
+   "ok": true
+  },
+  {
+   "file": "rgb-cb4-prec2",
+   "bytes": 307295,
+   "threads": 10,
+   "estimate": 1918093334,
+   "parts": {
+    "image": 3686400,
+    "palette": 0,
+    "params": 21608,
+    "tile": 1911575280,
+    "wavelet": 225280,
+    "input": 1663166,
+    "output": 921600
+   },
+   "measured": 503431600,
+   "na": false,
+   "ratio": 3.81,
+   "ok": true
+  },
+  {
+   "file": "rgb-tiles1000",
+   "bytes": 1798804,
+   "threads": 1,
+   "estimate": 197749364,
+   "parts": {
+    "image": 144000000,
+    "palette": 0,
+    "params": 153960,
+    "tile": 12885156,
+    "wavelet": 64064,
+    "input": 4646184,
+    "output": 36000000
+   },
+   "measured": 196083856,
+   "na": false,
+   "ratio": 1.008,
+   "ok": true
+  },
+  {
+   "file": "rgb-tiles1000",
+   "bytes": 1798804,
+   "threads": 10,
+   "estimate": 198037652,
+   "parts": {
+    "image": 144000000,
+    "palette": 0,
+    "params": 153960,
+    "tile": 12885156,
+    "wavelet": 352352,
+    "input": 4646184,
+    "output": 36000000
+   },
+   "measured": 196886696,
+   "na": false,
+   "ratio": 1.006,
+   "ok": true
+  },
+  {
+   "file": "rgb-tiles1500-cb4",
+   "bytes": 1799749,
+   "threads": 1,
+   "estimate": 430741366,
+   "parts": {
+    "image": 144000000,
+    "palette": 0,
+    "params": 81768,
+    "tile": 245915460,
+    "wavelet": 96064,
+    "input": 4648074,
+    "output": 36000000
+   },
+   "measured": 397934904,
+   "na": false,
+   "ratio": 1.082,
+   "ok": true
+  },
+  {
+   "file": "rgb-tiles1500-cb4",
+   "bytes": 1799749,
+   "threads": 10,
+   "estimate": 431173654,
+   "parts": {
+    "image": 144000000,
+    "palette": 0,
+    "params": 81768,
+    "tile": 245915460,
+    "wavelet": 528352,
+    "input": 4648074,
+    "output": 36000000
+   },
+   "measured": 398541136,
+   "na": false,
+   "ratio": 1.082,
+   "ok": true
+  },
+  {
+   "file": "rgb-i97-n9",
+   "bytes": 1799953,
+   "threads": 1,
+   "estimate": 190612458,
+   "parts": {
+    "image": 144000000,
+    "palette": 0,
+    "params": 21608,
+    "tile": 5686368,
+    "wavelet": 256000,
+    "input": 4648482,
+    "output": 36000000
+   },
+   "measured": 189104272,
+   "na": false,
+   "ratio": 1.008,
+   "ok": true
+  },
+  {
+   "file": "rgb-i97-n9",
+   "bytes": 1799953,
+   "threads": 10,
+   "estimate": 191764458,
+   "parts": {
+    "image": 144000000,
+    "palette": 0,
+    "params": 21608,
+    "tile": 5686368,
+    "wavelet": 1408000,
+    "input": 4648482,
+    "output": 36000000
+   },
+   "measured": 190922896,
+   "na": false,
+   "ratio": 1.004,
+   "ok": true
+  },
+  {
+   "file": "rgb-i97-cb4",
+   "bytes": 1799981,
+   "threads": 1,
+   "estimate": 1333661402,
+   "parts": {
+    "image": 144000000,
+    "palette": 0,
+    "params": 21608,
+    "tile": 1148735256,
+    "wavelet": 256000,
+    "input": 4648538,
+    "output": 36000000
+   },
+   "measured": 1113441072,
+   "na": false,
+   "ratio": 1.198,
+   "ok": true
+  },
+  {
+   "file": "rgb-i97-cb4",
+   "bytes": 1799981,
+   "threads": 10,
+   "estimate": 1334813402,
+   "parts": {
+    "image": 144000000,
+    "palette": 0,
+    "params": 21608,
+    "tile": 1148735256,
+    "wavelet": 1408000,
+    "input": 4648538,
+    "output": 36000000
+   },
+   "measured": 1115161392,
+   "na": false,
+   "ratio": 1.197,
+   "ok": true
+  }
+ ],
+ "ok": true
+}

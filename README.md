@@ -53,8 +53,8 @@ the other <!--claim:api-identical#2-->83, every one of which OpenJPEG rejects to
 - fuzzing: <!--claim:fuzz#1-->110000 mutated files in <!--claim:fuzz-runs-->11 runs, <!--claim:fuzz#2-->0 findings (no
   difference from OpenJPEG, crash, hang, or an internal error escaping a public call), through the GPU path with each
   Tier-1 kernel, through `decode()`, through `decode_batch()` with poisoned buffers, and through `decode()` on
-  <!--claim:fuzz-jp2#2-->8 JP2 seeds (<!--claim:fuzz-jp2#1-->10000 cases: JP2 boxes and palettes, among them a signed
-  palette channel, made from the codestream seeds). In <!--claim:fuzz-both-refuse-->183 of them the public call refused
+  <!--claim:fuzz-jp2#2-->9 JP2 seeds (<!--claim:fuzz-jp2#1-->10000 cases: JP2 boxes and palettes, among them a signed
+  palette channel, made from the codestream seeds). In <!--claim:fuzz-both-refuse-->184 of them the public call refused
   the file for the memory limit (below), and the reference could not be run on it either, so they were not
   compared;
 - <!--claim:concurrency#1-->900 decodes by 4 threads at once, <!--claim:concurrency#2-->0 failures.
@@ -67,41 +67,40 @@ files made to trigger it (`tests/test_tiny.py`).
 ## Speed, one image at a time
 
 <!-- main-table:start -->
-Release `release1_20261203d`; ms per image, one at a time, RGB 8-bit, public data; this library as `decode()` is called (the route it picks, its own overhead included); Apple ImageIO with default options, macOS 26.5.2; fastest in bold. Identical: every sample equals OpenJPEG 2.5.4's (`-ffp-contract=off`).
+Release `release1_20261203e`; ms per image, one at a time, RGB 8-bit, public data; this library as `decode()` is called (the route it picks, its own overhead included); Apple ImageIO with default options, macOS 26.5.2; fastest in bold. Identical: every sample equals OpenJPEG 2.5.4's (`-ffp-contract=off`).
 
 | image | coding | this library | OpenJPEG, 10 threads | Apple ImageIO | OpenJPEG, 1 thread | identical: this library / ImageIO |
 |---|---|---|---|---|---|---|
-| photo crop, 1 MP | lossless | 21.4 | **21.3** | 190 | 147 | yes / yes |
-| photo crop, 4 MP | lossless | 82.9 | **82.4** | 767 | 598 | yes / yes |
-| photo crop, 16 MP | lossless | **197** | 336 | 2,840 | 2,306 | yes / yes |
-| photo, 39 MP | lossless | **463** | 798 | 6,438 | 5,395 | yes / yes |
-| photo crop, 1 MP | lossy | 7.65 | **7.51** | 29.1 | 22.7 | yes / no |
-| photo crop, 4 MP | lossy | 28.1 | **27.9** | 114 | 90.8 | yes / no |
-| photo crop, 16 MP | lossy | **87.2** | 110 | 452 | 378 | yes / no |
-| photo, 39 MP | lossy | **192** | 275 | 1,099 | 964 | yes / no |
+| photo crop, 1 MP | lossless | 21.5 | **21.2** | 190 | 147 | yes / yes |
+| photo crop, 4 MP | lossless | 82.7 | **82.1** | 767 | 598 | yes / yes |
+| photo crop, 16 MP | lossless | **197** | 333 | 2,838 | 2,294 | yes / yes |
+| photo, 39 MP | lossless | **460** | 796 | 6,437 | 5,473 | yes / yes |
+| photo crop, 1 MP | lossy | 7.59 | **7.46** | 28.8 | 21.8 | yes / no |
+| photo crop, 4 MP | lossy | 27.0 | **26.8** | 113 | 89.6 | yes / no |
+| photo crop, 16 MP | lossy | **87.2** | 107 | 452 | 379 | yes / no |
+| photo, 39 MP | lossy | **192** | 269 | 1,098 | 966 | yes / no |
 <!-- main-table:end -->
 
 On the <!--claim:bench-open-->77 open benchmark files, `decode()` is faster than OpenJPEG on all
-<!--claim:threads-->10 cores on <!--claim:won-opj-open-->28/77: the
+<!--claim:threads-->10 cores on <!--claim:won-opj-open-->25/77: the
 <!--claim:won-opj-open-split#1-->25 it sends to the GPU (the large photos, the most compressed ones and the Sentinel-2
-bands), and <!--claim:won-opj-open-split#2-->3 it sends to OpenJPEG, where it is OpenJPEG timed against itself and the
-difference (the smallest ratio of its time to OpenJPEG's is <!--claim:won-opj-open-split#3-->0.993) is run to run noise. On the files it sends to
-OpenJPEG it costs, in general, a little more than OpenJPEG alone, the time it takes to read the file's code-blocks
-and decide; so the median file takes <!--claim:median-vs-opj-open-->1.008 times OpenJPEG's time, and the worst
-<!--claim:worst-vs-opj-open-->1.128 times (a very small lossy file). The crossover table that picks the side was fitted on
+bands), and <!--claim:won-opj-open-split#2-->0 of the files it sends to OpenJPEG (there it is OpenJPEG timed against
+itself, so any win is run to run noise). On the files it sends to OpenJPEG it costs, in general, a little more than
+OpenJPEG alone, the time it takes to read the file's code-blocks and decide; so the median file takes <!--claim:median-vs-opj-open-->1.007 times OpenJPEG's time, and the worst
+<!--claim:worst-vs-opj-open-->1.127 times (a very small lossy file). The crossover table that picks the side was fitted on
 <!--claim:held-out-open#1-->39 of these files (bench/crossover_study.py fits on half its timing set); on the other
-<!--claim:held-out-open#2-->38, `decode()` is faster on <!--claim:held-out-open#3-->15/38
-(<!--claim:held-out-split#1-->12 on the GPU, <!--claim:held-out-split#2-->3 sent to OpenJPEG, which is noise as above),
+<!--claim:held-out-open#2-->38, `decode()` is faster on <!--claim:held-out-open#3-->12/38
+(<!--claim:held-out-split#1-->12 on the GPU, <!--claim:held-out-split#2-->0 sent to OpenJPEG, where a win is noise),
 in a median <!--claim:held-out-open#4-->1.007 of OpenJPEG's time. That half is not untouched: the table's cells were
 designed looking at the held-out misses (`bench/crossover_study.py`, `cell`). Against Apple ImageIO, `decode()` is faster on
 <!--claim:won-imageio-open-->77/77 of the open files ImageIO decodes, in a median
-<!--claim:median-vs-imageio-open-->0.132 of its time.
+<!--claim:median-vs-imageio-open-->0.129 of its time.
 
 These are warm times: medians of 7 decodes after at least 0.2 s of warm-up, the way a program that decodes many
 files sees them. A program that decodes one file now and then finds the machine idle and its clocks down; decoded
-once after 1 s idle, `decode()` takes a median <!--claim:median-idle-vs-opj-open-->0.983 of OpenJPEG's time on the open
-files, and the 39 MP lossless photo <!--claim:idle-39mp-lossless#1-->495.7 ms against
-<!--claim:idle-39mp-lossless#2-->815.7 ms.
+once after 1 s idle, `decode()` takes a median <!--claim:median-idle-vs-opj-open-->0.992 of OpenJPEG's time on the open
+files, and the 39 MP lossless photo <!--claim:idle-39mp-lossless#1-->491.6 ms against
+<!--claim:idle-39mp-lossless#2-->824.1 ms.
 
 ![decode time](docs/images/decode-time.png)
 
@@ -114,132 +113,137 @@ gets some files wrong: the 8 MP lossless crop goes to the CPU although the GPU p
 <details><summary>Every benchmark file where another decoder is faster than <code>decode()</code></summary>
 
 <!-- losses-table:start -->
-Release `release1_20261203d`: of the 117 benchmark files, 86 have a decoder faster than `decode()` (49 of the 77 open files, 37 of the 40 WG04 samples). ms, one image at a time.
+Release `release1_20261203e`: of the 117 benchmark files, 91 have a decoder faster than `decode()` (52 of the 77 open files, 39 of the 40 WG04 samples). ms, one image at a time.
 
 | file | data | decode() | route taken | GPU path | fastest other | its time | decode() slower by |
 |---|---|---|---|---|---|---|---|
-| bpp-lossless/lossless | open | 83.2 | CPU | 88.7 | OpenJPEG, 10 threads | 82.5 | 0.8% |
-| bpp-lossy/r12 | open | 32.7 | CPU | 43.4 | OpenJPEG, 10 threads | 32.3 | 1.3% |
-| bpp-lossy/r16 | open | 29.8 | CPU | 39.8 | OpenJPEG, 10 threads | 29.5 | 0.9% |
-| bpp-lossy/r2 | open | 74.7 | CPU | 76.0 | OpenJPEG, 10 threads | 72.4 | 3.1% |
-| bpp-lossy/r24 | open | 26.8 | CPU | 28.2 | OpenJPEG, 10 threads | 26.6 | 0.8% |
-| bpp-lossy/r3 | open | 68.1 | CPU | 69.1 | OpenJPEG, 10 threads | 66.2 | 2.9% |
-| bpp-lossy/r4 | open | 55.8 | CPU | 61.4 | OpenJPEG, 10 threads | 53.8 | 3.8% |
-| bpp-lossy/r6 | open | 44.1 | CPU | 71.9 | OpenJPEG, 10 threads | 42.7 | 3.2% |
-| bpp-lossy/r8 | open | 38.7 | CPU | 58.5 | OpenJPEG, 10 threads | 37.8 | 2.3% |
-| ladder-L-gray16/artificial | open | 52.4 | CPU | 95.4 | OpenJPEG, 10 threads | 52.1 | 0.7% |
-| ladder-L-gray16/fireworks | open | 93.2 | CPU | 127 | OpenJPEG, 10 threads | 92.3 | 1.0% |
-| ladder-L-gray16/flower_foveon | open | 46.3 | CPU | 77.2 | OpenJPEG, 10 threads | 45.8 | 1.0% |
-| ladder-L-gray16/hdr | open | 91.5 | CPU | 91.2 | OpenJPEG, 10 threads | 90.8 | 0.8% |
-| ladder-L-gray16/leaves_iso_1600 | open | 100 | CPU | 95.4 | OpenJPEG, 10 threads | 99.4 | 0.9% |
-| ladder-L-gray16/leaves_iso_200 | open | 97.5 | CPU | 95.8 | OpenJPEG, 10 threads | 96.8 | 0.7% |
-| ladder-L-gray16/nightshot_iso_100 | open | 101 | CPU | 129 | OpenJPEG, 10 threads | 101 | 0.8% |
-| ladder-L-gray16/nightshot_iso_1600 | open | 116 | CPU | 142 | OpenJPEG, 10 threads | 115 | 0.9% |
-| ladder-L-rgb8/cathedral | open | 115 | CPU | 111 | OpenJPEG, 10 threads | 114 | 0.5% |
-| ladder-L-rgb8/fireworks | open | 79.0 | CPU | 112 | OpenJPEG, 10 threads | 78.1 | 1.1% |
-| ladder-L-rgb8/flower_foveon | open | 40.6 | CPU | 50.2 | OpenJPEG, 10 threads | 39.9 | 1.7% |
-| ladder-L-rgb8/hdr | open | 101 | CPU | 97.9 | OpenJPEG, 10 threads | 101 | 0.3% |
-| ladder-L-rgb8/leaves_iso_200 | open | 116 | CPU | 116 | OpenJPEG, 10 threads | 116 | 0.1% |
-| ladder-L-rgb8/nightshot_iso_100 | open | 98.6 | CPU | 107 | OpenJPEG, 10 threads | 97.6 | 0.9% |
-| ladder-Y-rgb8/artificial | open | 47.5 | CPU | 64.1 | OpenJPEG, 10 threads | 46.5 | 2.2% |
-| ladder-Y-rgb8/bridge | open | 76.4 | CPU | 71.5 | OpenJPEG, 10 threads | 75.7 | 1.0% |
-| ladder-Y-rgb8/cathedral | open | 41.2 | CPU | 61.0 | OpenJPEG, 10 threads | 40.8 | 1.2% |
-| ladder-Y-rgb8/deer | open | 72.3 | CPU | 67.6 | OpenJPEG, 10 threads | 71.6 | 1.1% |
-| ladder-Y-rgb8/fireworks | open | 51.4 | CPU | 68.1 | OpenJPEG, 10 threads | 50.9 | 0.9% |
-| ladder-Y-rgb8/flower_foveon | open | 24.2 | CPU | 31.5 | OpenJPEG, 10 threads | 23.8 | 1.8% |
-| ladder-Y-rgb8/hdr | open | 45.7 | CPU | 54.0 | OpenJPEG, 10 threads | 44.9 | 1.6% |
-| ladder-Y-rgb8/leaves_iso_1600 | open | 41.2 | CPU | 55.7 | OpenJPEG, 10 threads | 40.8 | 1.1% |
-| ladder-Y-rgb8/leaves_iso_200 | open | 41.8 | CPU | 55.9 | OpenJPEG, 10 threads | 41.4 | 1.1% |
-| ladder-Y-rgb8/nightshot_iso_1600 | open | 49.4 | CPU | 55.3 | OpenJPEG, 10 threads | 48.9 | 1.1% |
-| sizes/0.0625MP | open | 2.76 | CPU | 12.3 | OpenJPEG, 10 threads | 2.71 | 1.9% |
-| sizes/0.125MP | open | 4.06 | CPU | 13.3 | OpenJPEG, 10 threads | 3.82 | 6.3% |
-| sizes/0.25MP | open | 6.33 | CPU | 16.7 | OpenJPEG, 10 threads | 6.16 | 2.7% |
-| sizes/0.5MP | open | 11.2 | CPU | 25.8 | OpenJPEG, 10 threads | 11.1 | 1.7% |
-| sizes/1MP | open | 21.4 | CPU | 44.9 | OpenJPEG, 10 threads | 21.3 | 0.9% |
-| sizes/2MP | open | 42.7 | CPU | 52.9 | OpenJPEG, 10 threads | 42.3 | 1.0% |
-| sizes/4MP | open | 82.9 | CPU | 88.9 | OpenJPEG, 10 threads | 82.4 | 0.6% |
-| sizes/8MP | open | 158 | CPU | 120 | OpenJPEG, 10 threads | 157 | 0.2% |
-| sizes-lossy/0.0625MP | open | 1.32 | CPU | 6.36 | OpenJPEG, 1 thread | 1.12 | 18.3% |
-| sizes-lossy/0.125MP | open | 1.82 | CPU | 6.15 | OpenJPEG, 10 threads | 1.63 | 11.3% |
-| sizes-lossy/0.25MP | open | 2.65 | CPU | 8.16 | OpenJPEG, 10 threads | 2.47 | 7.5% |
-| sizes-lossy/0.5MP | open | 4.53 | CPU | 10.9 | OpenJPEG, 10 threads | 4.2 | 7.8% |
-| sizes-lossy/1MP | open | 7.65 | CPU | 12.9 | OpenJPEG, 10 threads | 7.51 | 1.8% |
-| sizes-lossy/2MP | open | 14.5 | CPU | 18.0 | OpenJPEG, 10 threads | 14.2 | 1.8% |
-| sizes-lossy/4MP | open | 28.1 | CPU | 31.3 | OpenJPEG, 10 threads | 27.9 | 0.8% |
-| sizes-lossy/8MP | open | 55.2 | CPU | 59.9 | OpenJPEG, 10 threads | 54.8 | 0.8% |
-| medical/CT1_J2KR | WG04 | 3.18 | CPU | 18.6 | OpenJPEG, 10 threads | 2.96 | 7.4% |
-| medical/CT2_J2KR | WG04 | 2.61 | CPU | 16.2 | OpenJPEG, 10 threads | 2.46 | 6.1% |
-| medical/MG1_J2KR | WG04 | 157 | GPU | 157 | OpenJPEG, 10 threads | 148 | 6.6% |
-| medical/MR1_J2KR | WG04 | 3.72 | CPU | 20.1 | OpenJPEG, 10 threads | 3.51 | 6.0% |
-| medical/MR2_J2KR | WG04 | 8.96 | CPU | 25.1 | OpenJPEG, 10 threads | 8.84 | 1.3% |
-| medical/MR3_J2KR | WG04 | 2.44 | CPU | 17.0 | OpenJPEG, 10 threads | 2.23 | 9.8% |
-| medical/MR4_J2KR | WG04 | 2.47 | CPU | 13.9 | OpenJPEG, 10 threads | 2.31 | 7.1% |
-| medical/NM1_J2KR | WG04 | 2.11 | CPU | 11.7 | OpenJPEG, 10 threads | 1.93 | 9.4% |
-| medical/RG1_J2KR | WG04 | 46.3 | CPU | 75.3 | OpenJPEG, 10 threads | 45.9 | 0.8% |
-| medical/RG2_J2KR | WG04 | 22.3 | CPU | 46.1 | OpenJPEG, 10 threads | 21.9 | 1.7% |
-| medical/RG3_J2KR | WG04 | 12.6 | CPU | 31.1 | OpenJPEG, 10 threads | 12.3 | 2.1% |
-| medical/SC1_J2KR | WG04 | 44.0 | CPU | 76.9 | OpenJPEG, 10 threads | 43.5 | 1.1% |
-| medical/US1_J2KR | WG04 | 4.33 | CPU | 14.0 | OpenJPEG, 10 threads | 4.24 | 2.0% |
-| medical/VL1_J2KR | WG04 | 5.97 | CPU | 17.5 | OpenJPEG, 10 threads | 5.79 | 3.1% |
-| medical/VL2_J2KR | WG04 | 6.19 | CPU | 17.6 | OpenJPEG, 10 threads | 6.05 | 2.4% |
-| medical/VL3_J2KR | WG04 | 6.21 | CPU | 17.1 | OpenJPEG, 10 threads | 6.0 | 3.4% |
-| medical/VL4_J2KR | WG04 | 78.5 | CPU | 79.5 | OpenJPEG, 10 threads | 77.5 | 1.3% |
-| medical/VL6_J2KR | WG04 | 9.58 | CPU | 22.9 | OpenJPEG, 10 threads | 9.33 | 2.7% |
-| medical/XA1_J2KR | WG04 | 7.11 | CPU | 19.5 | OpenJPEG, 10 threads | 6.93 | 2.5% |
-| medical-lossy/CT1_J2KI | WG04 | 1.09 | CPU | 6.45 | OpenJPEG, 10 threads | 0.93 | 17.2% |
-| medical-lossy/CT2_J2KI | WG04 | 1.03 | CPU | 4.88 | OpenJPEG, 10 threads | 0.88 | 17.5% |
-| medical-lossy/MR1_J2KI | WG04 | 1.07 | CPU | 6.05 | OpenJPEG, 10 threads | 0.92 | 16.6% |
-| medical-lossy/MR2_J2KI | WG04 | 3.57 | CPU | 11.0 | OpenJPEG, 10 threads | 3.34 | 6.8% |
-| medical-lossy/MR3_J2KI | WG04 | 1.0 | CPU | 5.28 | OpenJPEG, 10 threads | 0.85 | 17.3% |
-| medical-lossy/MR4_J2KI | WG04 | 1.13 | CPU | 8.96 | OpenJPEG, 10 threads | 0.96 | 18.1% |
-| medical-lossy/NM1_J2KI | WG04 | 1.12 | CPU | 1.69 | OpenJPEG, 1 thread | 0.74 | 51.5% |
-| medical-lossy/RG2_J2KI | WG04 | 14.2 | CPU | 27.8 | OpenJPEG, 10 threads | 13.5 | 4.9% |
-| medical-lossy/RG3_J2KI | WG04 | 7.37 | CPU | 22.5 | OpenJPEG, 10 threads | 7.31 | 0.9% |
-| medical-lossy/SC1_J2KI | WG04 | 20.4 | CPU | 47.0 | OpenJPEG, 10 threads | 20.1 | 1.5% |
-| medical-lossy/US1_J2KI | WG04 | 3.31 | CPU | 12.4 | OpenJPEG, 10 threads | 3.1 | 6.8% |
-| medical-lossy/VL1_J2KI | WG04 | 3.75 | CPU | 11.5 | OpenJPEG, 10 threads | 3.54 | 6.0% |
-| medical-lossy/VL2_J2KI | WG04 | 3.82 | CPU | 11.9 | OpenJPEG, 10 threads | 3.61 | 6.0% |
-| medical-lossy/VL3_J2KI | WG04 | 3.78 | CPU | 11.9 | OpenJPEG, 10 threads | 3.58 | 5.5% |
-| medical-lossy/VL4_J2KI | WG04 | 30.3 | CPU | 36.0 | OpenJPEG, 10 threads | 30.1 | 0.8% |
-| medical-lossy/VL5_J2KI | WG04 | 65.3 | CPU | 65.6 | OpenJPEG, 10 threads | 65.3 | 0.1% |
-| medical-lossy/VL6_J2KI | WG04 | 3.67 | CPU | 14.1 | OpenJPEG, 10 threads | 3.46 | 6.2% |
-| medical-lossy/XA1_J2KI | WG04 | 3.61 | CPU | 14.2 | OpenJPEG, 10 threads | 3.41 | 5.7% |
+| bpp-lossless/lossless | open | 82.9 | CPU | 88.9 | OpenJPEG, 10 threads | 82.2 | 0.8% |
+| bpp-lossy/r12 | open | 31.6 | CPU | 43.4 | OpenJPEG, 10 threads | 31.2 | 1.2% |
+| bpp-lossy/r16 | open | 28.8 | CPU | 35.4 | OpenJPEG, 10 threads | 28.4 | 1.4% |
+| bpp-lossy/r2 | open | 72.8 | CPU | 75.8 | OpenJPEG, 10 threads | 72.0 | 1.0% |
+| bpp-lossy/r24 | open | 25.9 | CPU | 28.2 | OpenJPEG, 10 threads | 25.6 | 1.1% |
+| bpp-lossy/r3 | open | 66.5 | CPU | 69.2 | OpenJPEG, 10 threads | 66.0 | 0.8% |
+| bpp-lossy/r4 | open | 54.1 | CPU | 61.6 | OpenJPEG, 10 threads | 53.6 | 1.0% |
+| bpp-lossy/r6 | open | 42.8 | CPU | 72.0 | OpenJPEG, 10 threads | 42.2 | 1.5% |
+| bpp-lossy/r8 | open | 37.1 | CPU | 58.4 | OpenJPEG, 10 threads | 36.8 | 1.0% |
+| ladder-L-gray16/artificial | open | 52.5 | CPU | 95.4 | OpenJPEG, 10 threads | 52.2 | 0.7% |
+| ladder-L-gray16/cathedral | open | 92.9 | CPU | 92.4 | OpenJPEG, 10 threads | 92.2 | 0.8% |
+| ladder-L-gray16/fireworks | open | 93.0 | CPU | 127 | OpenJPEG, 10 threads | 92.4 | 0.7% |
+| ladder-L-gray16/flower_foveon | open | 46.3 | CPU | 77.2 | OpenJPEG, 10 threads | 45.8 | 1.1% |
+| ladder-L-gray16/hdr | open | 91.4 | CPU | 91.0 | OpenJPEG, 10 threads | 90.8 | 0.7% |
+| ladder-L-gray16/leaves_iso_1600 | open | 100 | CPU | 95.4 | OpenJPEG, 10 threads | 99.3 | 0.8% |
+| ladder-L-gray16/leaves_iso_200 | open | 97.6 | CPU | 95.8 | OpenJPEG, 10 threads | 96.8 | 0.8% |
+| ladder-L-gray16/nightshot_iso_100 | open | 101 | CPU | 129 | OpenJPEG, 10 threads | 101 | 0.6% |
+| ladder-L-gray16/nightshot_iso_1600 | open | 116 | CPU | 142 | OpenJPEG, 10 threads | 115 | 0.5% |
+| ladder-L-rgb8/artificial | open | 66.1 | CPU | 104 | OpenJPEG, 10 threads | 65.4 | 1.1% |
+| ladder-L-rgb8/cathedral | open | 115 | CPU | 111 | OpenJPEG, 10 threads | 114 | 0.2% |
+| ladder-L-rgb8/fireworks | open | 78.9 | CPU | 112 | OpenJPEG, 10 threads | 77.8 | 1.4% |
+| ladder-L-rgb8/flower_foveon | open | 40.6 | CPU | 50.4 | OpenJPEG, 10 threads | 40.0 | 1.4% |
+| ladder-L-rgb8/hdr | open | 101 | CPU | 98.0 | OpenJPEG, 10 threads | 101 | 0.3% |
+| ladder-L-rgb8/leaves_iso_200 | open | 117 | CPU | 116 | OpenJPEG, 10 threads | 116 | 0.8% |
+| ladder-L-rgb8/nightshot_iso_100 | open | 98.2 | CPU | 107 | OpenJPEG, 10 threads | 97.4 | 0.8% |
+| ladder-Y-rgb8/artificial | open | 46.0 | CPU | 64.1 | OpenJPEG, 10 threads | 45.5 | 1.3% |
+| ladder-Y-rgb8/bridge | open | 73.7 | CPU | 74.0 | OpenJPEG, 10 threads | 73.6 | 0.2% |
+| ladder-Y-rgb8/cathedral | open | 39.9 | CPU | 63.2 | OpenJPEG, 10 threads | 39.9 | 0.1% |
+| ladder-Y-rgb8/deer | open | 70.0 | CPU | 69.3 | OpenJPEG, 10 threads | 69.4 | 0.8% |
+| ladder-Y-rgb8/fireworks | open | 50.1 | CPU | 68.3 | OpenJPEG, 10 threads | 49.4 | 1.6% |
+| ladder-Y-rgb8/flower_foveon | open | 23.5 | CPU | 32.2 | OpenJPEG, 10 threads | 23.5 | 0.0% |
+| ladder-Y-rgb8/hdr | open | 44.6 | CPU | 58.1 | OpenJPEG, 10 threads | 44.0 | 1.2% |
+| ladder-Y-rgb8/leaves_iso_1600 | open | 39.9 | CPU | 55.5 | OpenJPEG, 10 threads | 39.5 | 1.0% |
+| ladder-Y-rgb8/leaves_iso_200 | open | 40.5 | CPU | 56.0 | OpenJPEG, 10 threads | 40.1 | 0.9% |
+| ladder-Y-rgb8/nightshot_iso_100 | open | 49.5 | CPU | 65.1 | OpenJPEG, 10 threads | 49.2 | 0.7% |
+| ladder-Y-rgb8/nightshot_iso_1600 | open | 47.7 | CPU | 55.3 | OpenJPEG, 10 threads | 47.1 | 1.4% |
+| sizes/0.0625MP | open | 2.79 | CPU | 12.3 | OpenJPEG, 10 threads | 2.67 | 4.8% |
+| sizes/0.125MP | open | 4.02 | CPU | 13.2 | OpenJPEG, 10 threads | 3.88 | 3.4% |
+| sizes/0.25MP | open | 6.39 | CPU | 16.6 | OpenJPEG, 10 threads | 6.14 | 4.2% |
+| sizes/0.5MP | open | 11.4 | CPU | 25.9 | OpenJPEG, 10 threads | 11.1 | 2.5% |
+| sizes/1MP | open | 21.5 | CPU | 44.9 | OpenJPEG, 10 threads | 21.2 | 1.4% |
+| sizes/2MP | open | 43.0 | CPU | 52.7 | OpenJPEG, 10 threads | 42.5 | 1.1% |
+| sizes/4MP | open | 82.7 | CPU | 88.8 | OpenJPEG, 10 threads | 82.1 | 0.7% |
+| sizes/8MP | open | 157 | CPU | 121 | OpenJPEG, 10 threads | 156 | 0.6% |
+| sizes-lossy/0.0625MP | open | 1.37 | CPU | 6.29 | OpenJPEG, 1 thread | 1.12 | 22.5% |
+| sizes-lossy/0.125MP | open | 1.95 | CPU | 6.14 | OpenJPEG, 10 threads | 1.77 | 9.8% |
+| sizes-lossy/0.25MP | open | 2.72 | CPU | 8.1 | OpenJPEG, 10 threads | 2.59 | 4.9% |
+| sizes-lossy/0.5MP | open | 4.57 | CPU | 10.3 | OpenJPEG, 10 threads | 4.29 | 6.5% |
+| sizes-lossy/1MP | open | 7.59 | CPU | 12.8 | OpenJPEG, 10 threads | 7.46 | 1.8% |
+| sizes-lossy/2MP | open | 14.0 | CPU | 17.7 | OpenJPEG, 10 threads | 13.7 | 2.3% |
+| sizes-lossy/4MP | open | 27.0 | CPU | 31.1 | OpenJPEG, 10 threads | 26.8 | 0.8% |
+| sizes-lossy/8MP | open | 52.8 | CPU | 59.9 | OpenJPEG, 10 threads | 52.5 | 0.6% |
+| medical/CT1_J2KR | WG04 | 3.21 | CPU | 18.5 | OpenJPEG, 10 threads | 3.0 | 6.9% |
+| medical/CT2_J2KR | WG04 | 2.63 | CPU | 16.2 | OpenJPEG, 10 threads | 2.44 | 7.7% |
+| medical/MG1_J2KR | WG04 | 157 | GPU | 158 | OpenJPEG, 10 threads | 148 | 6.6% |
+| medical/MR1_J2KR | WG04 | 3.71 | CPU | 20.1 | OpenJPEG, 10 threads | 3.56 | 4.3% |
+| medical/MR2_J2KR | WG04 | 8.96 | CPU | 25.2 | OpenJPEG, 10 threads | 8.78 | 2.1% |
+| medical/MR3_J2KR | WG04 | 2.43 | CPU | 17.0 | OpenJPEG, 10 threads | 2.23 | 8.9% |
+| medical/MR4_J2KR | WG04 | 2.46 | CPU | 13.9 | OpenJPEG, 10 threads | 2.35 | 4.4% |
+| medical/NM1_J2KR | WG04 | 2.12 | CPU | 11.7 | OpenJPEG, 10 threads | 1.96 | 8.4% |
+| medical/RG1_J2KR | WG04 | 46.5 | CPU | 75.3 | OpenJPEG, 10 threads | 45.9 | 1.2% |
+| medical/RG2_J2KR | WG04 | 22.3 | CPU | 46.1 | OpenJPEG, 10 threads | 22.0 | 1.4% |
+| medical/RG3_J2KR | WG04 | 12.6 | CPU | 31.1 | OpenJPEG, 10 threads | 12.3 | 1.9% |
+| medical/SC1_J2KR | WG04 | 43.6 | CPU | 76.9 | OpenJPEG, 10 threads | 43.4 | 0.5% |
+| medical/US1_J2KR | WG04 | 4.39 | CPU | 14.0 | OpenJPEG, 10 threads | 4.17 | 5.4% |
+| medical/VL1_J2KR | WG04 | 5.96 | CPU | 17.4 | OpenJPEG, 10 threads | 5.79 | 2.9% |
+| medical/VL2_J2KR | WG04 | 6.38 | CPU | 17.6 | OpenJPEG, 10 threads | 6.09 | 4.8% |
+| medical/VL3_J2KR | WG04 | 6.29 | CPU | 17.1 | OpenJPEG, 10 threads | 6.01 | 4.6% |
+| medical/VL4_J2KR | WG04 | 78.1 | CPU | 79.7 | OpenJPEG, 10 threads | 77.8 | 0.4% |
+| medical/VL6_J2KR | WG04 | 9.67 | CPU | 22.9 | OpenJPEG, 10 threads | 9.35 | 3.4% |
+| medical/XA1_J2KR | WG04 | 7.13 | CPU | 19.5 | OpenJPEG, 10 threads | 6.95 | 2.5% |
+| medical-lossy/CT1_J2KI | WG04 | 1.1 | CPU | 6.43 | OpenJPEG, 10 threads | 0.96 | 14.2% |
+| medical-lossy/CT2_J2KI | WG04 | 1.04 | CPU | 4.85 | OpenJPEG, 10 threads | 0.91 | 15.4% |
+| medical-lossy/MG1_J2KI | WG04 | 52.0 | CPU | 92.4 | OpenJPEG, 10 threads | 50.9 | 2.1% |
+| medical-lossy/MR1_J2KI | WG04 | 1.04 | CPU | 6.05 | OpenJPEG, 10 threads | 0.96 | 8.2% |
+| medical-lossy/MR2_J2KI | WG04 | 3.54 | CPU | 11.6 | OpenJPEG, 10 threads | 3.33 | 6.3% |
+| medical-lossy/MR3_J2KI | WG04 | 1.01 | CPU | 5.28 | OpenJPEG, 10 threads | 0.87 | 17.2% |
+| medical-lossy/MR4_J2KI | WG04 | 1.13 | CPU | 8.96 | OpenJPEG, 10 threads | 0.99 | 13.9% |
+| medical-lossy/NM1_J2KI | WG04 | 1.09 | CPU | 1.74 | OpenJPEG, 1 thread | 0.73 | 47.8% |
+| medical-lossy/RG1_J2KI | WG04 | 13.2 | CPU | 26.8 | OpenJPEG, 10 threads | 13.0 | 1.4% |
+| medical-lossy/RG2_J2KI | WG04 | 13.7 | CPU | 27.6 | OpenJPEG, 10 threads | 13.4 | 2.4% |
+| medical-lossy/RG3_J2KI | WG04 | 7.29 | CPU | 22.0 | OpenJPEG, 10 threads | 7.07 | 3.1% |
+| medical-lossy/SC1_J2KI | WG04 | 20.4 | CPU | 47.0 | OpenJPEG, 10 threads | 20.0 | 1.9% |
+| medical-lossy/US1_J2KI | WG04 | 3.4 | CPU | 12.4 | OpenJPEG, 10 threads | 3.24 | 5.1% |
+| medical-lossy/VL1_J2KI | WG04 | 3.78 | CPU | 11.5 | OpenJPEG, 10 threads | 3.65 | 3.5% |
+| medical-lossy/VL2_J2KI | WG04 | 3.88 | CPU | 11.9 | OpenJPEG, 10 threads | 3.68 | 5.6% |
+| medical-lossy/VL3_J2KI | WG04 | 3.86 | CPU | 11.8 | OpenJPEG, 10 threads | 3.66 | 5.5% |
+| medical-lossy/VL4_J2KI | WG04 | 29.2 | CPU | 36.0 | OpenJPEG, 10 threads | 29.1 | 0.3% |
+| medical-lossy/VL5_J2KI | WG04 | 63.3 | CPU | 65.6 | OpenJPEG, 10 threads | 63.2 | 0.2% |
+| medical-lossy/VL6_J2KI | WG04 | 3.72 | CPU | 14.0 | OpenJPEG, 10 threads | 3.58 | 3.9% |
+| medical-lossy/XA1_J2KI | WG04 | 3.62 | CPU | 14.1 | OpenJPEG, 10 threads | 3.35 | 7.9% |
 <!-- losses-table:end -->
 
 </details>
 
 The DICOM WG04 samples are public, but their licence is not stated, so they are reported in full and never counted
-in a headline speed number; `decode()` is faster than OpenJPEG on all cores on <!--claim:won-opj-wg04-->3/40 of them.
+in a headline speed number; `decode()` is faster than OpenJPEG on all cores on <!--claim:won-opj-wg04-->1/40 of them.
 
 ## Speed, many images at once
 
 `decode_batch()` shares a set of files between the GPU and OpenJPEG on the CPU cores. Five Sentinel-2 bands of one
-product decode in <!--claim:s2-five#1-->1944.3 ms, against <!--claim:s2-five#2-->7255.2 ms for OpenJPEG decoding one file per
-core and <!--claim:s2-five#3-->9695.6 ms for ImageIO the same way; 64 lossless 4 MP photos in
-<!--claim:batch-l4mp#1-->2519.9 ms against <!--claim:batch-l4mp#2-->4247.5 ms and <!--claim:batch-l4mp#3-->6269.9 ms. A CT series of
-133 small lossless slices decodes at <!--claim:series-ct-lossless#1-->439.4 slices per second, against
-<!--claim:series-ct-lossless#2-->439.4 for OpenJPEG and <!--claim:series-ct-lossless#3-->347.4 for ImageIO: small slices are
+product decode in <!--claim:s2-five#1-->1949.4 ms, against <!--claim:s2-five#2-->7256.7 ms for OpenJPEG decoding one file per
+core and <!--claim:s2-five#3-->9663.4 ms for ImageIO the same way; 64 lossless 4 MP photos in
+<!--claim:batch-l4mp#1-->2489.4 ms against <!--claim:batch-l4mp#2-->4237.3 ms and <!--claim:batch-l4mp#3-->6183.6 ms. A CT series of
+133 small lossless slices decodes at <!--claim:series-ct-lossless#1-->438.9 slices per second, against
+<!--claim:series-ct-lossless#2-->441.6 for OpenJPEG and <!--claim:series-ct-lossless#3-->348.4 for ImageIO: small slices are
 faster on the CPU, and `decode_batch()` sends nearly all of them there. Over all the batch folders,
-`decode_batch()` takes at most <!--claim:batch-worst-vs-opj-->1.027 times OpenJPEG's time.
+`decode_batch()` takes at most <!--claim:batch-worst-vs-opj-->1.044 times OpenJPEG's time.
 
 <!-- batch-table:start -->
-Release `release1_20261203d`; ms for every file of the folder, from bytes in memory to samples in memory; fastest in bold. `decode_batch` and OpenJPEG: every sample checked against OpenJPEG's. Apple ImageIO with default options, macOS 26.5.2, one file per thread on 10 threads.
+Release `release1_20261203e`; ms for every file of the folder, from bytes in memory to samples in memory; fastest in bold. `decode_batch` and OpenJPEG: every sample checked against OpenJPEG's. Apple ImageIO with default options, macOS 26.5.2, one file per thread on 10 threads.
 
 | files | count | decode_batch | OpenJPEG, 10 at once | Apple ImageIO, 10 at once | GPU alone, one by one | files on the GPU |
 |---|---|---|---|---|---|---|
-| medical-series/ct-lidc0001/L | 133 | **303** | **303** | 383 | 2,433 | 14 |
-| medical-series/ct-lidc0001/Y | 133 | 116 | **115** | 147 | 1,750 | 0 |
-| medical-series/mr-upenn-t2/L | 192 | 80.9 | **78.8** | 96.5 | 2,198 | 0 |
-| medical-series/mr-upenn-t2/Y | 192 | 57.1 | **56.4** | 64.1 | 1,607 | 0 |
-| medical-series/mr-upenn-perf/L | 900 | 201 | 200 | **191** | 12,902 | 0 |
-| medical-series/mr-upenn-perf/Y | 900 | 125 | 124 | **59.4** | 4,339 | 0 |
-| generated/batchset/L-rgb8/0.25MP | 64 | **223** | 240 | 344 | 836 | 9 |
-| generated/batchset/L-rgb8/1MP | 64 | **756** | 1,022 | 1,402 | 2,443 | 18 |
-| generated/batchset/L-rgb8/4MP | 64 | **2,520** | 4,248 | 6,270 | 4,802 | 28 |
-| generated/batchset/Y-rgb8/0.25MP | 64 | **56.2** | 56.5 | 75.0 | 551 | 0 |
-| generated/batchset/Y-rgb8/1MP | 64 | **214** | 229 | 314 | 877 | 9 |
-| generated/batchset/Y-rgb8/4MP | 64 | **817** | 965 | 1,287 | 2,225 | 18 |
-| sentinel2 | 5 | **1,944** | 7,255 | 9,696 | 1,959 | 4 |
+| medical-series/ct-lidc0001/L | 133 | 303 | **301** | 382 | 2,433 | 14 |
+| medical-series/ct-lidc0001/Y | 133 | 117 | **116** | 146 | 1,750 | 0 |
+| medical-series/mr-upenn-t2/L | 192 | 82.2 | **78.7** | 96.8 | 2,197 | 0 |
+| medical-series/mr-upenn-t2/Y | 192 | **55.1** | 56.2 | 64.0 | 1,608 | 0 |
+| medical-series/mr-upenn-perf/L | 900 | 197 | 200 | **190** | 12,912 | 0 |
+| medical-series/mr-upenn-perf/Y | 900 | 124 | 124 | **59.2** | 4,362 | 0 |
+| generated/batchset/L-rgb8/0.25MP | 64 | **222** | 238 | 345 | 837 | 9 |
+| generated/batchset/L-rgb8/1MP | 64 | **752** | 1,018 | 1,399 | 2,439 | 18 |
+| generated/batchset/L-rgb8/4MP | 64 | **2,489** | 4,237 | 6,184 | 4,798 | 28 |
+| generated/batchset/Y-rgb8/0.25MP | 64 | **55.9** | 57.7 | 75.6 | 552 | 0 |
+| generated/batchset/Y-rgb8/1MP | 64 | **216** | 229 | 310 | 879 | 9 |
+| generated/batchset/Y-rgb8/4MP | 64 | **806** | 958 | 1,261 | 2,228 | 18 |
+| sentinel2 | 5 | 1,949 | 7,257 | 9,663 | **1,907** | 4 |
 <!-- batch-table:end -->
 
 ![Sentinel-2](docs/images/batch-sentinel2.png)
@@ -266,7 +270,7 @@ widened). So every ImageIO figure here is "with default options". ImageIO is par
 updates; `run.json` records the macOS version and ImageIO's framework version.
 
 <!-- imageio-table:start -->
-Release `release1_20261203d`: Apple ImageIO, macOS 26.5.2, with default options (CGImageSource, its own pixel bytes) against OpenJPEG 2.5.4 on the 1148 gate files; classes as `bench/imageio_compare.py` defines them.
+Release `release1_20261203e`: Apple ImageIO, macOS 26.5.2, with default options (CGImageSource, its own pixel bytes) against OpenJPEG 2.5.4 on the 1148 gate files; classes as `bench/imageio_compare.py` defines them.
 
 | set | files | identical | identical rescaled | reduced | different | colour converted | layout | imageio failed | imageio only | both reject |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -330,8 +334,12 @@ the GPU only after `self_check()` has passed on this GPU and macOS build (the re
   measure (memory allocated and never touched is not in it). `decode_batch()` keeps the files OpenJPEG decodes at once within the limit
   together (a file waits until it fits). Because our copies are counted, a file is refused before OpenJPEG alone would
   run out: a one-component file returned as int32 when OpenJPEG's image is about half the limit, a 16-bit one at two
-  thirds, an 8-bit one at four fifths, and less with small code-blocks. A file under the limit can still swap. Below
-  the limit, `decode()` returns what OpenJPEG returns.
+  thirds, an 8-bit one at four fifths, and less with small code-blocks. A file under the limit can still swap. A
+  file whose headers the limit cannot read gets no estimate and is decoded by OpenJPEG unguarded; validation checks
+  that no known decodable layout is in that class: of <!--claim:guard-readable#1-->1241 files (every gate file and
+  fuzz seed), the limit cannot read <!--claim:guard-readable#2-->20, and OpenJPEG decodes
+  <!--claim:guard-readable#3-->0 of those (`bench/guard_readable.py`), and fuzzing counts any such decode as a finding.
+  Below the limit, `decode()` returns what OpenJPEG returns.
 - "Equals OpenJPEG" means OpenJPEG at the thread count the route uses: all cores for `decode()`, one thread per file
   in `decode_batch()`. For some malformed inputs OpenJPEG's own result depends on its thread count:
   exact-gpu-jpeg2000 saw a malformed HTJ2K MEL segment that OpenJPEG rejects on 1 thread and decodes on 2 or more.
@@ -349,6 +357,6 @@ python3 bench/reproduce.py --pc-results <exact-gpu-jpeg2000>/bench/results/relea
 
 builds everything, fetches every data set from its original source (SHA-256 checked, `docs/DATASETS.md`), runs every
 gate, the fuzzing and every benchmark, draws the charts and prints each claim beside the published value. The
-results of this release are in `bench/results/release1_20261203d/`.
+results of this release are in `bench/results/release1_20261203e/`.
 
 MIT licence (`LICENSE`). OpenJPEG (BSD-2) and the parts ported from it: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

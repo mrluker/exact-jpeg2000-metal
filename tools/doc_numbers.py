@@ -27,7 +27,7 @@ import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 RES = os.path.join(ROOT, "bench", "results")
-CURRENT = "release1_20261203d"           # the release folder every claim reads
+CURRENT = "release1_20261203e"           # the release folder every claim reads
 BUILDS = os.path.join(ROOT, "bench", "results", "20261202_step1")   # the reference-build study (openjpeg_builds.py)
 WG04_SETS = ("medical", "medical-lossy")  # NEMA WG04 samples: licence not stated (docs/DATASETS.md)
 OPEN_EXACT_SETS = ("generated", "satellite")   # imageio_exact.json: the openly licensed gate sets

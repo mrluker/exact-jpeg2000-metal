@@ -15,7 +15,9 @@ First public release: decoding.
   Fuzzing covers the GPU path with each Tier-1 kernel, `decode()`, `decode_batch()` with poisoned buffers, and
   `decode()` on JP2 seeds with palettes (`bench/make_jp2_seeds.py`). An internal error escaping a public call is a
   finding, and so is OpenJPEG failing without a message, unless the memory limit's JP2 walk predicts that OpenJPEG's
-  box walk refuses the file (some of its box readers fail silently: a truncated or second pclr, a second cdef). The three API fuzz modes allow 60 s per case (the others 20 s): there a file the GPU path declines is
+  box walk refuses the file (some of its box readers fail silently: a truncated or second pclr, a second cdef), and
+  so is a CPU-route decode of a file whose headers the memory limit cannot read (GUARD-BYPASSED).
+  `bench/guard_readable.py` checks that OpenJPEG decodes none of the gate files and seeds the limit cannot read. The three API fuzz modes allow 60 s per case (the others 20 s): there a file the GPU path declines is
   decoded twice by OpenJPEG (the fallback, then the reference check); a 65,534-tile case (seed 289, case 8768) passed
   20 s with two workers. Any timeout fails validation; each run records its slowest case. `bench/validate.sh` keeps
   every step's exit status and `bench/reproduce.py` also requires each expected passing line.
@@ -31,7 +33,8 @@ First public release: decoding.
   largest tile at the smallest code-block and precinct sizes of any COD or COC (main and tile-part headers), the
   tile and wavelet buffers (per OpenJPEG thread), the input copies and our output copies, with OpenJPEG's
   struct sizes checked when it is built. The codestream is found as OpenJPEG finds it: the JP2 boxes as it walks
-  them, and an unknown marker after SOC skipped as it skips it. `bench/guard_peak.py` checks the estimate against
+  them (including a box header it cannot read, an XL length above 2^32, after which it reads the codestream), and
+  an unknown marker after SOC skipped as it skips it. `bench/guard_peak.py` checks the estimate against
   the measured peak of 14 decodes made to stress it, at 1 and 10 threads. `EJ2K_MAX_IMAGE_BYTES` changes the limit.
   `decode_batch()` keeps the files OpenJPEG decodes at once within the limit together; a file over it on its own
   gets its DecodeError and the rest decode. Below the limit `decode()` equals OpenJPEG: seed 289 case 8768 (decoded

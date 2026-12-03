@@ -19,16 +19,23 @@ First public release: decoding.
   20 s with two workers. Any timeout fails validation; each run records its slowest case. `bench/validate.sh` keeps
   every step's exit status and `bench/reproduce.py` also requires each expected passing line.
 - The CPU route copies OpenJPEG's components out one at a time, straight into the output type, and frees each one as
-  it goes: the peak is OpenJPEG's image plus one output component (it was about twice the image). Running out of
-  memory during that copy is reported as such.
+  it goes, instead of copying the whole image as int32 while OpenJPEG's was alive (on the 120 MP Sentinel-2 TCI:
+  1,910 MB peak against 3,289 MB, and 1,408 MB for plain OpenJPEG). On macOS the freed buffers can stay in the
+  process's footprint, so the peak can reach OpenJPEG's image plus every copy. Running out of memory during that
+  copy is reported as such.
 - A file whose OpenJPEG allocations, estimated from its headers, exceed the Mac's physical memory is refused with
   `DecodeError` before OpenJPEG is called: OpenJPEG 2.5.4 would allocate them and macOS would end the process (fuzz
-  seed 289 case 8542, 192 GiB). The estimate is OpenJPEG's image buffers (4 bytes per sample), its per-tile header
-  structures (tiles times components; OpenJPEG's struct sizes, checked when it is built), a JP2 palette's expanded
-  planes (the JP2 boxes found as OpenJPEG finds them), and the largest output component. `EJ2K_MAX_IMAGE_BYTES`
-  changes the limit. `decode_batch()` keeps the files OpenJPEG decodes at once within the limit together; a file over
-  it on its own gets its DecodeError and the rest decode. Below the limit `decode()` equals OpenJPEG: seed 289 case
-  8768 (9 GiB, decoded by OpenJPEG on a 16 GB Mac) is pinned as identical by `bench/fuzz_pins.py`.
+  seed 289 case 8542, 192 GiB). The estimate (`_alloc.py`, exact-gpu-jpeg2000's with this build's sizes) is OpenJPEG's image
+  buffers, a JP2 palette's planes, its per-tile structures, the code-block, precinct and tag tree records of the
+  largest tile at the smallest code-block and precinct sizes of any COD or COC (main and tile-part headers), the
+  tile and wavelet buffers (per OpenJPEG thread), the input copies and our output copies, with OpenJPEG's
+  struct sizes checked when it is built. The codestream is found as OpenJPEG finds it: the JP2 boxes as it walks
+  them, and an unknown marker after SOC skipped as it skips it. `bench/guard_peak.py` checks the estimate against
+  the measured peak of 14 decodes made to stress it, at 1 and 10 threads. `EJ2K_MAX_IMAGE_BYTES` changes the limit.
+  `decode_batch()` keeps the files OpenJPEG decodes at once within the limit together; a file over it on its own
+  gets its DecodeError and the rest decode. Below the limit `decode()` equals OpenJPEG: seed 289 case 8768 (decoded
+  by OpenJPEG on a 16 GB Mac) is pinned as identical by `bench/fuzz_pins.py`. OpenJPEG failing without a message
+  (in practice an allocation the limit missed) is reported as such, and fuzzing counts it as a finding.
 - `dtype="narrow"`: a JP2 file whose palette has a signed channel or a direct-use channel comes out as int32, with
   OpenJPEG's values (it would otherwise wrap a signed channel's entries, which OpenJPEG reads unsigned).
 - `run.json` records the SHA-256 of every built library and of the OpenJPEG library used, and the commit and tree

@@ -404,7 +404,7 @@ NOT_CLAIMS = {
     "2.5.4": "OpenJPEG's version", "0.1.0": "this version", "3.10": "Python's version", "4.0": "CC BY 4.0",
     "3.0": "CC BY 3.0", "16 GB": "the Mac's memory (run.json)", "0.5 ms": "the batch model's GPU floor (a parameter)",
     "0.2 s": "bench.py's warm-up (a parameter)", "1 s": "bench.py's idle wait (a parameter)",
-    "4 MP": "a test file's size (a description)", "39 MP": "a test file's size (a description)", "8 MP": "a test file's size (a description)",
+    "4 x": "a code-block size, 4 x 4 (a description)", "4 MP": "a test file's size (a description)", "39 MP": "a test file's size (a description)", "8 MP": "a test file's size (a description)",
 }
 
 

@@ -202,6 +202,9 @@ class OpenJPEGError(RuntimeError):
         self.warnings = list(warnings)
 
 
+SILENT = "OpenJPEG refused the file without a message"
+
+
 def codec_of(data: bytes) -> int:
     if data[:12] == _JP2_SIG:
         return OPJ_CODEC_JP2
@@ -222,7 +225,8 @@ def decode(data: bytes, threads: int = 1, dtypes=None) -> RefImage:
     """Decode with OpenJPEG. ``threads`` is passed to opj_codec_set_threads (1 = MuPDF's setting).
 
     Components are copied out one at a time, and each component's OpenJPEG buffer is freed as soon as it is copied, so
-    the peak is OpenJPEG's image plus one output component, not twice the image. ``dtypes`` (a function of the
+    there is no int32 copy of the whole image (on macOS the freed buffers can stay in the footprint: the peak is then
+    OpenJPEG's image plus every copy, which _alloc counts). ``dtypes`` (a function of the
     components' precisions and signedness, returning one NumPy dtype per component; default int32) copies straight into
     the output type, with no int32 copy in between. The values are OpenJPEG's either way."""
     lib = load()
@@ -278,8 +282,14 @@ def decode(data: bytes, threads: int = 1, dtypes=None) -> RefImage:
         lib.opj_set_error_handler(codec, cb_err, None)
         lib.opj_set_warning_handler(codec, cb_warn, None)
         lib.opj_set_info_handler(codec, cb_info, None)
+        def failed(call):
+            # an opj_* call that fails without an error message: in practice an allocation that failed, which the
+            # memory limit should have refused first (fuzzing counts it as a finding, OPENJPEG-SILENT)
+            if not errors:
+                return OpenJPEGError(f"{SILENT} ({call} failed)", errors, warnings)
+            return OpenJPEGError(f"{call} failed: " + "; ".join(errors), errors, warnings)
         if not lib.opj_setup_decoder(codec, params):
-            raise OpenJPEGError("opj_setup_decoder failed", errors, warnings)
+            raise failed("opj_setup_decoder")
         if threads != 1:
             lib.opj_codec_set_threads(codec, int(threads))
         stream = lib.opj_stream_create(1 << 20, 1)
@@ -289,11 +299,11 @@ def decode(data: bytes, threads: int = 1, dtypes=None) -> RefImage:
         lib.opj_stream_set_user_data(stream, None, None)
         lib.opj_stream_set_user_data_length(stream, n)
         if not lib.opj_read_header(stream, codec, C.byref(img)):
-            raise OpenJPEGError("opj_read_header failed: " + "; ".join(errors), errors, warnings)
+            raise failed("opj_read_header")
         if not lib.opj_decode(codec, stream, img):
-            raise OpenJPEGError("opj_decode failed: " + "; ".join(errors), errors, warnings)
+            raise failed("opj_decode")
         if not lib.opj_end_decompress(codec, stream):
-            raise OpenJPEGError("opj_end_decompress failed: " + "; ".join(errors), errors, warnings)
+            raise failed("opj_end_decompress")
         im = img.contents
         comps, info = [], []
         for i in range(im.numcomps):

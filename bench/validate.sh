@@ -2,8 +2,8 @@
 # Every correctness gate on the current code, in one run: the end-to-end gate (route rule; wpb and shared32 forced;
 # the one-thread-per-line wavelet; Tier-2 on one thread; poisoned pooled buffers), the decode() and decode_batch
 # gates, the unit tests, the fuzzing (11 runs of 10,000 cases: 8 of the GPU path, as exact-gpu-jpeg2000 publishes,
-# 2 of the public calls, 1 of decode() on JP2 seeds made from the codestream seeds), the pinned fuzz cases, and the
-# concurrency gate on exact-gpu-jpeg2000's 15 files.
+# 2 of the public calls, 1 of decode() on JP2 seeds made from the codestream seeds), the pinned fuzz cases, the
+# memory limit's estimate against measured decodes, and the concurrency gate on exact-gpu-jpeg2000's 15 files.
 # usage: bench/validate.sh <libopenjp2 (-ffp-contract=off)> <data root> <fuzz seeds dir> <exact-gpu-jpeg2000 results dir> <out dir>
 # $EJ2K_OPENJPEG_DEFAULT (optional): a build that fuses multiply-adds, which tests/test_reference.py must see refused.
 # Every step's exit status is kept: a step that fails prints "FAILED: <step> (exit N)", and the script exits 1 after
@@ -103,6 +103,15 @@ env EJ2K_OPENJPEG="$LIB" "$PY" -I bench/fuzz_pins.py --seeds "$SEEDS" --lib "$LI
 rc=$?
 echo "fuzz pins: $(tr '\n' ' ' < "$OUT/pins.txt")"
 [ $rc -eq 0 ] || failed "fuzz pins" $rc
+# the memory limit's estimate against measured decodes (bench/guard_peak.py): 14 files made here with opj_compress
+# (4 x 4 code-blocks, 2 x 2 precincts, many tiles, 9/7), each decoded at 1 and at 10 OpenJPEG threads
+rm -rf "$OUT/guardpeak" "$OUT/guard_peak.json"
+"$PY" -I bench/guard_peak.py --opj "${EJ2K_OPJ_COMPRESS:-build/openjpeg-strict/bin/opj_compress}" --work "$OUT/guardpeak" \
+    --out "$OUT/guard_peak.json" > "$OUT/guard_peak.txt" 2>&1
+rc=$?
+echo "guard peak: $(tail -1 "$OUT/guard_peak.txt")"
+[ $rc -eq 0 ] || { failed "guard peak" $rc; tail -5 "$OUT/guard_peak.txt"; }
+rm -rf "$OUT/guardpeak"
 F=$DATA/generated
 rm -f "$OUT/concurrency.json"
 "$PY" -I bench/concurrency_gate.py --lib "$LIB" --out "$OUT/concurrency.json" --threads 4 --rounds 3 \

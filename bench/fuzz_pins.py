@@ -7,7 +7,7 @@ decode() with the default memory limit (EJ2K_MAX_IMAGE_BYTES unset: the Mac's ph
   a 16 GB Mac. decode() must return OpenJPEG's samples ("identical"): the limit must not refuse a file OpenJPEG can
   decode on this machine. Checked by hashes, one image in memory at a time.
 - --peak-file (validate.sh: the 120 MP Sentinel-2 TCI): decode(prefer="cpu") in a fresh process, whose peak RSS
-  must stay within MARGIN x the guard's estimate (OpenJPEG's image plus the largest output component) + SLACK_MB.
+  must stay within MARGIN x the guard's estimate (OpenJPEG's main allocations plus our output copies) + SLACK_MB.
   Copying the whole image while OpenJPEG's was alive peaked at 3,289 MB on it against 1,408 MB for plain OpenJPEG,
   above the allowance; copying and freeing one component at a time peaked at 1,910 MB. (The 8768 image is mostly
   zeros, which macOS compresses, so its RSS is printed but cannot show the difference.)
@@ -77,8 +77,8 @@ def main():
         except ej.DecodeError as e:
             got = "refused" if "EJ2K_MAX_IMAGE_BYTES" in str(e) else f"rejected: {str(e)[:80]}"
         ok &= got == want
-        print(f"seed {seed} case {idx}: {need / 2**30:.1f} GiB estimated (OpenJPEG's main allocations + largest output "
-              f"component), limit {ej._max_image_bytes() / 2**30:.1f} GiB: {got} (want {want}){peak}", flush=True)
+        print(f"seed {seed} case {idx}: {need / 2**30:.1f} GiB estimated (OpenJPEG's main allocations + our output "
+              f"copies), limit {ej._max_image_bytes() / 2**30:.1f} GiB: {got} (want {want}){peak}", flush=True)
     if a.peak_file:
         import subprocess
         need = ej._image_bytes(open(a.peak_file, "rb").read(), "narrow")

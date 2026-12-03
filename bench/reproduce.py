@@ -14,7 +14,8 @@ Stages (all by default, in this order; each logs to <out>/logs/<stage>.log; the 
             generated sets and medical series made with opj_compress, every file checked against bench/datasets.json
   validate  bench/validate.sh: the gate in six modes against OpenJPEG and against exact-gpu-jpeg2000's published
             results (--pc-results: its survey.json and gate_native.json), the decode() and decode_batch gates, the
-            unit tests, 11 fuzz runs of 10,000 cases, the fuzz pins, the concurrency gate -> <out>/validate/;
+            unit tests, 11 fuzz runs of 10,000 cases, the fuzz pins, the memory limit's estimate against measured
+            decodes (bench/guard_peak.py), the concurrency gate -> <out>/validate/;
             it fails on any failed step, and on any expected line missing (validation_failures)
   bench     bench/bench.py on the 117 benchmark files (bench/bench_files.tsv): one image at a time -> bench.json
   batch     bench/batch_bench.py on the batch folders (BATCH below): many images at once -> batch.json
@@ -80,6 +81,7 @@ def validation_failures(log):
              for t in sorted(os.listdir(os.path.join(REPO, "tests"))) if t.startswith("test_") and t.endswith(".py")]
     want += [(f"fuzz {f}", re.compile(rf"fuzz {f} \(seed \d+, t1 \w+\): findings: 0; cases 10000; ")) for f in FUZZ]
     want += [("fuzz pins", re.compile(r"fuzz pins: .*pins: ok\s*$")),
+             ("guard peak", re.compile(r"guard peak: guard peak: (\d+) of \1 decodes within the estimate, lowest ratio [\d.]+: ok$")),
              ("concurrency", re.compile(r"concurrency: \d+ decodes .*: 0 different or failed, 0 inconsistent$")),
              ("validate", re.compile(r"validate: every step passed$"))]
     for name, rx in want:

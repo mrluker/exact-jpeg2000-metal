@@ -1,8 +1,12 @@
 """The memory limit (__init__._guard) on crafted headers, and the palette rule of the "narrow" output.
 
 - Headers whose image buffers are small but whose other OpenJPEG allocations are not: 65,535 tiles of 1,000
-  components (about 71 GB of per-tile structures from a header of 3 KB), and a JP2 palette of 255 channels (one
-  full-size plane per channel). Both are refused before OpenJPEG is called.
+  components (about 71 GB of per-tile structures from a header of 3 KB), a JP2 palette of 255 channels (one
+  full-size plane per channel), 4 x 4 code-blocks (about 30 bytes of records a sample). Each is refused before
+  OpenJPEG is called. The other terms of the estimate (precincts, a COD in a tile-part header, several tiles,
+  threads, MCT segments) are checked against their formulas; bench/guard_peak.py checks the estimate against
+  measured decodes.
+- An unknown marker between SOC and SIZ, which OpenJPEG skips.
 - JP2 box layouts OpenJPEG reads and the GPU parser refuses: a jp2c box whose length runs past the end, a jp2c box of
   length 8 with the codestream after it, a second jp2h box, a palette after jp2h (outside it). The limit finds the
   codestream and the palette where OpenJPEG does: a huge image in each is refused, a normal one decodes like OpenJPEG.
@@ -25,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
 
 import exact_jpeg2000_metal as ej  # noqa: E402
-from exact_jpeg2000_metal import _openjpeg  # noqa: E402
+from exact_jpeg2000_metal import _alloc, _openjpeg  # noqa: E402
 from test_batch import BASE  # noqa: E402
 from test_failures import huge_header, patched  # noqa: E402
 from test_pool import h  # noqa: E402
@@ -37,11 +41,23 @@ def box(t, body):
     return struct.pack(">I", 8 + len(body)) + t + body
 
 
-def siz_only(xsiz, ysiz, tw, th, comps):
-    """A main header with SOC, SIZ (comps: (Ssiz, XRsiz, YRsiz) each) and EOC: enough for the limit to read."""
+def siz_seg(xsiz, ysiz, tw, th, comps):
     body = struct.pack(">HIIIIIIIIH", 0, xsiz, ysiz, 0, 0, tw, th, 0, 0, len(comps))
     body += b"".join(bytes(c) for c in comps)
-    return b"\xff\x4f\xff\x51" + struct.pack(">H", 2 + len(body)) + body + b"\xff\xd9"
+    return b"\xff\x51" + struct.pack(">H", 2 + len(body)) + body
+
+
+def siz_only(xsiz, ysiz, tw, th, comps, extra=b""):
+    """A main header with SOC, SIZ (comps: (Ssiz, XRsiz, YRsiz) each), extra segments and EOC: enough for the limit
+    to read."""
+    return b"\xff\x4f" + siz_seg(xsiz, ysiz, tw, th, comps) + extra + b"\xff\xd9"
+
+
+def cod(xcb, ycb, nl, precincts=None):
+    """A COD segment: code-blocks 2^(xcb+2) x 2^(ycb+2), nl decompositions, precinct bytes (PPy << 4 | PPx) or none."""
+    pre = bytes(precincts or b"")
+    body = bytes([1 if precincts else 0, 0]) + struct.pack(">H", 1) + bytes([0, nl, xcb, ycb, 0, 1]) + pre
+    return b"\xff\x52" + struct.pack(">H", 2 + len(body)) + body
 
 
 def pclr(prec_sign, entries):
@@ -96,7 +112,7 @@ def same_as_openjpeg(data):
 def test_tiles_times_components():
     cs = siz_only(255, 257, 1, 1, [(7, 1, 1)] * 1000)             # 65,535 tiles of 1,000 components
     need = ej._image_bytes(cs, "narrow")
-    assert need >= 65535 * 1000 * ej.OPJ_TCCP_BYTES, need
+    assert need >= 65535 * 1000 * _alloc.SIZES["opj_tccp_t"], need
     assert need > ej._max_image_bytes(), need
     refused(cs, prefers=("cpu",))
 
@@ -121,7 +137,8 @@ def test_lenient_jp2c_and_jp2h():
             ">IIHBBBB", 96, 160, 3, 7, 7, 0, 0)))),
     }
     for name, make in shapes.items():
-        assert ej._image_bytes(make(big), "narrow") == ej._image_bytes(big, "narrow"), name
+        no_input = lambda d: {k: v for k, v in ej._guard(d).parts.items() if k != "input"}     # noqa: E731
+        assert no_input(make(big)) == no_input(big), name
         refused(make(big))
         img = same_as_openjpeg(make(RGB))                         # OpenJPEG reads these; decode() equals it
         assert img.path == "cpu", name
@@ -135,8 +152,74 @@ def test_palette_outside_jp2h():
     before = jp2(cs, 8192, 8192, 1, before_jp2h=pal)               # OpenJPEG skips it
     plain = ej._image_bytes(jp2(cs, 8192, 8192, 1), "narrow")
     assert ej._image_bytes(after, "narrow") >= plain + 255 * 8192 * 8192 * 4
-    assert ej._image_bytes(before, "narrow") == plain
+    assert ej._guard(before).parts["palette"] == 0 and ej._guard(after).parts["palette"] == 255 * 8192 * 8192 * 4
     refused(after)
+
+
+def test_codeblock_records():
+    """4 x 4 code-blocks on a 20000 x 20000 image: OpenJPEG's code-block records take about 30 bytes a sample, several
+    times the image buffers. A limit above the image and output but below the records refuses the file."""
+    cs = siz_only(20000, 20000, 20000, 20000, [(7, 1, 1)], cod(0, 0, 5))
+    e = ej._guard(cs, "narrow")
+    assert e.parts["tile"] >= 20 * 20000 * 20000, e.parts
+    plain = ej._guard(siz_only(20000, 20000, 20000, 20000, [(7, 1, 1)], cod(4, 4, 5)), "narrow")
+    assert e.need > 6 * plain.need, (e.need, plain.need)
+    saved = ej.MAX_IMAGE_BYTES
+    try:
+        ej.MAX_IMAGE_BYTES = 4 * 2**30                             # above image + output (2 GB), below the records
+        refused(cs, prefers=("cpu",))
+    finally:
+        ej.MAX_IMAGE_BYTES = saved
+
+
+def test_precincts_and_tile_parts():
+    """2 x 2 precincts count, and a COD in a tile-part header counts as one in the main header."""
+    base = siz_only(4000, 3000, 4000, 3000, [(7, 1, 1)], cod(4, 4, 5))
+    prec = siz_only(4000, 3000, 4000, 3000, [(7, 1, 1)], cod(4, 4, 5, [0x11] * 6))
+    assert ej._guard(prec).parts["tile"] > 4 * ej._guard(base).parts["tile"]
+    tp_cod = cod(0, 0, 5)
+    tile_part = b"\xff\x90" + struct.pack(">HHIBB", 10, 0, 12 + len(tp_cod) + 2, 0, 1) + tp_cod + b"\xff\x93"
+    with_tp = base[:-2] + tile_part + b"\xff\xd9"
+    assert ej._guard(with_tp).parts["tile"] > 8 * ej._guard(base).parts["tile"]
+
+
+def test_tiles_threads_mct():
+    """Several tiles add the tile buffer; more OpenJPEG threads add wavelet row buffers; MCT, MCC and MCO segments
+    add their per-tile copies."""
+    one = ej._guard(siz_only(4000, 3000, 4000, 3000, [(7, 1, 1)], cod(4, 4, 5)))
+    many = ej._guard(siz_only(4000, 3000, 1000, 1000, [(7, 1, 1)], cod(4, 4, 5)))
+    buf = 4 * 1001 * 1001                                           # the largest tile's buffer (one tile: none)
+    assert buf < many.parts["tile"] and many.parts["tile"] - buf < one.parts["tile"]
+    assert many.parts["params"] > 12 * one.parts["params"] // 2
+    t1 = ej._guard(siz_only(4000, 3000, 4000, 3000, [(7, 1, 1)], cod(4, 4, 5)), threads=1)
+    t10 = ej._guard(siz_only(4000, 3000, 4000, 3000, [(7, 1, 1)], cod(4, 4, 5)), threads=10)
+    assert t10.parts["wavelet"] == t1.parts["wavelet"] * 11 // 2
+    mct = b"\xff\x74" + struct.pack(">H", 1002) + bytes(1000)
+    with_mct = ej._guard(siz_only(4000, 3000, 1000, 1000, [(7, 1, 1)] * 3, cod(4, 4, 5) + mct))
+    plain = ej._guard(siz_only(4000, 3000, 1000, 1000, [(7, 1, 1)] * 3, cod(4, 4, 5)))
+    assert with_mct.parts["params"] - plain.parts["params"] == 13 * (3 * 3 * 4 + 17 * 1002 + 1024)
+
+
+def test_unknown_marker_before_siz():
+    """In a codestream, OpenJPEG skips an unknown marker after SOC two bytes at a time until a known one: the limit
+    reads the SIZ it reaches, in a JP2 file (a raw codestream must start SOC SIZ for this library and its reference
+    call to take it, as for exact-gpu-jpeg2000)."""
+    junk = b"\xff\x30\x12\x34\x56\x78"                       # an unknown marker, then words below FF00
+    big = huge_header(RGB)
+    refused(jp2(big[:2] + junk + big[2:]))
+    data = jp2(RGB[:2] + junk + RGB[2:])
+    img = same_as_openjpeg(data)
+    assert img.path == "cpu"
+    assert ej._guard(jp2(b"\xff\x4f" + junk + cod(4, 4, 5) + siz_seg(64, 64, 64, 64, [(7, 1, 1)]))) is None
+    # a second unknown FFxx before SIZ: OpenJPEG fails ("not compliant with its position"); the limit reads nothing
+    two = jp2(RGB[:2] + b"\xff\x30\x12\x34\xff\x31" + RGB[2:])
+    assert ej._guard(two) is None
+    try:
+        _openjpeg.decode(two)
+    except _openjpeg.OpenJPEGError as e:
+        assert "not compliant" in str(e), str(e)
+    else:
+        raise AssertionError("OpenJPEG decoded a second unknown marker before SIZ")
 
 
 def test_batch_holds_the_sum():

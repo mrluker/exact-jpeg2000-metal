@@ -299,7 +299,8 @@ ej.device_report()      # the GPU, the self-check, and the OpenJPEG library's re
 ```
 
 `decode(data, dtype="narrow", prefer="auto", threads=None)`: `prefer="gpu"` takes the GPU whenever its path
-reproduces the file, `prefer="cpu"` always OpenJPEG; `dtype="int32"` returns 32-bit samples. A lossy file goes to
+reproduces the file, `prefer="cpu"` always OpenJPEG; `dtype="int32"` returns 32-bit samples. With `"narrow"`, JP2
+files with a signed or direct-use palette come back as int32 in every component (see [Limits](#limits)). A lossy file goes to
 the GPU only after `self_check()` has passed on this GPU and macOS build (the result is cached).
 
 ## Limits
@@ -311,17 +312,21 @@ the GPU only after `self_check()` has passed on this GPU and macOS build (the re
 - The GPU path declines some files: JP2 colour boxes it leaves to OpenJPEG (channel definitions, palettes), rarely
   used codestream features (progression order changes, packed packet headers), damaged or truncated files, and the
   denormal case above. OpenJPEG decodes those.
-- OpenJPEG allocates a whole image before decoding it, so a file whose header claims an image larger than the Mac's
-  memory would end the calling process. `decode()` and `decode_batch()` refuse such a file with `DecodeError`
-  before OpenJPEG is called. The limit is the Mac's physical memory (`EJ2K_MAX_IMAGE_BYTES` changes it), against an
-  estimate of OpenJPEG's main allocations as the headers state them: its image buffers (4 bytes per sample), its
-  per-tile header structures (tiles times components), a JP2 palette's expanded planes, and our output copy of the
-  largest component (components are copied out and freed one at a time). It is an estimate of the main
-  allocations, not of every allocation. `decode_batch()` keeps the files OpenJPEG decodes at once within the limit
-  together (a file waits until it fits). Because our copy is counted, a file is refused before OpenJPEG alone would
-  run out: a one-component file returned as int32 when OpenJPEG's image is half the limit, a 16-bit one at two
-  thirds, an 8-bit one at four fifths. A file under the limit can still swap. Below the limit, `decode()` returns
-  what OpenJPEG returns.
+- OpenJPEG allocates a whole image before decoding it, and its code-block records, per-tile structures and wavelet
+  buffers besides, so a header of a hundred bytes can claim more memory than the Mac has, which would end the
+  calling process. `decode()` and `decode_batch()` refuse such a file with `DecodeError` before OpenJPEG is called.
+  The limit is the Mac's physical memory (`EJ2K_MAX_IMAGE_BYTES` changes it), against an estimate of OpenJPEG's main
+  allocations from the headers: the image buffers, a JP2 palette's planes, the per-tile structures, the code-block,
+  precinct and tag tree records of the largest tile (4 x 4 code-blocks take about 30 bytes a sample), the tile and
+  wavelet buffers, the input copies, and our output copies of the components (`src/exact_jpeg2000_metal/_alloc.py`,
+  with OpenJPEG 2.5.4's struct sizes checked when it is built; exact-gpu-jpeg2000's estimate, with this build's
+  sizes). It is an
+  estimate of the main allocations, not of every allocation; `bench/guard_peak.py` checks it against the measured
+  peak of decodes made to stress it. `decode_batch()` keeps the files OpenJPEG decodes at once within the limit
+  together (a file waits until it fits). Because our copies are counted, a file is refused before OpenJPEG alone would
+  run out: a one-component file returned as int32 when OpenJPEG's image is about half the limit, a 16-bit one at two
+  thirds, an 8-bit one at four fifths, and less with small code-blocks. A file under the limit can still swap. Below
+  the limit, `decode()` returns what OpenJPEG returns.
 - `dtype="narrow"` gives each component the smallest type of its precision, with one exception: a JP2 file whose
   palette has a signed channel or a channel used directly (cmap type 0) comes out as int32, because OpenJPEG gives
   such channels values outside their stated type (a signed 8-bit palette entry 0xFF is 255).

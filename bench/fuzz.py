@@ -9,8 +9,10 @@ exact-gpu-jpeg2000's bench/fuzz.py (the same mutations, cases and checks) with t
 -ffp-contract=off). With --api a file decode() rejects must be one OpenJPEG rejects too, a file it decodes must
 equal OpenJPEG's decode, and in a batch both known-good results must be unchanged; the rest of the description
 holds, with "declined" meaning "rejected by both" (with DecodeError, the public error: an internal exception
-escaping a public call is a finding, API-INTERNAL-ERROR-ESCAPED). A decline's full reason is checked for the
-denormal decline ("tiny": counted in the summary as "tiny_declines").
+escaping a public call is a finding, API-INTERNAL-ERROR-ESCAPED). Also findings with --api: a rejection whose
+reason is that OpenJPEG failed without a message (OPENJPEG-SILENT: in practice an allocation the memory limit should
+have refused), and a file OpenJPEG decoded although the memory limit refuses it (guard_bypassed). A decline's full
+reason is checked for the denormal decline ("tiny": counted in the summary as "tiny_declines").
 
 Each case is a deterministic mutation (seed, case index) of one seed file: bit flips, byte overwrites, truncation,
 insertion, deletion, mutations aimed at the marker segments or at the packet data, extreme 16-bit fields, and
@@ -126,15 +128,23 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
     internal_types = (csp.Unsupported, csp.CodestreamError, _host.GpuDeclined)
 
     class _Img:                                # an API result in the form refhash.gpu_hash takes
-        def __init__(self, h):
+        def __init__(self, h, bypass=False):
             self.h = h
+            self.bypass = bypass                # decoded by OpenJPEG although the memory limit refuses it
+
+    def bypassed(img, data, threads):
+        if img.path != "cpu":
+            return False
+        need = ej._image_bytes(data, "narrow", threads=threads)
+        return need is not None and need > ej._max_image_bytes()
 
     def gpu(data):
         if api is None:
             return _decode.decode(data, route=t1_route), None
         if api == "decode":
             try:
-                return _Img(api_hash(ej.decode(data, prefer="gpu"))), None
+                img = ej.decode(data, prefer="gpu")
+                return _Img(api_hash(img), bypassed(img, data, os.cpu_count() or 1)), None
             except ej.DecodeError as e:
                 raise Rejected(f"rejected: {e}") from e
         out = ej.decode_batch([good_data, data, good_data], prefer="gpu", cpu_workers=1)
@@ -142,7 +152,7 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
             else "known-good neighbour WRONG in the batch"
         if isinstance(out[1], ej.DecodeError):
             raise Rejected(f"rejected: {out[1]}")
-        return _Img(api_hash(out[1])), nb
+        return _Img(api_hash(out[1]), bypassed(out[1], data, 1)), nb
 
     class RefRefuses(Exception):
         """The reference is not called: OpenJPEG would allocate more than decode()'s memory limit (it allocates the
@@ -184,6 +194,8 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
             img, nb_status = gpu(data)
             if nb_status:
                 rec["known_good"] = nb_status
+            if getattr(img, "bypass", False):
+                rec["guard_bypassed"] = True
             conn.send(("stage", idx, "ref"))
             try:
                 ref = ref_decode(data)
@@ -198,7 +210,9 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
             rec["status"] = "declined"
             rec["detail"] = f"{type(e).__name__}: {str(e)[:120]}"
             rec["tiny"] = "below 2^-90" in str(e)
-            if api is not None:                # decode() rejected it: OpenJPEG must reject it too
+            if api is not None and _openjpeg.SILENT in str(e):
+                rec["status"] = "OPENJPEG-SILENT"   # an allocation failed in OpenJPEG: the memory limit missed it
+            elif api is not None:              # decode() rejected it: OpenJPEG must reject it too
                 conn.send(("stage", idx, "ref"))
                 try:
                     ref_decode(data)
@@ -298,7 +312,8 @@ def main():
                         why = (payload.get("detail") or "")[:72]
                         declines[why] = declines.get(why, 0) + 1
                         tiny[0] += bool(payload.get("tiny"))
-                    if st not in ("declined", "identical", "both_refuse") or payload.get("known_good"):
+                    if st not in ("declined", "identical", "both_refuse") or payload.get("known_good") \
+                            or payload.get("guard_bypassed"):
                         findings.append(payload)
                     w["case"] = None
                     continue

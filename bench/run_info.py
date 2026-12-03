@@ -14,6 +14,7 @@ import sys
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(REPO, "src"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import exact_jpeg2000_metal as ejm  # noqa: E402
 from exact_jpeg2000_metal import _selfcheck  # noqa: E402
@@ -54,6 +55,15 @@ def main():
         "tree_clean": git("status", "--porcelain") == "",
         "note": a.note,
     }
+    # no local paths: the OpenJPEG library is recorded by its version and by its fused multiply-add count (0 for
+    # the reference build, -ffp-contract=off; bench/openjpeg_builds.py)
+    dev = rep["device"]
+    lib = dev.pop("openjpeg_path", None)
+    if dev.get("openjpeg_why"):
+        dev["openjpeg_why"] = dev["openjpeg_why"].split(":")[0]
+    if lib:
+        import openjpeg_builds
+        rep["openjpeg_fma_instructions"] = openjpeg_builds.fma_count(lib)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w") as fh:
         json.dump(rep, fh, indent=1)

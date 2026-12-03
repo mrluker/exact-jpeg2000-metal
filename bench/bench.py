@@ -8,7 +8,10 @@ bench/results/20261202_step1/bench_files.tsv). Per file, after one warm-up decod
 wall-clock decodes (time.perf_counter around the call, from the file's bytes in memory to the samples in memory):
 - "gpu": _decode.decode (route rule), samples in NumPy arrays over shared memory (no copy needed afterwards);
 - "opj_N": OpenJPEG through ctypes (_openjpeg.decode) with N threads, and with 1 thread;
-- "api": the public decode() (the crossover table picks the side), the same way;
+- "imageio": Apple ImageIO (bench/imageio_compare.py: CGImageSource, the image's own pixel bytes copied out), and
+  how its samples compare with OpenJPEG's ("imageio_class", the classes of imageio_compare.py); --no-imageio skips it;
+- "api": the public decode() (the crossover table picks the side), the same way, on every file (a file the GPU
+  path declines goes to OpenJPEG), its samples checked first;
 - "_idle": one decode after 1 s with nothing running (the median of 3 such), for the GPU and for OpenJPEG with N
   threads: what a program that decodes one file now and then sees (the GPU's clocks drop when it is idle).
 Every GPU result is checked against OpenJPEG's (refhash.py) before it is timed; a file the GPU path declines is
@@ -27,6 +30,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "src"))
 sys.path.insert(0, HERE)
 
 import corpus  # noqa: E402
+import imageio_compare  # noqa: E402
 import refhash  # noqa: E402
 import exact_jpeg2000_metal as ej  # noqa: E402
 from exact_jpeg2000_metal import _decode, _host, _openjpeg  # noqa: E402
@@ -63,6 +67,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--runs", type=int, default=7)
     ap.add_argument("--threads", type=int, default=os.cpu_count() or 1)
+    ap.add_argument("--no-imageio", action="store_true")
     a = ap.parse_args()
     _openjpeg.load(a.lib)
     rows = []
@@ -87,13 +92,21 @@ def main():
             rec.update(status="identical", gpu_ms=round(med, 3), route=k.route,
                        gpu_kernel_ms={x: round(v, 3) for x, v in k.gpu_ms.items()})
             rec["gpu_idle_ms"] = idle(lambda: _decode.decode(data))
-            rec["opj_all_idle_ms"] = idle(lambda: _openjpeg.decode(data, threads=a.threads))
-            api = ej.decode(data)
-            rec["api_path"] = api.path
-            rec["api_ms"] = round(timed(lambda: ej.decode(data), a.runs)[0], 3)
-            rec["api_idle_ms"] = idle(lambda: ej.decode(data))
         except (Unsupported, CodestreamError, _host.GpuDeclined) as e:
             rec.update(status="declined", reason=str(e)[:200], gpu_ms=None)
+        # the public decode(), on every file (a declined file goes to OpenJPEG): checked, then timed
+        api = ej.decode(data)
+        if refhash.image_hash((api.x0, api.y0, api.x1, api.y1), api.components, api.info) != refhash.ref_hash(ref):
+            raise SystemExit(f"{rel}: decode() samples differ from OpenJPEG; not timing")
+        rec["api_path"] = api.path
+        rec["api_ms"] = round(timed(lambda: ej.decode(data), a.runs)[0], 3)
+        rec["api_idle_ms"] = idle(lambda: ej.decode(data))
+        rec["opj_all_idle_ms"] = idle(lambda: _openjpeg.decode(data, threads=a.threads))
+        if not a.no_imageio:
+            d, pxs = imageio_compare.imageio_decode(data)
+            rec["imageio_class"] = "imageio_failed" if pxs is None else imageio_compare.classify(ref, d, pxs)[0]
+            if pxs is not None:
+                rec["imageio_ms"] = round(timed(lambda: imageio_compare.imageio_decode(data), a.runs)[0], 3)
         rows.append(rec)
         print(f"{setname:16s} {rel[-38:]:38s} {rec['mp']:7.2f} MP {rec['bpp']:6.2f} bpp  "
               f"GPU {rec['gpu_ms'] if rec['gpu_ms'] is not None else float('nan'):9.1f}  "

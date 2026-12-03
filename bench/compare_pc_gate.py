@@ -1,6 +1,6 @@
 """Compare a gate run here with exact-gpu-jpeg2000's published gate, file by file.
 
-python -I bench/compare_pc_gate.py <gate json here> <exact-gpu-jpeg2000 gate json, e.g. gate_native.json>
+python -I bench/compare_pc_gate.py <gate json here> <exact-gpu-jpeg2000 gate json, e.g. gate_native.json> [<out json>]
 Here "identical" must be "identical" there; "declined" and "rejected" (header rejected by this library and by
 OpenJPEG) must be "declined" there with the same reason text. Exit status 1 on any other pairing.
 """
@@ -32,6 +32,10 @@ def main():
     for k, v in sorted(pairs.items()):
         print(f"here {k[0]:9s} PC {k[1]:9s} {v}")
     print(f"{sum(pairs.values()) - bad} files agree with the PC gate, {bad} differ")
+    if len(sys.argv) > 3:
+        with open(sys.argv[3], "w") as fh:
+            json.dump({"files": sum(pairs.values()), "agree": sum(pairs.values()) - bad, "differ": bad,
+                       "pairs": {f"{k[0]}/{k[1]}": v for k, v in sorted(pairs.items())}}, fh, indent=1)
     return 1 if bad else 0
 
 

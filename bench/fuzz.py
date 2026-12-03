@@ -187,6 +187,7 @@ def main():
     todo = list(range(a.start, a.start + a.cases))
     results, findings = {}, []
     counts = {}
+    declines = {}
 
     def start_worker():
         pc, cc = ctx.Pipe()
@@ -227,6 +228,9 @@ def main():
                     results[idx] = payload
                     st = payload["status"]
                     counts[st] = counts.get(st, 0) + 1
+                    if st == "declined":
+                        why = (payload.get("detail") or "")[:72]
+                        declines[why] = declines.get(why, 0) + 1
                     if st not in ("declined", "identical") or payload.get("known_good"):
                         findings.append(payload)
                     w["case"] = None
@@ -255,9 +259,10 @@ def main():
             pass
     summary = {"cases": a.cases, "start": a.start, "seed": a.seed, "t1_route": a.t1 or "by passes",
                "batch": a.batch, "seeds": [os.path.basename(s) for s in seeds],
-               "seconds": round(time.time() - t0, 1), "counts": counts, "findings": findings}
+               "seconds": round(time.time() - t0, 1), "counts": counts,
+               "declines": dict(sorted(declines.items(), key=lambda kv: -kv[1])), "findings": findings}
     json.dump(summary, open(a.out, "w"), indent=1)
-    print(json.dumps({k: v for k, v in summary.items() if k != "findings"}, indent=1))
+    print(json.dumps({k: v for k, v in summary.items() if k not in ("findings", "declines")}, indent=1))
     print(f"findings: {len(findings)}")
     for f in findings[:20]:
         print(" ", {k: v for k, v in f.items() if k != "detail"}, (f.get("detail") or "")[:300])

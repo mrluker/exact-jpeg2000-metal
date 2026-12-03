@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "exact-jpeg2000-metal"
-version = "0.0.1"
-description = "JPEG 2000 decoding on Apple GPUs (Metal) with OpenJPEG 2.5.4's exact samples (work in progress)"
+version = "0.1.0"
+description = "Exact JPEG 2000 decoding on Apple GPUs (Metal): every sample equals OpenJPEG 2.5.4's (built with -ffp-contract=off)"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Luke Riley" }]

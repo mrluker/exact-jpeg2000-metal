@@ -55,7 +55,8 @@ def main():
             "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/version.plist", "SourceVersion"),
         "self_check": _selfcheck.run(use_cache=False),
         "commit": git("rev-parse", "HEAD"),
-        "tree_clean": git("status", "--porcelain") == "",
+        # clean apart from bench/results (the run being recorded writes there)
+        "tree_clean": git("status", "--porcelain", "--", ".", ":(exclude)bench/results") == "",
         "note": a.note,
     }
     # no local paths: the OpenJPEG library is recorded by its version and by its fused multiply-add count (0 for

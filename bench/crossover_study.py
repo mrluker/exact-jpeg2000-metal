@@ -28,12 +28,16 @@ sys.path.insert(0, HERE)
 
 def cell(f):
     """(lossless, floor(log2(samples)), floor(log2(4 * passes per 1,000 samples)), floor(log2(64 * code-blocks per
-    1,000 samples))). The last one is there because OpenJPEG on the CPU is slow when a file has very many code-blocks
-    for its size (4 x 4 code-blocks, thousands of tiny tiles): without it the worst held-out file took 16.4 times as
-    long as on the other side."""
+    1,000 samples)), floor(log2(64 * coded bytes per sample))). The code-block one is there because OpenJPEG on the
+    CPU is slow when a file has very many code-blocks for its size (4 x 4 code-blocks, thousands of tiny tiles):
+    without it the worst held-out file took 16.4 times as long as on the other side. The bytes one is there because
+    the GPU's time for a photo of a given size hardly depends on its coded bytes while the CPU's grows with them:
+    without it, lossless 6 to 7 MP photos at 3 to 7 bits per pixel went to the GPU at up to 1.6 times the CPU's
+    time (bench/results/20261202_crossover2/fit.json: held-out misses 27 -> 14 and 11 -> 10, the halves swapped)."""
     s = max(f["samples"], 1)
     return (int(f["lossless"]), int(math.log2(s)), int(math.log2(max(4.0 * f["passes"] * 1000.0 / s, 1.0))),
-            int(math.log2(max(64.0 * f["codeblocks"] * 1000.0 / s, 1.0))))
+            int(math.log2(max(64.0 * f["codeblocks"] * 1000.0 / s, 1.0))),
+            int(math.log2(max(64.0 * f["bytes"] / s, 1.0))))
 
 
 def nearest(table_keys, k):
@@ -122,9 +126,25 @@ def fit(a):
         return table[",".join(map(str, n))] if n else "cpu"
     rep = {"fit_files": len(train), "cells": len(table), "threads": d["threads"],
            "held_out": evaluate(test, choose), "fit_set": evaluate(train, choose)}
+    # the same fit on the other half, checked on the first: not shipped, a second held-out check
+    cells2 = {}
+    for r in test:
+        c = cells2.setdefault(cell(r), [0.0, 0.0])
+        c[0] += r["gpu_ms"]
+        c[1] += r["cpu_ms"]
+    table2 = {k: ("gpu" if v[0] < v[1] else "cpu") for k, v in cells2.items()}
+
+    def choose2(r):
+        k = cell(r)
+        if k in table2:
+            return table2[k]
+        n = nearest(list(table2), k)
+        return table2[n] if n else "cpu"
+    rep["held_out_swapped"] = evaluate(train, choose2)
     with open(a.table, "w") as fh:
         json.dump({"features": "lossless, floor(log2(samples)), floor(log2(4 * passes per 1,000 samples)), "
-                               "floor(log2(64 * code-blocks per 1,000 samples))",
+                               "floor(log2(64 * code-blocks per 1,000 samples)), "
+                               "floor(log2(64 * coded bytes per sample))",
                    "measured_with_cpu_threads": d["threads"], "table": dict(sorted(table.items()))}, fh, indent=1)
     if a.report:
         with open(a.report, "w") as fh:

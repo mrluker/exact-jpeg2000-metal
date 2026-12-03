@@ -44,11 +44,11 @@ _table = None
 _lock = threading.Lock()
 
 
-def _crossover(lossless, samples, passes, codeblocks):
+def _crossover(lossless, samples, passes, codeblocks, nbytes):
     """'gpu' or 'cpu' from the crossover table (_crossover_table.json, fitted by bench/crossover_study.py on half of
     the corpus and checked on the other half), by (lossless, floor(log2(samples)), floor(log2(4 * passes per 1,000
-    samples)), floor(log2(64 * code-blocks per 1,000 samples))); a cell without data takes the nearest one (samples
-    weigh 4, the rest 1)."""
+    samples)), floor(log2(64 * code-blocks per 1,000 samples)), floor(log2(64 * coded bytes per sample))); a cell
+    without data takes the nearest one (samples weigh 4, the rest 1)."""
     global _table
     with _lock:
         if _table is None:
@@ -56,7 +56,7 @@ def _crossover(lossless, samples, passes, codeblocks):
                 _table = {tuple(map(int, k.split(","))): v for k, v in json.load(fh)["table"].items()}
     s = max(samples, 1)
     k = (int(lossless), int(math.log2(s)), int(math.log2(max(4.0 * passes * 1000.0 / s, 1.0))),
-         int(math.log2(max(64.0 * codeblocks * 1000.0 / s, 1.0))))
+         int(math.log2(max(64.0 * codeblocks * 1000.0 / s, 1.0))), int(math.log2(max(64.0 * nbytes / s, 1.0))))
     if k in _table:
         return _table[k]
     near = [t for t in _table if t[0] == k[0]]
@@ -108,7 +108,7 @@ def decode(data: bytes, dtype: str = "narrow", prefer: str = "auto", threads: in
         if not sc.get("ok"):
             return _cpu(data, dtype, threads, "the float self-check failed on this GPU and macOS: lossy files go to "
                                               "OpenJPEG")
-    if prefer == "auto" and _crossover(lossless, prep.samples, int(t2.passes.sum()), int(t2.ncb)) == "cpu":
+    if prefer == "auto" and _crossover(lossless, prep.samples, int(t2.passes.sum()), int(t2.ncb), len(data)) == "cpu":
         return _cpu(data, dtype, threads, "faster on the CPU (crossover table)")
     try:
         img = _decode.decode(data, dtype=dtype, _pre=(prep, t2))

@@ -341,6 +341,30 @@ def test_boxes_after_the_codestream():
         same_as_openjpeg(d)
 
 
+def test_psot0_with_bytes_after_jp2c():
+    """A last tile-part with Psot 0 runs, in OpenJPEG, to the end of the file, not of the jp2c box: with anything
+    after the box it finds no EOC and leaves the tiles waiting for EOC (TNsot 0) undecoded. Such a file is canonical
+    only when the jp2c box ends the file (audit 6)."""
+    from exact_jpeg2000_metal import _codestream as csp
+    cs = bytearray(BASE[4])                                   # 6 tiles, one tile-part each
+    sots = [i for i in range(len(cs) - 3) if cs[i:i + 4] == b"\xff\x90\x00\x0a"]  # FF90 cannot occur in packet data
+    assert len(sots) == 6
+    for i in sots:
+        cs[i + 11] = 0                                        # TNsot 0: OpenJPEG decodes the tile at EOC
+    cs[sots[-1] + 6:sots[-1] + 10] = bytes(4)                 # the last Psot 0
+    cs = bytes(cs)
+    c = csp.parse_codestream(cs)
+    w, h = c.xsiz - c.x0, c.ysiz - c.y0
+    whole = jp2(cs, w=w, h=h, nc=c.ncomp)
+    assert csp.parse(whole)[0].canonical
+    ref = same_as_openjpeg(whole)
+    for tail in (b"\0", box(b"xml ", b"<a/>")):
+        d = whole + tail
+        assert not csp.parse(d)[0].canonical
+        img = same_as_openjpeg(d)                             # OpenJPEG's values, whatever they are
+        assert not all(np.array_equal(a, b) for a, b in zip(img.components, ref.components))  # tiles left undecoded
+
+
 def test_palette_scan_is_linear():
     """The non-canonical palette scan (_codestream.jp2_palette_anywhere) reads at most 255 cmap entries per tag: a
     file full of cmap tags no longer stalls the memory limit (audit 5: 2 s at 66 KB, unbounded). It also reads a

@@ -52,7 +52,9 @@ First public release: decoding.
   JP2_STATE_UNKNOWN = 0x7fffffff makes it apply, silent box readers, jp2c lengths); each is modelled exactly, and
   this rule keeps a fifth from producing wrong samples. OpenJPEG also reads the boxes after the codestream's EOC
   once the image is decoded, and fails the decode on a malformed one: the GPU path takes a file only when what
-  follows EOC is fewer than 8 bytes or regular boxes OpenJPEG has no handler for (audit 5). The conservative palette
+  follows EOC is fewer than 8 bytes or regular boxes OpenJPEG has no handler for (audit 5), and, when the last
+  tile-part has Psot 0 (which OpenJPEG reads to the end of the file, not of the jp2c box), only when the jp2c box
+  ends the file (audit 6). The conservative palette
   scan reads at most 255 cmap entries per box (it was quadratic in the file size) and reads XL-headed pclr boxes. `bench/guard_readable.py` also checks that the components
   the limit's walk expects are the ones OpenJPEG returns on every gate file and seed it decodes.
 - `run.json` records the SHA-256 of every built library and of the OpenJPEG library used, and the commit and tree
@@ -68,7 +70,9 @@ First public release: decoding.
 
 - Label a cdef box with bytes after its entries as exact-gpu-jpeg2000 does once both agree on it: OpenJPEG accepts
   the extra bytes, both packages call it a header error now (issue397.jp2, which OpenJPEG refuses for another
-  reason); decode() gives OpenJPEG's result either way.
+  reason); decode() gives OpenJPEG's result either way. Likewise the header-error labels audit 6 found on files
+  OpenJPEG decodes (bytes after the last tile-part without EOC, an empty or out-of-range trailing SOT, a jp2c box
+  whose length is wrong): all go to OpenJPEG already.
 
 - Decline files with more than 16,384 tiles straight to OpenJPEG (overridable), before the GPU planning: the largest
   tile count among the 1,012 files the GPU path decodes identically is 1,924. Measured on the 0.1.0 gate corpus.

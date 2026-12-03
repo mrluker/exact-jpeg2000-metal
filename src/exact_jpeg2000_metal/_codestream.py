@@ -114,6 +114,7 @@ class Codestream:
     has_ppm: bool = False
     has_eoc: bool = False
     trailing: int = 0            # bytes after EOC
+    last_psot0: bool = False     # the last tile-part has Psot 0 (OpenJPEG reads it to the end of the file)
     comments: int = 0
 
     @property
@@ -206,7 +207,7 @@ def parse_jp2(data: bytes) -> JP2Info:
         elif tbox == b"jp2h":
             if not state & _ST_FTYP:
                 if state & _ST_UNKNOWN:            # JP2_STATE_UNKNOWN (0x7fffffff) also sets the ftyp bit
-                    raise Unsupported("jp2h without ftyp after an ignored box (OpenJPEG reads it)")
+                    raise Unsupported("jp2h without ftyp after an ignored box (OpenJPEG may read it)")
                 raise CodestreamError("jp2h before ftyp (OpenJPEG fails)")
             if state & _ST_HDR:
                 raise Unsupported("a second jp2h box (OpenJPEG reads it again)")
@@ -224,7 +225,7 @@ def parse_jp2(data: bytes) -> JP2Info:
                 raise CodestreamError("first box is not the JP2 signature (OpenJPEG fails)")
             if not state & _ST_FTYP:
                 if state & _ST_UNKNOWN:            # as above: the ftyp bit is set by JP2_STATE_UNKNOWN
-                    raise Unsupported("a box without ftyp after an ignored box (OpenJPEG goes on)")
+                    raise Unsupported("a box without ftyp after an ignored box (OpenJPEG may go on)")
                 raise CodestreamError("second box is not ftyp (OpenJPEG fails)")
             state |= _ST_UNKNOWN
         o += lbox
@@ -284,7 +285,8 @@ def jp2_canonical(data: bytes) -> bool:
 
 def jp2_tail_regular(data: bytes, p: int) -> bool:
     """What follows the codestream's EOC (data[p:]), as OpenJPEG reads it: opj_jp2_end_decompress walks the boxes
-    again from where its codestream decoder stopped, right after EOC (also inside the jp2c box), and a box there that
+    again from where its codestream decoder stopped, right after EOC (also inside the jp2c box; with a last tile-part
+    of Psot 0, at the end of the file, which _parse handles), and a box there that
     fails (a jP, ftyp or malformed jp2h sub-box, a bad length) fails the decode after the samples are made. Regular
     (the GPU path may take the file) only when that is fewer than 8 bytes, or boxes of regular length (8 or more, no
     XL, not past the end) of types OpenJPEG has no handler for, then fewer than 8 bytes; conservative: a second jp2c
@@ -451,7 +453,7 @@ def _parse_jp2h(b, info):
         lbox = _u32(b, o)
         tbox = b[o + 4:o + 8]
         if lbox == 1:
-            raise Unsupported(f"jp2h sub-box {tbox!r} with an XL length (OpenJPEG reads it)")
+            raise Unsupported(f"jp2h sub-box {tbox!r} with an XL length (OpenJPEG may read it)")
         if lbox < 8 or o + lbox > n:
             raise CodestreamError(f"jp2h sub-box {tbox!r} bad length")
         body = b[o + 8:o + lbox]
@@ -828,6 +830,7 @@ def parse_codestream(data: bytes, offset_in_file: int = 0) -> Codestream:
         cs.parts.append(tp)
         o = end
         if psot == 0:
+            cs.last_psot0 = True
             # last tile-part runs to EOC: OpenJPEG takes the data up to the final two bytes if they are EOC
             if n >= 2 and _u16(b, n - 2) == EOC:
                 tp.data_end = n - 2
@@ -854,9 +857,12 @@ def _parse(data: bytes):
         jp = parse_jp2(data)
         cs = parse_codestream(memoryview(data)[jp.jp2c_offset:jp.jp2c_offset + jp.jp2c_length], jp.jp2c_offset)
         # the GPU path also needs what follows EOC to be regular (OpenJPEG reads it after decoding); without EOC
-        # support_check declines first
-        jp.canonical = jp.canonical and cs.has_eoc and jp2_tail_regular(
-            data, jp.jp2c_offset + jp.jp2c_length - cs.trailing)
+        # support_check declines first. A last tile-part with Psot 0 runs, in OpenJPEG, to the end of the FILE, not
+        # of the jp2c box (opj_j2k_read_sod): with anything after the box it finds no EOC there and leaves the tiles
+        # waiting for EOC undecoded (audit 6), so such a file is canonical only when the jp2c box ends the file
+        jp.canonical = (jp.canonical and cs.has_eoc
+                        and jp2_tail_regular(data, jp.jp2c_offset + jp.jp2c_length - cs.trailing)
+                        and not (cs.last_psot0 and jp.jp2c_offset + jp.jp2c_length != len(data)))
         return jp, cs
     if data[:4] == b"\xff\x4f\xff\x51":
         return None, parse_codestream(data, 0)

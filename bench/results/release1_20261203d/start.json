@@ -1,0 +1,14 @@
+{
+ "commit": "04b93de732ed3ab38cb72de6bc8533e9d296eb21",
+ "stages": [
+  "native",
+  "fetch",
+  "validate",
+  "bench",
+  "batch",
+  "imageio",
+  "info",
+  "charts"
+ ],
+ "tree_clean": true
+}

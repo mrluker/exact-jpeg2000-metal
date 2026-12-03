@@ -14,7 +14,8 @@ First public release: decoding.
 - Gates, fuzzing, benchmarks against OpenJPEG and Apple ImageIO, and `bench/reproduce.py` to run them all again.
   Fuzzing covers the GPU path with each Tier-1 kernel, `decode()`, `decode_batch()` with poisoned buffers, and
   `decode()` on JP2 seeds with palettes (`bench/make_jp2_seeds.py`). An internal error escaping a public call is a
-  finding. The three API fuzz modes allow 60 s per case (the others 20 s): there a file the GPU path declines is
+  finding, and so is OpenJPEG failing without a message, unless the memory limit's JP2 walk predicts that OpenJPEG's
+  box walk refuses the file (some of its box readers fail silently: a truncated or second pclr, a second cdef). The three API fuzz modes allow 60 s per case (the others 20 s): there a file the GPU path declines is
   decoded twice by OpenJPEG (the fallback, then the reference check); a 65,534-tile case (seed 289, case 8768) passed
   20 s with two workers. Any timeout fails validation; each run records its slowest case. `bench/validate.sh` keeps
   every step's exit status and `bench/reproduce.py` also requires each expected passing line.
@@ -46,3 +47,9 @@ First public release: decoding.
 - Decline files with more than 16,384 tiles straight to OpenJPEG (overridable), before the GPU planning: the largest
   tile count among the 1,012 files the GPU path decodes identically is 1,924. Measured on the 0.1.0 gate corpus.
 - The fuzz harness: hash each decode once (the API modes hash about 9.7 GB twice on the slowest case).
+- The memory limit's estimate: add each OpenJPEG thread's Tier-1 state, as exact-gpu-jpeg2000 does: threads x
+  (2 x 4096 x 4 + 65536 + 100 x 160) + the file's bytes (the sample and flag buffers of the largest code-block,
+  opj_t1_t and the thread's state, up to 100 queued code-block jobs per worker, and the code-blocks' data being
+  decoded at once, at most the file).
+- Fuzzing: compare a public decode with OpenJPEG at exactly the thread count the route used, recorded on the result
+  (0.1.0 compares with OpenJPEG on 1 thread, which can only report more).

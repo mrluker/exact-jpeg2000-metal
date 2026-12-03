@@ -78,7 +78,10 @@ def _phys_mem():
 # this many bytes is refused with DecodeError instead. The default is the Mac's physical memory, so that decode()
 # equals OpenJPEG wherever OpenJPEG can decode the file on this machine (half the memory refused a fuzzed file
 # OpenJPEG decodes in 8.4 GB on a 16 GB Mac: seed 289 case 8768, pinned by bench/fuzz_pins.py).
-# EJ2K_MAX_IMAGE_BYTES overrides it. The estimate counts OpenJPEG's image buffers only (4 bytes per sample).
+# EJ2K_MAX_IMAGE_BYTES overrides it. The estimate is OpenJPEG's image buffers (4 bytes per sample) plus the largest
+# output component in its output type (_openjpeg.decode copies and frees one component at a time). A file just under
+# the limit can still swap or be refused where plain OpenJPEG would succeed, because we need room for our output
+# copy.
 MAX_IMAGE_BYTES = None
 
 
@@ -90,9 +93,11 @@ def _max_image_bytes():
     return MAX_IMAGE_BYTES
 
 
-def _image_bytes(data):
-    """The bytes of OpenJPEG's image buffers as the main header (SIZ) states them: sum over components of
-    ceil-divided width x height x 4. None when the header cannot be read here (OpenJPEG then decides)."""
+def _image_bytes(data, dtype=None):
+    """The bytes OpenJPEG's image buffers take as the main header (SIZ) states them (sum over components of
+    ceil-divided width x height x 4), plus, with dtype ("narrow" or "int32"), the largest output component in its
+    output type: _openjpeg.decode copies and frees one component at a time, so that is the peak. None when the header
+    cannot be read here (OpenJPEG then decides)."""
     from . import _codestream as csp
     try:
         o, end = 0, len(data)
@@ -106,15 +111,20 @@ def _image_bytes(data):
         nc = struct.unpack_from(">H", b, 40)[0]
         if len(b) < 42 + 3 * nc:
             return None
-        total = 0
+        total = largest = 0
         for i in range(nc):
-            dx, dy = b[43 + 3 * i], b[44 + 3 * i]
+            ss, dx, dy = b[42 + 3 * i], b[43 + 3 * i], b[44 + 3 * i]
             if dx == 0 or dy == 0:
                 return None
             w = -(-xsiz // dx) - -(-x0 // dx)
             h = -(-ysiz // dy) - -(-y0 // dy)
-            total += max(w, 0) * max(h, 0) * 4
-        return total
+            n = max(w, 0) * max(h, 0)
+            total += n * 4
+            if dtype is not None:
+                prec = (ss & 0x7F) + 1
+                out = 4 if dtype == "int32" or prec > 16 else 2 if prec > 8 else 1
+                largest = max(largest, n * out)
+        return total + largest
     except (csp.CodestreamError, csp.Unsupported, IndexError, struct.error, ValueError):
         return None
 
@@ -122,13 +132,14 @@ def _image_bytes(data):
 def _cpu(data, dtype, threads, why):
     from . import _decode, _openjpeg
     _openjpeg.require_reference()
-    need = _image_bytes(data)
+    need = _image_bytes(data, dtype)
     if need is not None and need > _max_image_bytes():
         raise DecodeError(f"the image would need {need / 2**30:.1f} GiB in OpenJPEG, more than the limit of "
                           f"{_max_image_bytes() / 2**30:.1f} GiB (this Mac's physical memory; EJ2K_MAX_IMAGE_BYTES "
                           f"changes it): OpenJPEG would allocate it and macOS would end the process")
     try:
-        ref = _openjpeg.decode(data, threads=threads or (os.cpu_count() or 1))
+        ref = _openjpeg.decode(data, threads=threads or (os.cpu_count() or 1),
+                               dtypes=lambda prec, sgnd: _decode.comp_dtypes(prec, sgnd, dtype))
     except _openjpeg.OpenJPEGError as e:
         raise DecodeError(str(e)) from None
     dts = _decode.comp_dtypes([i["prec"] for i in ref.info], [i["sgnd"] for i in ref.info], dtype)

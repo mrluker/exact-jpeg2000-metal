@@ -170,6 +170,55 @@ def test_huge_image_refused():
     assert h(out[0]) == h(out[2]) == h(ej.decode(BASE[1], prefer="cpu"))
 
 
+def test_copy_matches_old_cast():
+    """Copying a component straight into its output type equals the int32 copy followed by astype it replaced,
+    for extreme values, signed and unsigned."""
+    import ctypes
+    import numpy as np
+    v = np.array([-2**31, -2**31 + 1, -65537, -65536, -32769, -32768, -257, -256, -129, -128, -1, 0, 1, 127, 128,
+                  255, 256, 32767, 32768, 65535, 65536, 2**31 - 1], dtype=np.int32).reshape(2, 11)
+    ptr = v.ctypes.data_as(ctypes.POINTER(ctypes.c_int32))
+    for dt in (np.uint8, np.int8, np.uint16, np.int16, np.int32):
+        new = _openjpeg._copy_component(ptr, 2, 11, np.dtype(dt))
+        old = v.copy().astype(dt, copy=False)
+        assert new.dtype == old.dtype and new.tobytes() == old.tobytes(), dt
+
+
+def test_copy_failure_midway():
+    """A failure while copying component 1 of 3: DecodeError, the components already copied are freed once and the
+    rest by opj_image_destroy (no double free), and the library keeps working."""
+    rgb = BASE[0]
+    want = h(ej.decode(rgb, prefer="cpu"))
+    calls = {"n": 0}
+
+    def wrap(real):
+        def f(*a, **k):
+            calls["n"] += 1
+            if calls["n"] == 2:
+                raise MemoryError("test: injected after component 0")
+            return real(*a, **k)
+        return f
+    with patched(_openjpeg, "_copy_component", wrap):
+        try:
+            ej.decode(rgb, prefer="cpu")
+        except ej.DecodeError as e:
+            assert "copying component 1" in str(e), str(e)
+        else:
+            raise AssertionError("not raised")
+    assert h(ej.decode(rgb, prefer="cpu")) == want
+    out = ej.decode_batch([rgb, rgb], prefer="cpu", cpu_workers=2)
+    assert all(h(o) == want for o in out)
+
+
+def test_copy_failure_midway_malloc_checks():
+    """The same under the macOS allocator's scribble and guard-edge checks, in a child process."""
+    r = _child("import sys; sys.path.insert(0, " + repr(os.path.dirname(os.path.abspath(__file__))) + ")\n"
+               "import test_failures as t\nt.test_copy_failure_midway()\nprint('child ok')\n",
+               {"MallocScribble": "1", "MallocGuardEdges": "1",
+                "EJ2K_OPENJPEG": os.environ.get("EJ2K_OPENJPEG", "")})
+    assert r.returncode == 0 and "child ok" in r.stdout, (r.returncode, r.stdout[-500:], r.stderr[-1500:])
+
+
 def _child(code, env):
     e = dict(os.environ, **env)
     e.pop("EJ2K_ALLOW_NONREFERENCE_OPENJPEG", None)

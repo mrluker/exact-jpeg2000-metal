@@ -107,6 +107,8 @@ def load(path: str | None = None):
         lib.opj_end_decompress.argtypes = [C.c_void_p, C.c_void_p]
         lib.opj_end_decompress.restype = C.c_int
         lib.opj_image_destroy.argtypes = [C.POINTER(_Image)]
+        lib.opj_image_data_free.argtypes = [C.c_void_p]
+        lib.opj_image_data_free.restype = None
         lib.opj_stream_destroy.argtypes = [C.c_void_p]
         lib.opj_destroy_codec.argtypes = [C.c_void_p]
         lib.opj_has_thread_support.restype = C.c_int
@@ -208,8 +210,20 @@ def codec_of(data: bytes) -> int:
     raise ValueError("not a JPEG 2000 file (neither a JP2 signature box nor an SOC+SIZ codestream)")
 
 
-def decode(data: bytes, threads: int = 1) -> RefImage:
-    """Decode with OpenJPEG. ``threads`` is passed to opj_codec_set_threads (1 = MuPDF's setting)."""
+def _copy_component(ptr, h, w, dt):
+    """One OpenJPEG component (int32) as a new array of dtype dt: NumPy's astype, the same cast as the int32 copy
+    followed by astype that this replaced (values out of dt's range wrap as that cast does; they never occur in a
+    component OpenJPEG decoded at that precision)."""
+    return np.ctypeslib.as_array(ptr, shape=(h, w)).astype(dt, copy=True)
+
+
+def decode(data: bytes, threads: int = 1, dtypes=None) -> RefImage:
+    """Decode with OpenJPEG. ``threads`` is passed to opj_codec_set_threads (1 = MuPDF's setting).
+
+    Components are copied out one at a time, and each component's OpenJPEG buffer is freed as soon as it is copied, so
+    the peak is OpenJPEG's image plus one output component, not twice the image. ``dtypes`` (a function of the
+    components' precisions and signedness, returning one NumPy dtype per component; default int32) copies straight into
+    the output type, with no int32 copy in between. The values are OpenJPEG's either way."""
     lib = load()
     data = bytes(data)
     try:
@@ -282,10 +296,21 @@ def decode(data: bytes, threads: int = 1) -> RefImage:
         im = img.contents
         comps, info = [], []
         for i in range(im.numcomps):
-            c = im.comps[i]
-            if not c.data:
+            if not im.comps[i].data:
                 raise OpenJPEGError(f"component {i} has no data", errors, warnings)
-            a = np.ctypeslib.as_array(c.data, shape=(c.h, c.w)).copy()
+        dts = (dtypes([im.comps[i].prec for i in range(im.numcomps)], [im.comps[i].sgnd for i in range(im.numcomps)])
+               if dtypes else [np.dtype(np.int32)] * im.numcomps)
+        for i in range(im.numcomps):
+            c = im.comps[i]
+            try:
+                a = _copy_component(c.data, c.h, c.w, dts[i])
+            except Exception as e:                 # MemoryError, ...: the finally below frees what is left, once
+                raise OpenJPEGError(f"copying component {i} failed: {type(e).__name__}: {e}", errors, warnings) \
+                    from None
+            # free this component's buffer now and set it to NULL, so opj_image_destroy (which skips NULL data)
+            # cannot free it again
+            lib.opj_image_data_free(C.cast(c.data, C.c_void_p))
+            im.comps[i].data = None
             comps.append(a)
             info.append(dict(dx=c.dx, dy=c.dy, x0=c.x0, y0=c.y0, w=c.w, h=c.h, prec=c.prec, sgnd=c.sgnd,
                              alpha=c.alpha, factor=c.factor, resno_decoded=c.resno_decoded))

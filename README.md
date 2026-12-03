@@ -312,10 +312,11 @@ the GPU only after `self_check()` has passed on this GPU and macOS build (the re
   denormal case above. OpenJPEG decodes those.
 - OpenJPEG allocates a whole image before decoding it, so a file whose header claims an image larger than the Mac's
   memory would end the calling process. `decode()` and `decode_batch()` refuse such a file with `DecodeError`
-  before OpenJPEG is called: one whose image buffers, as the header states them (4 bytes per sample), exceed the
-  Mac's physical memory. `EJ2K_MAX_IMAGE_BYTES` changes the limit. The estimate covers OpenJPEG's image buffers
-  only; peak use is somewhat higher, so a file just under the limit can still be slow or swap on a busy machine.
-  Below the limit, `decode()` returns what OpenJPEG returns.
+  before OpenJPEG is called: one whose OpenJPEG image buffers (4 bytes per sample, as the header states them) plus
+  the largest output component in its output type exceed the Mac's physical memory. `EJ2K_MAX_IMAGE_BYTES` changes
+  the limit. Components are copied out and freed one at a time, so the peak is OpenJPEG's image plus one output
+  component. A file just under the limit can still swap or be refused where plain OpenJPEG would succeed, because
+  we need room for our output copy. Below the limit, `decode()` returns what OpenJPEG returns.
 
 ## Reproduce
 

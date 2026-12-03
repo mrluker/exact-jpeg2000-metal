@@ -56,8 +56,10 @@ fuzz native2 288 "" X=1
 # per OpenJPEG decode alone and passed 20 s with two workers), so these two get 60 s per case
 fuzz api 289 "" X=1 --api decode --timeout 60          # the public decode(prefer="gpu")
 fuzz apibatch 290 "" EJ2KM_POISON=1 --api batch --timeout 60   # decode_batch, the case between two known-good files, poisoned
-# pinned fuzz cases (bench/fuzz_pins.py): the memory limit refuses 8542 and still decodes 8768 like OpenJPEG
-env EJ2K_OPENJPEG="$LIB" "$PY" -I bench/fuzz_pins.py --seeds "$SEEDS" --lib "$LIB" > "$OUT/pins.txt" 2>&1
+# pinned fuzz cases (bench/fuzz_pins.py): the memory limit refuses 8542 and still decodes 8768 like OpenJPEG;
+# the CPU route's peak memory on the 120 MP TCI stays within the stated allowance
+env EJ2K_OPENJPEG="$LIB" "$PY" -I bench/fuzz_pins.py --seeds "$SEEDS" --lib "$LIB" \
+    --peak-file "$DATA/sentinel2/T33UWP_20230711T094549_TCI.jp2" > "$OUT/pins.txt" 2>&1
 echo "fuzz pins: $(tr '\n' ' ' < "$OUT/pins.txt")"
 F=$DATA/generated
 "$PY" -I bench/concurrency_gate.py --lib "$LIB" --out "$OUT/concurrency.json" --threads 4 --rounds 3 \

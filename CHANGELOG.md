@@ -16,8 +16,10 @@ First public release: decoding.
   two API fuzz modes allow 60 s per case (the others 20 s): there a file the GPU path declines is decoded twice by
   OpenJPEG (the fallback, then the reference check); a 65,534-tile case (seed 289, case 8768) passed 20 s with two
   workers. Any timeout fails validation; each run records its slowest case.
+- The CPU route copies OpenJPEG's components out one at a time, straight into the output type, and frees each one as
+  it goes: the peak is OpenJPEG's image plus one output component (it was about twice the image).
 - A file whose header claims an image larger than the Mac's physical memory (OpenJPEG's image buffers, 4 bytes per
-  sample) is refused with `DecodeError` before OpenJPEG is called: OpenJPEG 2.5.4 would allocate it and macOS would
+  sample, plus the largest output component) is refused with `DecodeError` before OpenJPEG is called: OpenJPEG 2.5.4 would allocate it and macOS would
   end the process (fuzz seed 289 case 8542, 192 GiB). `EJ2K_MAX_IMAGE_BYTES` changes the limit. In a batch the file
   gets its DecodeError and the rest decode. Below the limit `decode()` equals OpenJPEG: seed 289 case 8768 (9 GiB,
   decoded by OpenJPEG on a 16 GB Mac) is pinned as identical by `bench/fuzz_pins.py`.

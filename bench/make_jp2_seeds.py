@@ -15,6 +15,7 @@ jp2c); the palette files add pclr and cmap boxes (component 0 through a palette)
   g-pal-direct.jp2  L-default: channel 0 a palette column, channels 1 and 2 used directly (cmap type 0)
   h-xl-jp2c.jp2     L-gray8 with an XL jp2c box (LBox 1)
   i-xl-abort.jp2    L-gray8 after an XL box whose length's high word is set (OpenJPEG reads the codestream there)
+  j-pal-before-jp2h.jp2  L-gray8 with a free box, then a palette (a signed channel) and cmap before jp2h
 """
 import os
 import struct
@@ -34,14 +35,14 @@ def siz(cs):
     return ysiz - y0, xsiz - x0, nc, ss
 
 
-def jp2(cs, extra=b"", xl=False):
+def jp2(cs, extra=b"", xl=False, before=b""):
     h, w, nc, ss = siz(cs)
     bpc = ss[0] if len(set(ss)) == 1 else 255
     sub = box(b"ihdr", struct.pack(">IIHBBBB", h, w, nc, bpc, 7, 0, 0))
     if bpc == 255:
         sub += box(b"bpcc", bytes(ss))
     sub += box(b"colr", bytes([1, 0, 0]) + struct.pack(">I", 16 if nc >= 3 else 17)) + extra
-    return (box(b"jP  ", b"\r\n\x87\n") + box(b"ftyp", b"jp2 \x00\x00\x00\x00jp2 ") + box(b"jp2h", sub)
+    return (box(b"jP  ", b"\r\n\x87\n") + box(b"ftyp", b"jp2 \x00\x00\x00\x00jp2 ") + before + box(b"jp2h", sub)
             + box(b"jp2c", cs, xl))
 
 
@@ -76,6 +77,10 @@ def main():
         "h-xl-jp2c.jp2": jp2(gray8, xl=True),
         # an XL box whose length has its high word set: OpenJPEG's box walk ends there and it reads the codestream
         # right after the box header (the memory limit must find it there too)
+        # an unknown box, then a palette with a signed channel before jp2h: OpenJPEG applies it (JP2_STATE_UNKNOWN
+        # sets its header bit), so the limit and the dtype rule must see it there
+        "j-pal-before-jp2h.jp2": jp2(gray8, before=box(b"free", b"seed") + pclr([0x87, 7], [[(i * 5) & 255, i] for i in range(256)])
+                                     + cmap([(0, 1, 0), (0, 1, 1)])),
         "i-xl-abort.jp2": jp2(gray8)[:-(8 + len(gray8))] + struct.pack(">I", 1) + b"free" + struct.pack(">II", 1, 0)
                           + gray8,
     }

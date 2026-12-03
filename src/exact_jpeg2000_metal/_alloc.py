@@ -232,9 +232,19 @@ def estimate(data, dtype="narrow", threads=1, out=True):
         parts = dict.fromkeys(PARTS, 0)
         parts["image"] = 4 * sum(sizes)
         wide = False
+        planes = 0
         if pal is not None:
-            parts["palette"] = len(pal.prec) * big * 4
+            planes = len(pal.prec)
             wide = any(pal.sgnd[i] or pal.mtyp[i] == 0 for i in range(len(pal.prec)))
+        if data[:12] == b"\x00\x00\x00\x0cjP  \r\n\x87\n":
+            from . import _codestream as csp
+            if not csp.jp2_canonical(data):
+                # a layout outside the canonical one: the largest palette anywhere before the codestream, and int32
+                # output if any palette there could leave its narrow type, whatever OpenJPEG would make of the boxes
+                any_npc, any_wide = csp.jp2_palette_anywhere(data, o)
+                planes = max(planes, any_npc)
+                wide = wide or any_wide
+        parts["palette"] = planes * big * 4
         mct = c * c * 4 + 17 * m_bytes + 1024 if m_bytes else 0
         parts["params"] = (tp + 1) * (_S["opj_tcp_t"] + c * _S["opj_tccp_t"] + DEFAULT_RECORDS + mct) + tp * PER_TILE_INDEX
         if st.seen:
@@ -251,11 +261,8 @@ def estimate(data, dtype="narrow", threads=1, out=True):
             # every output component, not only the largest: _openjpeg.decode frees each OpenJPEG buffer after its
             # copy, but on macOS freed large blocks stay in the process's footprint (bench/guard_peak.py measured an
             # RGB decode at the image plus all three copies)
-            if pal is not None:
-                parts["output"] = len(pal.prec) * big * 4
-            else:
-                dts = comp_dtypes(precs, sgnds, dtype)
-                parts["output"] = sum(n * dt.itemsize for n, dt in zip(sizes, dts))
+            dts = comp_dtypes(precs, sgnds, "int32" if wide else dtype)
+            parts["output"] = max(planes * big * 4, sum(n * dt.itemsize for n, dt in zip(sizes, dts)))
         return Estimate(sum(parts.values()), parts, wide)
     except (IndexError, struct.error, ValueError):
         return None

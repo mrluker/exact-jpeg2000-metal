@@ -33,8 +33,9 @@ First public release: decoding.
   largest tile at the smallest code-block and precinct sizes of any COD or COC (main and tile-part headers), the
   tile and wavelet buffers (per OpenJPEG thread), the input copies and our output copies, with OpenJPEG's
   struct sizes checked when it is built. The codestream is found as OpenJPEG finds it: the JP2 boxes as it walks
-  them (including a box header it cannot read, an XL length above 2^32, after which it reads the codestream), and
-  an unknown marker after SOC skipped as it skips it. `bench/guard_peak.py` checks the estimate against
+  them (including a box header it cannot read, an XL length of 2^32 or more, after which it reads the codestream,
+  and jp2h sub-boxes placed before jp2h after an unknown box, which it applies), and an unknown marker after SOC
+  skipped as it skips it. `bench/guard_peak.py` checks the estimate against
   the measured peak of 14 decodes made to stress it, at 1 and 10 threads. `EJ2K_MAX_IMAGE_BYTES` changes the limit.
   `decode_batch()` keeps the files OpenJPEG decodes at once within the limit together; a file over it on its own
   gets its DecodeError and the rest decode. Below the limit `decode()` equals OpenJPEG: seed 289 case 8768 (decoded
@@ -42,6 +43,15 @@ First public release: decoding.
   (in practice an allocation the limit missed) is reported as such, and fuzzing counts it as a finding.
 - `dtype="narrow"`: a JP2 file whose palette has a signed channel or a direct-use channel comes out as int32, with
   OpenJPEG's values (it would otherwise wrap a signed channel's entries, which OpenJPEG reads unsigned).
+- JP2 box layouts: the GPU path takes only a canonical layout (jP, ftyp, boxes OpenJPEG has no handler for, one jp2h
+  with ihdr first, colr any number of times and bpcc, pclr, cmap, cdef, res at most once each, then jp2c; XL lengths
+  with the high word 0). Any other layout goes to OpenJPEG, and the memory limit and the dtype rule treat it
+  conservatively: the largest palette box anywhere before the codestream is counted, and any palette box there with
+  a signed or direct-use channel makes the output int32. Four divergences between OpenJPEG's box walk and this
+  package's were found by audits (an aborted XL box, misplaced sub-boxes after an unknown box, which OpenJPEG's
+  JP2_STATE_UNKNOWN = 0x7fffffff makes it apply, silent box readers, jp2c lengths); each is modelled exactly, and
+  this rule keeps a fifth from producing wrong samples. `bench/guard_readable.py` also checks that the components
+  the limit's walk expects are the ones OpenJPEG returns on every gate file and seed it decodes.
 - `run.json` records the SHA-256 of every built library and of the OpenJPEG library used, and the commit and tree
   state at the start of the run as well as at its end.
 

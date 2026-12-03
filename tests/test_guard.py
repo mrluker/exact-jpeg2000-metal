@@ -7,7 +7,8 @@
   threads, MCT segments) are checked against their formulas; bench/guard_peak.py checks the estimate against
   measured decodes.
 - An unknown marker between SOC and SIZ, which OpenJPEG skips; an XL box header OpenJPEG cannot read, after which it
-  reads the codestream.
+  reads the codestream; jp2h sub-boxes before jp2h after an unknown box, which OpenJPEG applies; the canonical layout
+  and the conservative limit for every other one.
 - JP2 box layouts OpenJPEG reads and the GPU parser refuses: a jp2c box whose length runs past the end, a jp2c box of
   length 8 with the codestream after it, a second jp2h box, a palette after jp2h (outside it). The limit finds the
   codestream and the palette where OpenJPEG does: a huge image in each is refused, a normal one decodes like OpenJPEG.
@@ -150,10 +151,20 @@ def test_palette_outside_jp2h():
     cs = siz_only(8192, 8192, 8192, 8192, [(7, 1, 1)])
     pal = pclr([7] * 255, [[0] * 255]) + cmap(255)
     after = jp2(cs, 8192, 8192, 1, after_jp2h=pal)                 # OpenJPEG reads it (with a warning)
-    before = jp2(cs, 8192, 8192, 1, before_jp2h=pal)               # OpenJPEG skips it
+    before = jp2(cs, 8192, 8192, 1, before_jp2h=pal)               # OpenJPEG ignores the pclr, then fails on cmap
     plain = ej._image_bytes(jp2(cs, 8192, 8192, 1), "narrow")
     assert ej._image_bytes(after, "narrow") >= plain + 255 * 8192 * 8192 * 4
-    assert ej._guard(before).parts["palette"] == 0 and ej._guard(after).parts["palette"] == 255 * 8192 * 8192 * 4
+    assert ej._guard(after).parts["palette"] == 255 * 8192 * 8192 * 4
+    # before jp2h: OpenJPEG ignores the pclr, which sets its header bit, then reads the cmap with no palette and
+    # fails ("Need to read a PCLR box before the CMAP box"): the limit's walk reads nothing (None)
+    assert ej._guard(before) is None
+    small = jp2(RGB, before_jp2h=pclr([7] * 3, [[0] * 3]) + cmap(3))
+    try:
+        _openjpeg.decode(small)
+    except _openjpeg.OpenJPEGError as e:
+        assert "PCLR box before the CMAP" in str(e), str(e)
+    else:
+        raise AssertionError("OpenJPEG decoded a cmap read before any pclr")
     refused(after)
 
 
@@ -239,6 +250,64 @@ def test_xl_box_abort():
     big = xl_abort(siz_only(60000, 60000, 60000, 60000, [(7, 1, 1)]))
     assert ej._guard(big).need > 14 * 10**9
     refused(big)
+
+
+def test_subboxes_before_jp2h():
+    """OpenJPEG's JP2_STATE_UNKNOWN is 0x7fffffff, so an unknown box (or a first misplaced sub-box, which it ignores)
+    sets its header bit, and every later jp2h sub-box is read even before jp2h (found by the fourth audit). A palette
+    placed so: the limit counts its planes, a signed channel makes the output int32, and decode() on every side
+    equals OpenJPEG (the GPU path declines the file)."""
+    free = box(b"free", b"x" * 4)
+    signed = pclr([0x87], [[(i * 5) & 255] for i in range(256)]) + cmap(1)
+    data = jp2(RGB, before_jp2h=free + signed)
+    ref = _openjpeg.decode(data)
+    assert len(ref.comps) == 1 and ref.info[0]["sgnd"] == 1          # OpenJPEG applied the palette
+    g = ej._guard(data)
+    assert g.parts["palette"] > 0 and g.wide
+    img = same_as_openjpeg(data)
+    assert img.components[0].dtype == np.int32
+    # the first misplaced sub-box alone (no unknown box before it) is ignored, the next one is read
+    data2 = jp2(RGB, before_jp2h=box(b"colr", bytes([1, 0, 0]) + struct.pack(">I", 16)) + signed)
+    assert len(_openjpeg.decode(data2).comps) == 1 and ej._guard(data2).parts["palette"] > 0
+    same_as_openjpeg(data2)
+    # 255 channels before jp2h on an 8192 x 8192 image: counted, refused
+    cs = siz_only(8192, 8192, 8192, 8192, [(7, 1, 1)])
+    big = jp2(cs, 8192, 8192, 1, before_jp2h=free + pclr([7] * 255, [[0] * 255]) + cmap(255))
+    assert ej._guard(big).parts["palette"] == 255 * 8192 * 8192 * 4
+    refused(big)
+    # with no unknown box and no earlier misplaced one, OpenJPEG ignores a sub-box before jp2h; the layout is not
+    # canonical, so the limit counts the palette anyway (conservative), and the GPU path declines the file
+    alone = jp2(cs, 8192, 8192, 1, before_jp2h=pclr([7] * 255, [[0] * 255]))
+    assert ej._guard(alone).parts["palette"] == 255 * 8192 * 8192 * 4
+
+
+def test_canonical_layouts():
+    """The canonical JP2 layout (_codestream.jp2_canonical) the GPU path takes and the limit models exactly: boxes
+    OpenJPEG has no handler for anywhere after ftyp, one jp2h then one jp2c, colr repeated, XL lengths with the high
+    word 0. Anything else declines on the GPU path and gets the conservative limit (the largest palette anywhere,
+    int32 if any palette could leave its narrow type)."""
+    from exact_jpeg2000_metal import _codestream as csp
+    colr = box(b"colr", bytes([1, 0, 0]) + struct.pack(">I", 16))
+    xl_asoc = struct.pack(">IIII", 1, int.from_bytes(b"asoc", "big"), 0, 16 + 8) + bytes(8)
+    for ok in (jp2(RGB), jp2(RGB, jp2h_extra=colr), jp2(RGB, before_jp2h=box(b"rreq", b"x")),
+               jp2(RGB, after_jp2h=xl_asoc + box(b"XML ", b"<a/>"))):
+        assert csp.jp2_canonical(ok)
+        same_as_openjpeg(ok)
+    signed = pclr([0x87], [[(i * 5) & 255] for i in range(256)]) + cmap(1)
+    for odd in (jp2(RGB, after_jp2h=cmap(1)), jp2(RGB, second_jp2h=box(b"jp2h", box(b"ihdr", struct.pack(
+                ">IIHBBBB", 96, 160, 3, 7, 7, 0, 0)))), jp2(RGB, jp2h_extra=cdef_box() + cdef_box()),
+                jp2(RGB, before_jp2h=box(b"free", b"x") + signed)):
+        assert not csp.jp2_canonical(odd)
+    # a non-canonical file with a signed palette that OpenJPEG never applies (a lone pclr before jp2h): the limit
+    # still widens to int32; the values are OpenJPEG's
+    odd = jp2(RGB, before_jp2h=pclr([0x87], [[(i * 5) & 255] for i in range(256)]))
+    assert not csp.jp2_canonical(odd) and ej._guard(odd).wide
+    img = same_as_openjpeg(odd)
+    assert all(c.dtype == np.int32 for c in img.components)
+
+
+def cdef_box():
+    return box(b"cdef", struct.pack(">HHHH", 1, 0, 0, 1))
 
 
 def test_silent_box_refusals():

@@ -88,8 +88,8 @@ benchmark file takes <!--claim:median-vs-opj-open-->1.007 times OpenJPEG's time.
 <!--claim:won-opj-open-split#1-->25 it sends to the GPU (the large photos, the most compressed ones and the Sentinel-2
 bands), and <!--claim:won-opj-open-split#2-->0 of the files it sends to OpenJPEG (there it is OpenJPEG timed against
 itself, so any win is run to run noise). On the files it sends to OpenJPEG it costs, in general, a little more than
-OpenJPEG alone, the time it takes to read the file's code-blocks and decide; so the median file takes <!--claim:median-vs-opj-open-->1.007 times OpenJPEG's time, and the worst
-<!--claim:worst-vs-opj-open-->1.127 times (a very small lossy file). The crossover table that picks the side was fitted on
+OpenJPEG alone, the time it takes to read the file's code-blocks and decide: at worst
+<!--claim:worst-vs-opj-open-->1.127 times OpenJPEG's time (a very small lossy file). The crossover table that picks the side was fitted on
 <!--claim:held-out-open#1-->39 of these files (bench/crossover_study.py fits on half its timing set); on the other
 <!--claim:held-out-open#2-->38, `decode()` is faster on <!--claim:held-out-open#3-->12/38
 (<!--claim:held-out-split#1-->12 on the GPU, <!--claim:held-out-split#2-->0 sent to OpenJPEG, where a win is noise),
@@ -309,7 +309,8 @@ ej.device_report()      # the GPU, the self-check, and the OpenJPEG library's re
 
 `decode(data, dtype="narrow", prefer="auto", threads=None)`: `prefer="gpu"` takes the GPU whenever its path
 reproduces the file, `prefer="cpu"` always OpenJPEG; `dtype="int32"` returns 32-bit samples. With `"narrow"`, JP2
-files with a signed or direct-use palette come back as int32 in every component (see [Limits](#limits)). A lossy file goes to
+files with a signed or direct-use palette (and odd JP2 layouts with such a palette box anywhere) come back as int32 in
+every component (see [Limits](#limits)). A lossy file goes to
 the GPU only after `self_check()` has passed on this GPU and macOS build (the result is cached).
 
 ## Limits
@@ -349,7 +350,10 @@ the GPU only after `self_check()` has passed on this GPU and macOS build (the re
   thread.
 - `dtype="narrow"` gives each component the smallest type of its precision, with one exception: a JP2 file whose
   palette has a signed channel or a channel used directly (cmap type 0) comes out as int32, because OpenJPEG gives
-  such channels values outside their stated type (a signed 8-bit palette entry 0xFF is 255).
+  such channels values outside their stated type (a signed 8-bit palette entry 0xFF is 255). For a JP2 file whose
+  box layout is not canonical (a jp2h sub-box outside jp2h, a second jp2h, a repeated pclr, cmap or cdef, and the
+  like; such files always go to OpenJPEG), any palette box with such a channel anywhere before the codestream makes
+  the output int32, whether or not OpenJPEG applies it: the values are OpenJPEG's either way.
 
 ## Reproduce
 

@@ -182,6 +182,8 @@ def parse_jp2(data: bytes) -> JP2Info:
             if lbox < hdr or o + lbox > n:     # OpenJPEG tolerates a jp2c box running to the end; we do not
                 raise Unsupported("jp2c box length past the end of the file")
             info.jp2c_offset, info.jp2c_length = o + hdr, lbox - hdr
+            if not jp2_canonical(data):            # after every check that matches an OpenJPEG failure
+                raise Unsupported("JP2 box layout not canonical (OpenJPEG decodes it)")
             return info
         if lbox < hdr or o + lbox > n:
             raise CodestreamError(f"box {tbox!r} length {lbox} out of range")
@@ -206,9 +208,12 @@ def parse_jp2(data: bytes) -> JP2Info:
             _parse_jp2h(body, info)
             state |= _ST_HDR
         elif tbox in _JP2H_SUBBOXES:
-            if state & _ST_HDR:
+            # OpenJPEG reads a jp2h sub-box outside jp2h once its state has the header bit, and JP2_STATE_UNKNOWN is
+            # 0x7fffffff (jp2.h): an unknown box, or a first misplaced sub-box (ignored), sets that bit too, so every
+            # later sub-box is applied even before jp2h
+            if state & (_ST_HDR | _ST_UNKNOWN):
                 raise Unsupported(f"{tbox.decode('latin-1')!r} box outside jp2h (OpenJPEG applies it)")
-            state |= _ST_UNKNOWN               # skipped by OpenJPEG, with a warning
+            state |= _ST_UNKNOWN               # this first one is skipped by OpenJPEG, with a warning
         else:
             if not state & _ST_SIG:
                 raise CodestreamError("first box is not the JP2 signature (OpenJPEG fails)")
@@ -217,6 +222,80 @@ def parse_jp2(data: bytes) -> JP2Info:
             state |= _ST_UNKNOWN
         o += lbox
     raise CodestreamError("no jp2c box")
+
+
+_HANDLED_TOP = (b"jP  ", b"ftyp", b"jp2h", b"jp2c")          # OpenJPEG's jp2_header table, and jp2c
+_HANDLED_SUB = (b"ihdr", b"colr", b"bpcc", b"pclr", b"cmap", b"cdef")   # its jp2_img_header table
+
+
+def jp2_canonical(data: bytes) -> bool:
+    """A canonical JP2 layout: jP, ftyp, then boxes OpenJPEG has no handler for (it skips them) and exactly one jp2h,
+    then jp2c; in jp2h, ihdr first and once, colr any number of times (parse_jp2 takes the one OpenJPEG takes), bpcc,
+    pclr, cmap, cdef and res at most once each; every length regular (an XL length with the high word 0 is regular; a
+    length 0 only on jp2c). Outside that (a jp2h sub-box outside jp2h, a second jp2h, a repeated pclr, cmap, cdef,
+    bpcc, res or ihdr, an unreadable length) the GPU path declines the file (parse_jp2) and the memory limit's palette
+    and dtype rule turns conservative (jp2_palette_anywhere): four divergences between how OpenJPEG walks JP2 boxes
+    and how this package did were found by audits, and an odd layout must not produce wrong samples through a fifth.
+    An unknown box only sets OpenJPEG's UNKNOWN state, which changes nothing unless a sub-box comes outside jp2h."""
+    o, n = 0, len(data)
+    seq = []
+    while o + 8 <= n:
+        lbox = struct.unpack_from(">I", data, o)[0]
+        tbox = bytes(data[o + 4:o + 8])
+        hdr = 8
+        if lbox == 1:                          # XL: regular only with the high word 0
+            if o + 16 > n or struct.unpack_from(">I", data, o + 8)[0] != 0:
+                return False
+            lbox, hdr = struct.unpack_from(">I", data, o + 12)[0], 16
+        if tbox == b"jp2c":
+            if lbox != 0 and (lbox < hdr or o + lbox > n):
+                return False
+            break
+        if lbox < hdr or o + lbox > n:
+            return False
+        seq.append(tbox)
+        if tbox == b"jp2h":
+            q, end, subs = o + hdr, o + lbox, []
+            while q < end:
+                if end - q < 8:
+                    return False
+                sl = struct.unpack_from(">I", data, q)[0]
+                if sl < 8 or q + sl > end:
+                    return False
+                subs.append(bytes(data[q + 4:q + 8]))
+                q += sl
+            once = [t for t in subs[1:] if t != b"colr"]
+            if not subs or subs[0] != b"ihdr" or b"ihdr" in subs[1:] or len(set(once)) != len(once):
+                return False
+        o += lbox
+    else:
+        return False                           # no jp2c
+    if seq[:2] != [b"jP  ", b"ftyp"] or seq.count(b"jp2h") != 1:
+        return False
+    return all(t == b"jp2h" or (t not in _HANDLED_TOP and t not in _HANDLED_SUB) for t in seq[2:])
+
+
+def jp2_palette_anywhere(data: bytes, upto: int):
+    """For a non-canonical JP2: (the largest pclr channel count, whether a palette could make a channel leave its
+    narrow type) over every pclr and cmap tag in data[:upto], wherever it sits and whatever OpenJPEG would make of
+    it: a byte scan, not a box walk. wide when any pclr has a signed channel, or a pclr and a cmap direct use (MTYP 0)
+    are both present."""
+    npc, signed, pal, direct = 0, False, False, False
+    k = data.find(b"pclr", 4, upto)
+    while k >= 0:
+        if k + 7 <= upto:
+            c = data[k + 6]
+            pal = True
+            npc = max(npc, c)
+            signed = signed or any(b >> 7 for b in data[k + 7:min(k + 7 + c, upto)])
+        k = data.find(b"pclr", k + 1, upto)
+    k = data.find(b"cmap", 4, upto)
+    while k >= 0:
+        lbox = struct.unpack_from(">I", data, k - 4)[0] if k >= 4 else 0
+        stop = min(k - 4 + lbox if lbox >= 8 else upto, upto)
+        direct = direct or any(data[q + 2] == 0 for q in range(k + 4, stop - 3, 4))
+        k = data.find(b"cmap", k + 1, upto)
+    return npc, signed or (pal and direct)
 
 
 @dataclass
@@ -236,10 +315,14 @@ def jp2_for_guard(data: bytes):
     reads the codestream. OpenJPEG reads the codestream from just after the jp2c box header to the end of the file,
     whatever the box length says (past the end, or 8: an empty box); it reads a second jp2h box, and a jp2h sub-box
     that comes after jp2h (outside it); a second pclr or cmap box fails it. A box header OpenJPEG cannot read (an XL
-    length above 2^32, an undefined length over 4 GiB) ends its box walk without an error: the codestream is then
+    length of 2^32 or more, an undefined length over 4 GiB) ends its box walk without an error: the codestream is then
     read right after that header."""
     o, n = 0, len(data)
     seen_jp2h = False
+    # OpenJPEG's header bit: jp2h, or JP2_STATE_UNKNOWN (0x7fffffff, jp2.h), which an unknown box or a first ignored
+    # misplaced sub-box sets; with it, a jp2h sub-box outside jp2h is read (has_jp2h, needed for the codestream, is
+    # only set by a real jp2h)
+    header_bit = False
     pal = {"pclr": None, "cmap": None, "cdef": False}
 
     def sub(tbox, body):                       # a jp2h sub-box OpenJPEG reads: False when it fails there
@@ -298,7 +381,7 @@ def jp2_for_guard(data: bytes):
         if lbox == 0 or lbox < hdr:
             return None
         end = o + lbox
-        if tbox == b"jp2h" or (tbox in _JP2H_SUBBOXES and seen_jp2h):
+        if tbox == b"jp2h" or (tbox in _JP2H_SUBBOXES and (seen_jp2h or header_bit)):
             if end > n:
                 return None
             if tbox == b"jp2h":
@@ -317,10 +400,13 @@ def jp2_for_guard(data: bytes):
                         return None
                     q += sl
                 seen_jp2h = True
+                header_bit = True
             elif not sub(tbox, data[o + hdr:end]):
                 return None
         elif end > n:
             return None
+        elif tbox not in (b"jP  ", b"ftyp"):    # an unknown box, or a first misplaced sub-box (ignored): header bit
+            header_bit = True
         o = end
     return None
 

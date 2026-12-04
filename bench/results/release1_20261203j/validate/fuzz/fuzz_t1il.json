@@ -7,7 +7,7 @@
  "poison": false,
  "tiny_declines": 0,
  "timeout": 20.0,
- "slowest_case_seconds": 0.2,
+ "slowest_case_seconds": 0.193,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",
@@ -94,7 +94,7 @@
   "Y9-yuv420.j2k",
   "Y9-yuv422-tiles.j2k"
  ],
- "seconds": 58.3,
+ "seconds": 58.5,
  "counts": {
   "declined": 6561,
   "identical": 3439
@@ -590,8 +590,8 @@
   "CodestreamError: expected SOT or EOC at 2146, found BECA": 2,
   "CodestreamError: expected SOT or EOC at 1844, found 06BB": 2,
   "Unsupported: 65534 tiles without data": 2,
-  "CodestreamError: expected SOT or EOC at 1818, found 80FF": 2,
   "CodestreamError: expected SOT or EOC at 7321, found B588": 2,
+  "CodestreamError: expected SOT or EOC at 1818, found 80FF": 2,
   "CodestreamError: expected SOT or EOC at 1853, found 9A70": 2,
   "Unsupported: marker FFDC in the main header": 2,
   "CodestreamError: expected SOT or EOC at 1844, found 37D0": 2,

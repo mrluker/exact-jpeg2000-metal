@@ -30,7 +30,7 @@ RES = os.path.join(ROOT, "bench", "results")
 CURRENT = "release1_20261203e"           # the release folder of the timed results (the full run)
 # the validation results: a validate-only run on a later commit whose fix touches only the header walk, the memory
 # limit, tests, harness or docs (route_equality.json shows that every benchmark and batch file plans the same route)
-VALIDATE_RUN = "release1_20261203h"
+VALIDATE_RUN = "release1_20261203j"
 VALIDATE_FILES = ("validate", "route_equality.json", "header_cost.json")
 BUILDS = os.path.join(ROOT, "bench", "results", "20261202_step1")   # the reference-build study (openjpeg_builds.py)
 WG04_SETS = ("medical", "medical-lossy")  # NEMA WG04 samples: licence not stated (docs/DATASETS.md)
@@ -208,6 +208,9 @@ CLAIMS = {
                      sum(len(json.load(open(p))["findings"])
                          for p in glob.glob(path("validate", "fuzz", "fuzz_*.json")))),
     "fuzz-runs": lambda: len(fuzz_runs()),
+    "struct-fuzz": lambda: (load("validate", "fuzz", "struct.json")["cases"],
+                            len(load("validate", "fuzz", "struct.json")["findings"]),
+                            load("validate", "fuzz", "struct.json")["gpu_decoded"]["gpu"]),
     "fuzz-both-refuse": lambda: sum(d["counts"].get("both_refuse", 0) for d in fuzz_runs()),
     "fuzz-jp2": lambda: (sum(d["cases"] for d in fuzz_runs() if any(x.endswith(".jp2") for x in d["seeds"])),
                          len({x for d in fuzz_runs() for x in d["seeds"] if x.endswith(".jp2")})),

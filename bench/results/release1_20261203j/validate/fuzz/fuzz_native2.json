@@ -7,7 +7,7 @@
  "poison": false,
  "tiny_declines": 0,
  "timeout": 20.0,
- "slowest_case_seconds": 0.288,
+ "slowest_case_seconds": 0.293,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",
@@ -94,7 +94,7 @@
   "Y9-yuv420.j2k",
   "Y9-yuv422-tiles.j2k"
  ],
- "seconds": 29.5,
+ "seconds": 29.6,
  "counts": {
   "declined": 6651,
   "identical": 3349
@@ -566,8 +566,8 @@
   "CodestreamError: expected SOT or EOC at 24688, found 4B52": 2,
   "CodestreamError: expected SOT or EOC at 1883, found B59A": 2,
   "CodestreamError: expected SOT or EOC at 24642, found 5F3D": 2,
-  "CodestreamError: expected a marker at 102, found 7FFF": 2,
   "CodestreamError: expected SOT or EOC at 24731, found 823B": 2,
+  "CodestreamError: expected a marker at 102, found 7FFF": 2,
   "Unsupported: 4096 tiles without data": 2,
   "CodestreamError: expected a marker at 342, found 6E20": 2,
   "CodestreamError: expected SOT or EOC at 1854, found 0011": 2,

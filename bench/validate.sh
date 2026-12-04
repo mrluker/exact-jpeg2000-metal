@@ -2,7 +2,8 @@
 # Every correctness gate on the current code, in one run: the end-to-end gate (route rule; wpb and shared32 forced;
 # the one-thread-per-line wavelet; Tier-2 on one thread; poisoned pooled buffers), the decode() and decode_batch
 # gates, the unit tests, the fuzzing (11 runs of 10,000 cases: 8 of the GPU path, as exact-gpu-jpeg2000 publishes,
-# 2 of the public calls, 1 of decode() on JP2 seeds made from the codestream seeds), the pinned fuzz cases, the
+# 2 of the public calls, 1 of decode() on JP2 seeds made from the codestream seeds), the structural fuzzing
+# (bench/struct_fuzz.py, 10,000 cases), the pinned fuzz cases, the
 # memory limit's estimate against measured decodes, a check that it reads every decodable file's headers, and the concurrency gate on exact-gpu-jpeg2000's 15 files.
 # usage: bench/validate.sh <libopenjp2 (-ffp-contract=off)> <data root> <fuzz seeds dir> <exact-gpu-jpeg2000 results dir> <out dir>
 # $EJ2K_OPENJPEG_DEFAULT (optional): a build that fuses multiply-adds, which tests/test_reference.py must see refused.
@@ -95,6 +96,15 @@ rm -rf "$OUT/jp2seeds"
 FSEEDS=$OUT/jp2seeds
 fuzz apijp2 291 "" X=1 --api decode --timeout 60
 FSEEDS=$SEEDS
+# structural differential fuzzing (bench/struct_fuzz.py): tails after EOC and after jp2c, Psot 0, TNsot/TPsot/tile
+# index, EOC moved, tile-parts split, merged and swapped, empty SODs, truncation at marker boundaries, unknown markers,
+# PPM/PPT/PLT/TLM; decode() on every side and decode_batch against plain OpenJPEG
+rm -f "$OUT/fuzz/struct.json"
+env EJ2K_OPENJPEG="$LIB" "$PY" -I bench/struct_fuzz.py --seeds "$SEEDS" --lib "$LIB" --cases 10000 --seed 301 \
+    --out "$OUT/fuzz/struct.json" > "$OUT/fuzz/struct.txt" 2>&1
+rc=$?
+echo "$(grep '^struct fuzz' "$OUT/fuzz/struct.txt")"
+[ $rc -eq 0 ] || { failed "struct fuzz" $rc; tail -5 "$OUT/fuzz/struct.txt"; }
 # no file OpenJPEG decodes may have headers the memory limit cannot read (it would be decoded unchecked): every gate
 # file, the codestream seeds and the JP2 seeds (bench/guard_readable.py)
 rm -f "$OUT/guard_readable.json"

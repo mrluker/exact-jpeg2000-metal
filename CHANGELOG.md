@@ -66,6 +66,14 @@ First public release: decoding.
   fix touching only the header walk, the memory limit, tests, harness or docs keep the timed results of the last
   full run, with a validate-only run on the fix (docs/CLAIMS.md names both runs).
 
+- `bench/struct_fuzz.py`, a validate step: structural differential fuzzing (10,000 cases, seed 301) of the layouts
+  where a header parser and OpenJPEG's walk can stop at different points: bytes and boxes after EOC and after the
+  jp2c box, Psot 0, TNsot, TPsot and tile indexes, EOC dropped, duplicated or moved, tile-parts split, merged and
+  swapped, empty SODs, truncation at marker boundaries, unknown markers, PPM, PPT, PLT and TLM, on 1-tile, 4-tile
+  and 6-or-more-tile seeds, as codestreams and JP2 files. Each case goes through decode(prefer="gpu"), "auto",
+  "cpu" and decode_batch with known-good neighbours, against plain OpenJPEG. On the code before audits 5 and 6 it
+  finds both of their issues.
+
 ## Planned for 0.2
 
 - Label a cdef box with bytes after its entries as exact-gpu-jpeg2000 does once both agree on it: OpenJPEG accepts

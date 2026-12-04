@@ -83,6 +83,8 @@ def validation_failures(log):
     want += [("fuzz pins", re.compile(r"fuzz pins: .*pins: ok\s*$")),
              ("guard readable", re.compile(r"guard readable: \d+ files .*; components as OpenJPEG returns them on "
                                            r"(\d+) of \1 decoded; \d+ the limit cannot read; of those OpenJPEG decodes: 0$")),
+             ("struct fuzz", re.compile(r"struct fuzz \(seed 301\): findings: 0; cases 10000; decoded \d+, both refuse "
+                                        r"\d+; GPU took [1-9]\d* \(gpu\)")),
              ("guard peak", re.compile(r"guard peak: guard peak: (\d+) of \1 decodes within the estimate, lowest ratio [\d.]+: ok$")),
              ("concurrency", re.compile(r"concurrency: \d+ decodes .*: 0 different or failed, 0 inconsistent$")),
              ("validate", re.compile(r"validate: every step passed$"))]

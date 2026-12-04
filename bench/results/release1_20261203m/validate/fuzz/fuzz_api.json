@@ -7,7 +7,7 @@
  "poison": false,
  "tiny_declines": 0,
  "timeout": 60.0,
- "slowest_case_seconds": 14.935,
+ "slowest_case_seconds": 13.321,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",
@@ -94,7 +94,7 @@
   "Y9-yuv420.j2k",
   "Y9-yuv422-tiles.j2k"
  ],
- "seconds": 77.6,
+ "seconds": 75.5,
  "counts": {
   "declined": 6191,
   "identical": 3738,
@@ -146,6 +146,7 @@
   "Rejected: rejected: opj_decode failed: read: segment too long (375) with": 4,
   "Rejected: rejected: opj_decode failed: Inconsistent marker size": 4,
   "Rejected: rejected: opj_decode failed: Invalid tile number 255; Fail to ": 4,
+  "Rejected: rejected: opj_decode failed: Failed to decode.; Failed to deco": 4,
   "Rejected: rejected: opj_decode failed: read: segment too long (16) with ": 4,
   "Rejected: rejected: opj_decode failed: read: segment too long (8) with m": 4,
   "Rejected: rejected: opj_decode failed: read: segment too long (31) with ": 3,
@@ -156,7 +157,6 @@
   "Rejected: rejected: opj_decode failed: read: segment too long (1937) wit": 3,
   "Rejected: rejected: opj_decode failed: Invalid tile number 65535; Fail t": 3,
   "Rejected: rejected: opj_decode failed: Invalid tile number 16; Fail to r": 3,
-  "Rejected: rejected: opj_decode failed: Failed to decode.; Failed to deco": 3,
   "Rejected: rejected: opj_decode failed: read: segment too long (929) with": 3,
   "Rejected: rejected: opj_decode failed: Invalid tile number 32; Fail to r": 3,
   "Rejected: rejected: opj_decode failed: read: segment too long (177) with": 2,
@@ -253,7 +253,6 @@
   "Rejected: rejected: opj_decode failed: read: segment too long (889) with": 1,
   "Rejected: rejected: opj_decode failed: read: segment too long (32) with ": 1,
   "Rejected: rejected: opj_decode failed: read: segment too long (4069) wit": 1,
-  "Rejected: rejected: opj_decode failed: Malformed HT codeblock. One of th": 1,
   "Rejected: rejected: opj_decode failed: read: segment too long (60) with ": 1,
   "Rejected: rejected: opj_decode failed: read: segment too long (1993) wit": 1,
   "Rejected: rejected: opj_decode failed: read: segment too long (696) with": 1,

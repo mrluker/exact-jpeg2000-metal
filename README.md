@@ -61,7 +61,7 @@ the other <!--claim:api-identical#2-->83, every one of which OpenJPEG rejects to
   and after the jp2c box, a last tile-part of Psot 0, changed tile-part counts and indexes, EOC moved, tile-parts
   split, merged and swapped, truncation at marker boundaries, unknown markers, PPM, PPT, PLT and TLM; codestreams
   and JP2 files of 1, 4 and 6 or more tiles), each through `decode()` on every side and `decode_batch()`:
-  <!--claim:struct-fuzz#2-->0 findings, <!--claim:struct-fuzz#3-->3880 of them decoded on the GPU (`bench/struct_fuzz.py`);
+  <!--claim:struct-fuzz#2-->0 findings, <!--claim:struct-fuzz#3-->3699 of them decoded on the GPU (`bench/struct_fuzz.py`);
 - <!--claim:concurrency#1-->900 decodes by 4 threads at once, <!--claim:concurrency#2-->0 failures.
 
 Apple GPUs flush denormal floats to zero, which OpenJPEG on the CPU does not. The GPU path therefore declines a file
@@ -376,6 +376,6 @@ python3 bench/reproduce.py --pc-results <exact-gpu-jpeg2000>/bench/results/relea
 builds everything, fetches every data set from its original source (SHA-256 checked, `docs/DATASETS.md`), runs every
 gate, the fuzzing and every benchmark, draws the charts and prints each claim beside the published value. The
 timed results of this release are in `bench/results/release1_20261203e/` and its validation results in
-`bench/results/release1_20261203j/` (`docs/CLAIMS.md` says which run each comes from).
+`bench/results/release1_20261203m/` (`docs/CLAIMS.md` says which run each comes from).
 
 MIT licence (`LICENSE`). OpenJPEG (BSD-2) and the parts ported from it: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

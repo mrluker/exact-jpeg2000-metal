@@ -7,7 +7,7 @@
  "poison": false,
  "tiny_declines": 0,
  "timeout": 60.0,
- "slowest_case_seconds": 0.181,
+ "slowest_case_seconds": 0.184,
  "seeds": [
   "a-rgb8.jp2",
   "b-gray8.jp2",
@@ -20,7 +20,7 @@
   "i-xl-abort.jp2",
   "j-pal-before-jp2h.jp2"
  ],
- "seconds": 25.4,
+ "seconds": 25.5,
  "counts": {
   "declined": 6009,
   "identical": 3955,

@@ -7,7 +7,7 @@
  "poison": false,
  "tiny_declines": 0,
  "timeout": 20.0,
- "slowest_case_seconds": 0.172,
+ "slowest_case_seconds": 0.169,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",
@@ -94,7 +94,7 @@
   "Y9-yuv420.j2k",
   "Y9-yuv422-tiles.j2k"
  ],
- "seconds": 41.7,
+ "seconds": 41.8,
  "counts": {
   "declined": 6571,
   "identical": 3429
@@ -904,8 +904,8 @@
   "CodestreamError: expected SOT or EOC at 16193, found FF08": 1,
   "CodestreamError: expected SOT or EOC at 6715, found 9000": 1,
   "CodestreamError: expected SOT or EOC at 19705, found 9877": 1,
-  "CodestreamError: expected a marker at 149, found 069E": 1,
   "CodestreamError: expected SOT or EOC at 2146, found 0137": 1,
+  "CodestreamError: expected a marker at 149, found 069E": 1,
   "CodestreamError: expected SOT or EOC at 2397, found 108F": 1,
   "CodestreamError: expected SOT or EOC at 24695, found 65DB": 1,
   "CodestreamError: expected SOT or EOC at 25345, found EF2F": 1,
@@ -2011,8 +2011,8 @@
   "CodestreamError: expected SOT or EOC at 1854, found 525A": 1,
   "CodestreamError: expected SOT or EOC at 1851, found 0A2C": 1,
   "CodestreamError: expected SOT or EOC at 24955, found 37FC": 1,
-  "CodestreamError: expected SOT or EOC at 2868, found B801": 1,
   "CodestreamError: expected SOT or EOC at 24955, found 104B": 1,
+  "CodestreamError: expected SOT or EOC at 2868, found B801": 1,
   "CodestreamError: expected SOT or EOC at 25520, found 4F1F": 1,
   "CodestreamError: expected a marker at 102, found 0000": 1,
   "CodestreamError: expected SOT or EOC at 1850, found 1C52": 1,

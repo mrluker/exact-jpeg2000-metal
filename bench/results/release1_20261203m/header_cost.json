@@ -1,834 +1,834 @@
 {
- "commit": "aced77d68c5e13a2a62500b85e54fe8699f5669c",
+ "commit": "a9aad1c04a899c830f5545bf0fdc0c9632fbfb43",
  "tree_clean": true,
  "bench": "bench/results/release1_20261203e/bench.json",
  "files": 117,
  "cpu_routed": 90,
- "median_share_cpu": 0.0003216951414760751,
- "worst_share_cpu": 0.008227444505512577,
- "median_share_all": 0.00019949776847377325,
- "worst_share_all": 0.008227444505512577,
- "slowest_read_ms": 0.9485,
+ "median_share_cpu": 0.00032563594168823163,
+ "worst_share_cpu": 0.00837182101318247,
+ "median_share_all": 0.00020840980758248434,
+ "worst_share_all": 0.00837182101318247,
+ "slowest_read_ms": 0.9326,
  "over_1_percent_cpu": 0,
  "rows": [
   {
    "file": "generated/sizes/L-rgb8/0.0625MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0094,
+   "read_ms": 0.0092,
    "opj_all_ms": 2.666,
-   "share": 0.0035164981524320985
+   "share": 0.003453858325290036
   },
   {
    "file": "generated/sizes/L-rgb8/0.125MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0093,
+   "read_ms": 0.0086,
    "opj_all_ms": 3.885,
-   "share": 0.002391503325530461
+   "share": 0.0022095238533412784
   },
   {
    "file": "generated/sizes/L-rgb8/0.25MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0094,
+   "read_ms": 0.0101,
    "opj_all_ms": 6.139,
-   "share": 0.0015271190868845045
+   "share": 0.0016426052100195483
   },
   {
    "file": "generated/sizes/L-rgb8/0.5MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.01,
    "opj_all_ms": 11.118,
-   "share": 0.0007457261022839063
+   "share": 0.0008956639688876833
   },
   {
    "file": "generated/sizes/L-rgb8/1MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0095,
    "opj_all_ms": 21.201,
-   "share": 0.00038913280561810243
+   "share": 0.00044809273760794784
   },
   {
    "file": "generated/sizes/L-rgb8/2MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0099,
    "opj_all_ms": 42.5,
-   "share": 0.0001960707937969881
+   "share": 0.00023235265603836845
   },
   {
    "file": "generated/sizes/L-rgb8/4MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0086,
    "opj_all_ms": 82.112,
-   "share": 0.00010148273734303246
+   "share": 0.00010454014236933537
   },
   {
    "file": "generated/sizes/L-rgb8/8MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0082,
+   "read_ms": 0.0098,
    "opj_all_ms": 155.749,
-   "share": 5.270004096803104e-05
+   "share": 6.314011446845615e-05
   },
   {
    "file": "generated/sizes/L-rgb8/16MP.j2k",
    "route": "gpu",
-   "read_ms": 0.0088,
+   "read_ms": 0.0086,
    "opj_all_ms": 333.229,
-   "share": 2.6258244087867728e-05
+   "share": 2.5757093890373697e-05
   },
   {
    "file": "generated/sizes/Y-rgb8/0.0625MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0082,
    "opj_all_ms": 1.215,
-   "share": 0.006823854160652239
+   "share": 0.006721811100779246
   },
   {
    "file": "generated/sizes/Y-rgb8/0.125MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0082,
+   "read_ms": 0.0084,
    "opj_all_ms": 1.774,
-   "share": 0.004626820000411424
+   "share": 0.0047209562908064285
   },
   {
    "file": "generated/sizes/Y-rgb8/0.25MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0082,
+   "read_ms": 0.0083,
    "opj_all_ms": 2.594,
-   "share": 0.0031642393555862684
+   "share": 0.0031966193304120713
   },
   {
    "file": "generated/sizes/Y-rgb8/0.5MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0082,
+   "read_ms": 0.0084,
    "opj_all_ms": 4.293,
-   "share": 0.00190239936814507
+   "share": 0.0019508447379200102
   },
   {
    "file": "generated/sizes/Y-rgb8/1MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0082,
+   "read_ms": 0.0084,
    "opj_all_ms": 7.456,
-   "share": 0.0011008633165760166
+   "share": 0.0011232610873862013
   },
   {
    "file": "generated/sizes/Y-rgb8/2MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0082,
+   "read_ms": 0.0084,
    "opj_all_ms": 13.677,
-   "share": 0.0005971339100275488
+   "share": 0.0006123401666952258
   },
   {
    "file": "generated/sizes/Y-rgb8/4MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0085,
    "opj_all_ms": 26.75,
-   "share": 0.00031151434528493436
+   "share": 0.0003177550769297876
   },
   {
    "file": "generated/sizes/Y-rgb8/8MP.j2k",
    "route": "cpu",
-   "read_ms": 0.0082,
+   "read_ms": 0.0085,
    "opj_all_ms": 52.452,
-   "share": 0.00015648663327214938
+   "share": 0.0001612518223204684
   },
   {
    "file": "generated/sizes/Y-rgb8/16MP.j2k",
    "route": "gpu",
-   "read_ms": 0.0085,
+   "read_ms": 0.0086,
    "opj_all_ms": 107.382,
-   "share": 7.953886979639722e-05
+   "share": 7.99389112721952e-05
   },
   {
    "file": "generated/bpp/Y-rgb8/r12.j2k",
    "route": "cpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0085,
    "opj_all_ms": 31.25,
-   "share": 0.0002693440765142441
+   "share": 0.0002720002084970474
   },
   {
    "file": "generated/bpp/Y-rgb8/r16.j2k",
    "route": "cpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0085,
    "opj_all_ms": 28.363,
-   "share": 0.00029527823078978263
+   "share": 0.0002996864406280271
   },
   {
    "file": "generated/bpp/Y-rgb8/r2.j2k",
    "route": "cpu",
-   "read_ms": 0.0085,
+   "read_ms": 0.0086,
    "opj_all_ms": 72.048,
-   "share": 0.0001173936901003943
+   "share": 0.00011971155845427973
   },
   {
    "file": "generated/bpp/Y-rgb8/r24.j2k",
    "route": "cpu",
    "read_ms": 0.0085,
    "opj_all_ms": 25.612,
-   "share": 0.0003318759376672159
+   "share": 0.0003335168064466756
   },
   {
    "file": "generated/bpp/Y-rgb8/r3.j2k",
    "route": "cpu",
    "read_ms": 0.0085,
    "opj_all_ms": 66.009,
-   "share": 0.00012877041790563003
+   "share": 0.00012813374819120436
   },
   {
    "file": "generated/bpp/Y-rgb8/r32.j2k",
    "route": "gpu",
    "read_ms": 0.0085,
    "opj_all_ms": 24.189,
-   "share": 0.0003496646736952384
+   "share": 0.0003513996657791861
   },
   {
    "file": "generated/bpp/Y-rgb8/r4.j2k",
    "route": "cpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0085,
    "opj_all_ms": 53.609,
-   "share": 0.0001570072635391469
+   "share": 0.00015933843643886925
   },
   {
    "file": "generated/bpp/Y-rgb8/r48.j2k",
    "route": "gpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0088,
    "opj_all_ms": 23.041,
-   "share": 0.00036166002935514926
+   "share": 0.00038158215139688374
   },
   {
    "file": "generated/bpp/Y-rgb8/r6.j2k",
    "route": "cpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0088,
    "opj_all_ms": 42.186,
-   "share": 0.00019949776847377325
+   "share": 0.00020840980758248434
   },
   {
    "file": "generated/bpp/Y-rgb8/r64.j2k",
    "route": "gpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0086,
    "opj_all_ms": 22.318,
-   "share": 0.0003733761419648711
+   "share": 0.0003845753397407663
   },
   {
    "file": "generated/bpp/Y-rgb8/r8.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0086,
    "opj_all_ms": 36.778,
-   "share": 0.0002266028132744446
+   "share": 0.0002345161936803214
   },
   {
    "file": "generated/bpp/L-rgb8/lossless.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0086,
    "opj_all_ms": 82.219,
-   "share": 0.00010135137542869646
+   "share": 0.00010490249654598022
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/artificial.j2k",
    "route": "cpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0086,
    "opj_all_ms": 65.37,
-   "share": 0.00012811651307772072
+   "share": 0.0001319409264726013
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/big_building.j2k",
    "route": "gpu",
    "read_ms": 0.0087,
    "opj_all_ms": 796.075,
-   "share": 1.0887097430559378e-05
+   "share": 1.0887170548872242e-05
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/big_tree.j2k",
    "route": "gpu",
-   "read_ms": 0.0098,
+   "read_ms": 0.0087,
    "opj_all_ms": 664.871,
-   "share": 1.4727644546337643e-05
+   "share": 1.3034129574696356e-05
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/bridge.j2k",
    "route": "gpu",
-   "read_ms": 0.0096,
+   "read_ms": 0.0086,
    "opj_all_ms": 251.456,
-   "share": 3.827701855595936e-05
+   "share": 3.430038086653276e-05
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/cathedral.j2k",
    "route": "cpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0087,
    "opj_all_ms": 114.348,
-   "share": 7.324112760949561e-05
+   "share": 7.615334319775205e-05
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/deer.j2k",
    "route": "gpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0088,
    "opj_all_ms": 269.935,
-   "share": 3.1025900531204194e-05
+   "share": 3.272640477838816e-05
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/fireworks.j2k",
    "route": "cpu",
-   "read_ms": 0.0085,
+   "read_ms": 0.0086,
    "opj_all_ms": 77.836,
-   "share": 0.00010867758263849185
+   "share": 0.00011028316165053274
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/flower_foveon.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0086,
    "opj_all_ms": 40.006,
-   "share": 0.00020621918242037167
+   "share": 0.00021559212026980818
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/hdr.j2k",
    "route": "cpu",
-   "read_ms": 0.0095,
+   "read_ms": 0.0086,
    "opj_all_ms": 100.882,
-   "share": 9.376278948754096e-05
+   "share": 8.54962884476404e-05
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/leaves_iso_1600.j2k",
    "route": "gpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0086,
    "opj_all_ms": 134.634,
-   "share": 6.127727477390102e-05
+   "share": 6.406284126724944e-05
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/leaves_iso_200.j2k",
    "route": "cpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0086,
    "opj_all_ms": 115.571,
-   "share": 7.282970979804733e-05
+   "share": 7.462976500311376e-05
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/nightshot_iso_100.j2k",
    "route": "cpu",
-   "read_ms": 0.0086,
+   "read_ms": 0.0085,
    "opj_all_ms": 97.448,
-   "share": 8.807785321397399e-05
+   "share": 8.722607457857249e-05
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/nightshot_iso_1600.j2k",
    "route": "gpu",
-   "read_ms": 0.0086,
+   "read_ms": 0.0087,
    "opj_all_ms": 159.893,
-   "share": 5.394255265192885e-05
+   "share": 5.420502645327481e-05
   },
   {
    "file": "generated/ladder/ladder-L-rgb8/spider_web.j2k",
    "route": "gpu",
-   "read_ms": 0.0085,
+   "read_ms": 0.0086,
    "opj_all_ms": 138.551,
-   "share": 6.105311484282855e-05
+   "share": 6.194838463811403e-05
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/artificial.j2k",
    "route": "cpu",
-   "read_ms": 0.0085,
+   "read_ms": 0.0086,
    "opj_all_ms": 45.475,
-   "share": 0.00018599187651134047
+   "share": 0.00018874002050213134
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/big_building.j2k",
    "route": "gpu",
-   "read_ms": 0.0085,
+   "read_ms": 0.0087,
    "opj_all_ms": 269.065,
-   "share": 3.159090374271173e-05
+   "share": 3.221156335715708e-05
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/big_tree.j2k",
    "route": "gpu",
-   "read_ms": 0.0085,
+   "read_ms": 0.0086,
    "opj_all_ms": 198.242,
-   "share": 4.2876627091493324e-05
+   "share": 4.350732117065983e-05
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/bridge.j2k",
    "route": "cpu",
-   "read_ms": 0.0085,
+   "read_ms": 0.0086,
    "opj_all_ms": 73.566,
-   "share": 0.00011611307178657724
+   "share": 0.0001172413664398492
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/cathedral.j2k",
    "route": "cpu",
-   "read_ms": 0.0085,
+   "read_ms": 0.0088,
    "opj_all_ms": 39.857,
-   "share": 0.0002132625765996621
+   "share": 0.0002216424235104049
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/deer.j2k",
    "route": "cpu",
-   "read_ms": 0.0086,
+   "read_ms": 0.0085,
    "opj_all_ms": 69.431,
-   "share": 0.00012361928590968498
+   "share": 0.00012181934282977521
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/fireworks.j2k",
    "route": "cpu",
    "read_ms": 0.0085,
    "opj_all_ms": 49.371,
-   "share": 0.00017216597831789374
+   "share": 0.00017301720537789907
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/flower_foveon.j2k",
    "route": "cpu",
-   "read_ms": 0.0085,
+   "read_ms": 0.0086,
    "opj_all_ms": 23.493,
-   "share": 0.00036180770050107773
+   "share": 0.00036534332098903235
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/hdr.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0086,
    "opj_all_ms": 44.035,
-   "share": 0.00018830545118857532
+   "share": 0.0001958664326902225
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/leaves_iso_1600.j2k",
    "route": "cpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0085,
    "opj_all_ms": 39.483,
-   "share": 0.000213180416662111
+   "share": 0.0002163456231555693
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/leaves_iso_200.j2k",
    "route": "cpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0087,
    "opj_all_ms": 40.144,
-   "share": 0.00020862336737471614
+   "share": 0.0002169201050128902
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/nightshot_iso_100.j2k",
    "route": "cpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0088,
    "opj_all_ms": 49.186,
-   "share": 0.00017112597875554279
+   "share": 0.00017958387637983733
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/nightshot_iso_1600.j2k",
    "route": "cpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0087,
    "opj_all_ms": 47.07,
-   "share": 0.00017881883133779748
+   "share": 0.0001841090878363701
   },
   {
    "file": "generated/ladder/ladder-Y-rgb8/spider_web.j2k",
    "route": "gpu",
-   "read_ms": 0.0085,
+   "read_ms": 0.0086,
    "opj_all_ms": 84.646,
-   "share": 9.992179883695873e-05
+   "share": 0.00010141058254649794
   },
   {
    "file": "generated/ladder/ladder-L-gray16/artificial.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0074,
    "opj_all_ms": 52.161,
-   "share": 0.00013820706666154673
+   "share": 0.00014138967912919896
   },
   {
    "file": "generated/ladder/ladder-L-gray16/big_building.j2k",
    "route": "gpu",
-   "read_ms": 0.0075,
+   "read_ms": 0.0074,
    "opj_all_ms": 627.747,
-   "share": 1.1882115725117552e-05
+   "share": 1.1813684886333553e-05
   },
   {
    "file": "generated/ladder/ladder-L-gray16/big_tree.j2k",
    "route": "gpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0075,
    "opj_all_ms": 450.003,
-   "share": 1.6110997032055386e-05
+   "share": 1.657316277860334e-05
   },
   {
    "file": "generated/ladder/ladder-L-gray16/bridge.j2k",
    "route": "gpu",
    "read_ms": 0.0074,
    "opj_all_ms": 176.422,
-   "share": 4.180299988321884e-05
+   "share": 4.204121241441973e-05
   },
   {
    "file": "generated/ladder/ladder-L-gray16/cathedral.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0075,
    "opj_all_ms": 92.201,
-   "share": 7.817734378040813e-05
+   "share": 8.179918465697739e-05
   },
   {
    "file": "generated/ladder/ladder-L-gray16/deer.j2k",
    "route": "gpu",
-   "read_ms": 0.0073,
+   "read_ms": 0.0076,
    "opj_all_ms": 172.002,
-   "share": 4.23949891780069e-05
+   "share": 4.408671425624101e-05
   },
   {
    "file": "generated/ladder/ladder-L-gray16/fireworks.j2k",
    "route": "cpu",
-   "read_ms": 0.0073,
+   "read_ms": 0.0074,
    "opj_all_ms": 92.386,
-   "share": 7.937351029245367e-05
+   "share": 8.028267028095986e-05
   },
   {
    "file": "generated/ladder/ladder-L-gray16/flower_foveon.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0075,
    "opj_all_ms": 45.777,
-   "share": 0.00015748124176186596
+   "share": 0.0001638377111003203
   },
   {
    "file": "generated/ladder/ladder-L-gray16/hdr.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0074,
    "opj_all_ms": 90.756,
-   "share": 7.895900373218173e-05
+   "share": 8.126150166817878e-05
   },
   {
    "file": "generated/ladder/ladder-L-gray16/leaves_iso_1600.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0074,
    "opj_all_ms": 99.329,
-   "share": 7.298973106963746e-05
+   "share": 7.467157611812936e-05
   },
   {
    "file": "generated/ladder/ladder-L-gray16/leaves_iso_200.j2k",
    "route": "cpu",
-   "read_ms": 0.0073,
+   "read_ms": 0.0074,
    "opj_all_ms": 96.841,
-   "share": 7.572207145608393e-05
+   "share": 7.657858798112696e-05
   },
   {
    "file": "generated/ladder/ladder-L-gray16/nightshot_iso_100.j2k",
    "route": "cpu",
-   "read_ms": 0.0074,
+   "read_ms": 0.0075,
    "opj_all_ms": 100.543,
-   "share": 7.335196933708113e-05
+   "share": 7.459493849436918e-05
   },
   {
    "file": "generated/ladder/ladder-L-gray16/nightshot_iso_1600.j2k",
    "route": "cpu",
-   "read_ms": 0.0074,
+   "read_ms": 0.0075,
    "opj_all_ms": 115.462,
-   "share": 6.387406292163784e-05
+   "share": 6.460101591948318e-05
   },
   {
    "file": "generated/ladder/ladder-L-gray16/spider_web.j2k",
    "route": "gpu",
-   "read_ms": 0.0073,
+   "read_ms": 0.0075,
    "opj_all_ms": 154.747,
-   "share": 4.7122224848271967e-05
+   "share": 4.846619902834537e-05
   },
   {
    "file": "sentinel2/T33UWP_20230711T094549_B01.jp2",
    "route": "gpu",
-   "read_ms": 0.0612,
+   "read_ms": 0.0611,
    "opj_all_ms": 520.278,
-   "share": 0.00011764676294817102
+   "share": 0.00011740656088700139
   },
   {
    "file": "sentinel2/T33UWP_20230711T094549_B02.jp2",
    "route": "gpu",
-   "read_ms": 0.0713,
+   "read_ms": 0.0693,
    "opj_all_ms": 797.561,
-   "share": 8.943888251871153e-05
+   "share": 8.682721877664235e-05
   },
   {
    "file": "sentinel2/T33UWP_20230711T094549_B05.jp2",
    "route": "gpu",
-   "read_ms": 0.0504,
+   "read_ms": 0.0525,
    "opj_all_ms": 984.594,
-   "share": 5.120585028329056e-05
+   "share": 5.3321462762596085e-05
   },
   {
    "file": "sentinel2/T33UWP_20230711T094549_B08.jp2",
    "route": "gpu",
-   "read_ms": 0.0703,
+   "read_ms": 0.0716,
    "opj_all_ms": 936.925,
-   "share": 7.502418761415326e-05
+   "share": 7.644687932898466e-05
   },
   {
    "file": "sentinel2/T33UWP_20230711T094549_TCI.jp2",
    "route": "gpu",
-   "read_ms": 0.9485,
+   "read_ms": 0.9326,
    "opj_all_ms": 4682.174,
-   "share": 0.00020257683815189445
+   "share": 0.00019918632439462486
   },
   {
    "file": "nema-j2k/CT1_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0075,
    "opj_all_ms": 3.004,
-   "share": 0.0023858165356036667
+   "share": 0.00249667073936064
   },
   {
    "file": "nema-j2k/CT2_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0071,
+   "read_ms": 0.0075,
    "opj_all_ms": 2.443,
-   "share": 0.0029164825795226735
+   "share": 0.0030527928652721403
   },
   {
    "file": "nema-j2k/MG1_J2KR.j2k",
    "route": "gpu",
-   "read_ms": 0.0075,
+   "read_ms": 0.0077,
    "opj_all_ms": 147.604,
-   "share": 5.081162367577682e-05
+   "share": 5.222063679495935e-05
   },
   {
    "file": "nema-j2k/MR1_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0073,
    "opj_all_ms": 3.556,
-   "share": 0.0020269884888179123
+   "share": 0.002062427067523665
   },
   {
    "file": "nema-j2k/MR2_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0073,
+   "read_ms": 0.0075,
    "opj_all_ms": 8.778,
-   "share": 0.0008305963990315675
+   "share": 0.0008496209808452766
   },
   {
    "file": "nema-j2k/MR3_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.007,
+   "read_ms": 0.0072,
    "opj_all_ms": 2.231,
-   "share": 0.003156441517244375
+   "share": 0.0032308513105770553
   },
   {
    "file": "nema-j2k/MR4_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0071,
+   "read_ms": 0.0072,
    "opj_all_ms": 2.353,
-   "share": 0.003010199412773175
+   "share": 0.0030811716946094426
   },
   {
    "file": "nema-j2k/NM1_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.007,
+   "read_ms": 0.0072,
    "opj_all_ms": 1.959,
-   "share": 0.003594701901466156
+   "share": 0.0036584955961987825
   },
   {
    "file": "nema-j2k/RG1_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0074,
    "opj_all_ms": 45.908,
-   "share": 0.0001570090412615774
+   "share": 0.00016156214116443227
   },
   {
    "file": "nema-j2k/RG2_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0073,
+   "read_ms": 0.0074,
    "opj_all_ms": 21.969,
-   "share": 0.00033378857125397713
+   "share": 0.00033761185199948824
   },
   {
    "file": "nema-j2k/RG3_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0075,
    "opj_all_ms": 12.33,
-   "share": 0.0005879965123613965
+   "share": 0.0006048639878231824
   },
   {
    "file": "nema-j2k/SC1_J2KR.j2k",
    "route": "cpu",
    "read_ms": 0.0075,
    "opj_all_ms": 43.419,
-   "share": 0.00017273541309194968
+   "share": 0.000173703328778159
   },
   {
    "file": "nema-j2k/US1_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0085,
    "opj_all_ms": 4.168,
-   "share": 0.0020093513579392043
+   "share": 0.0020393350066870964
   },
   {
    "file": "nema-j2k/VL1_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0085,
    "opj_all_ms": 5.787,
-   "share": 0.0014256099208414359
+   "share": 0.001468800467923245
   },
   {
    "file": "nema-j2k/VL2_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0086,
    "opj_all_ms": 6.09,
-   "share": 0.0013683101373353028
+   "share": 0.0014095238374763326
   },
   {
    "file": "nema-j2k/VL3_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0085,
    "opj_all_ms": 6.013,
-   "share": 0.0013858321530636944
+   "share": 0.001413604941881379
   },
   {
    "file": "nema-j2k/VL4_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0085,
+   "read_ms": 0.0087,
    "opj_all_ms": 77.761,
-   "share": 0.00010876967621319328
+   "share": 0.00011145695521782732
   },
   {
    "file": "nema-j2k/VL5_J2KR.j2k",
    "route": "gpu",
-   "read_ms": 0.0085,
+   "read_ms": 0.0087,
    "opj_all_ms": 198.624,
-   "share": 4.2794165397292464e-05
+   "share": 4.3630249941889906e-05
   },
   {
    "file": "nema-j2k/VL6_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0085,
    "opj_all_ms": 9.351,
-   "share": 0.0008912413930710643
+   "share": 0.0009089943872882827
   },
   {
    "file": "nema-j2k/XA1_J2KR.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0073,
    "opj_all_ms": 6.95,
-   "share": 0.001031221996108405
+   "share": 0.0010492035569690113
   },
   {
    "file": "nema-j2k/CT1_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0071,
+   "read_ms": 0.0072,
    "opj_all_ms": 0.964,
-   "share": 0.007347509562505479
+   "share": 0.007478235273996824
   },
   {
    "file": "nema-j2k/CT2_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.007,
+   "read_ms": 0.0071,
    "opj_all_ms": 0.905,
-   "share": 0.00778014529805157
+   "share": 0.007872955966226303
   },
   {
    "file": "nema-j2k/MG1_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0074,
    "opj_all_ms": 50.93,
-   "share": 0.00014072242043890466
+   "share": 0.00014563115602938854
   },
   {
    "file": "nema-j2k/MR1_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.007,
+   "read_ms": 0.0072,
    "opj_all_ms": 0.965,
-   "share": 0.007253880926210028
+   "share": 0.007425910199707654
   },
   {
    "file": "nema-j2k/MR2_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0073,
    "opj_all_ms": 3.328,
-   "share": 0.0021535435315364827
+   "share": 0.002203425817872183
   },
   {
    "file": "nema-j2k/MR3_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0071,
+   "read_ms": 0.0072,
    "opj_all_ms": 0.866,
-   "share": 0.008227444505512577
+   "share": 0.00837182101318247
   },
   {
    "file": "nema-j2k/MR4_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.007,
+   "read_ms": 0.0072,
    "opj_all_ms": 0.994,
-   "share": 0.007083532690881964
+   "share": 0.007251479945911968
   },
   {
    "file": "nema-j2k/NM1_J2KI.j2k",
    "route": "cpu",
    "read_ms": 0.007,
    "opj_all_ms": 0.972,
-   "share": 0.007158464372709945
+   "share": 0.007201641042996581
   },
   {
    "file": "nema-j2k/RG1_J2KI.j2k",
    "route": "cpu",
    "read_ms": 0.0072,
    "opj_all_ms": 12.971,
-   "share": 0.0005556989489042091
+   "share": 0.0005589389405146881
   },
   {
    "file": "nema-j2k/RG2_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0073,
    "opj_all_ms": 13.353,
-   "share": 0.0005429489251416176
+   "share": 0.0005492435302759729
   },
   {
    "file": "nema-j2k/RG3_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0073,
    "opj_all_ms": 7.073,
-   "share": 0.0010190908064325475
+   "share": 0.0010309578284935146
   },
   {
    "file": "nema-j2k/SC1_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0074,
    "opj_all_ms": 20.025,
-   "share": 0.00035790226581540154
+   "share": 0.0003682880821671528
   },
   {
    "file": "nema-j2k/US1_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0085,
    "opj_all_ms": 3.237,
-   "share": 0.002561316899966781
+   "share": 0.002638855186608385
   },
   {
    "file": "nema-j2k/VL1_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0085,
    "opj_all_ms": 3.651,
-   "share": 0.0022596561522622268
+   "share": 0.0023396418643418944
   },
   {
    "file": "nema-j2k/VL2_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0083,
+   "read_ms": 0.0085,
    "opj_all_ms": 3.677,
-   "share": 0.0022662520359999984
+   "share": 0.002322813355674684
   },
   {
    "file": "nema-j2k/VL3_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0082,
+   "read_ms": 0.0085,
    "opj_all_ms": 3.661,
-   "share": 0.002242004556331567
+   "share": 0.0023102924294873557
   },
   {
    "file": "nema-j2k/VL4_J2KI.j2k",
    "route": "cpu",
    "read_ms": 0.0085,
    "opj_all_ms": 29.091,
-   "share": 0.00029074217401784774
+   "share": 0.00029362944687536836
   },
   {
    "file": "nema-j2k/VL5_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0084,
+   "read_ms": 0.0086,
    "opj_all_ms": 63.157,
-   "share": 0.00013327109253242122
+   "share": 0.0001365640920802753
   },
   {
    "file": "nema-j2k/VL6_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0082,
+   "read_ms": 0.0084,
    "opj_all_ms": 3.581,
-   "share": 0.0022920912261183654
+   "share": 0.002350185104952415
   },
   {
    "file": "nema-j2k/XA1_J2KI.j2k",
    "route": "cpu",
-   "read_ms": 0.0072,
+   "read_ms": 0.0073,
    "opj_all_ms": 3.355,
-   "share": 0.0021359175388130807
+   "share": 0.002185693329919113
   }
  ]
 }

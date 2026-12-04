@@ -115,7 +115,15 @@ First public release: decoding.
   257 and 5,772). `dtype` other than "narrow" or "int32" raises ValueError. The TLM model counts entries instead of
   listing them.
 
+- The reference is stated as OpenJPEG 2.5.4 built without contraction AND without `-ffast-math`: OpenJPEG's CMake
+  adds `-ffast-math` to GCC Release builds (not to Clang ones). With Apple clang, `-ffast-math -ffp-contract=off`
+  decodes the gate files like the reference and the probe accepts it; `-ffast-math` alone is refused by the probe.
+  A GCC `-ffast-math` build was not checked here and may pass the probe (README Limits).
+
 ## Planned for 0.2
+
+- Probe cases that discriminate a GCC `-ffast-math` build (exact-gpu-jpeg2000 found one decoding lossy files
+  differently that a seven-case probe accepted).
 
 - Refuse, on every route, a file whose packet headers give a code-block more than 109 coding passes (the native
   Tier-2 reads them already for the GPU path): the memory limit then bounds malformed files too (audit 10).

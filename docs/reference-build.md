@@ -5,8 +5,9 @@ Apple clang version 21.0.0 (clang-2100.1.1.101), 2026-12-02. Data: `bench/result
 
 ## The reference samples
 
-**The reference is OpenJPEG 2.5.4 built without floating-point contraction:** `-ffp-contract=off` with Clang, or
-MSVC for x86-64 (which does not fuse). This is the build whose samples exact-gpu-jpeg2000 matches on the PC.
+**The reference is OpenJPEG 2.5.4 built without floating-point contraction and without `-ffast-math`:**
+`-ffp-contract=off` with Clang, or MSVC for x86-64 (which does not fuse). This is the build whose samples
+exact-gpu-jpeg2000 matches on the PC.
 
 OpenJPEG 2.5.4 was built from its release tag twice with the same compiler, by `tools/openjpeg/build.sh` (no
 CMake; the flags of CMake's Release build on AppleClang, which does not add `-ffast-math`):
@@ -22,6 +23,18 @@ No file changed between success and failure. Clang's default for ARM is `-ffp-co
 and an add written in one expression; OpenJPEG's 9/7 lifting (`w + ((l + r) * c)`) and its ICT are written that
 way. So **a Mac OpenJPEG built with the compiler's defaults gives other lossy samples than OpenJPEG on x86-64**.
 Homebrew's build was not checked.
+
+**`-ffast-math`.** OpenJPEG's `CMakeLists.txt` ("Compiler specific flags") adds `-ffast-math` to the Release
+configuration when the compiler is GCC (`CMAKE_COMPILER_IS_GNUCC`); a Clang build does not get it, and
+`tools/openjpeg/build.sh` never adds it. exact-gpu-jpeg2000 measured a GCC Release build on Linux decoding lossy gate
+files differently from the reference, which its own probe did not catch. Checked here (2026-12-04, Apple clang 21,
+the same file list, not kept in `bench/results`):
+- `-ffast-math -ffp-contract=off`: every gate file OpenJPEG decodes came out as the reference's, and this
+  package's probe (`_openjpeg.reference_check()`, three lossy files) accepts it;
+- `-ffast-math` alone (contraction on): as many gate files differ as with the default build, and the probe refuses
+  it (all three probes differ).
+So on Apple clang the part of `-ffast-math` that changes samples is contraction, which the probe catches. A GCC
+`-ffast-math` build could not be built or checked here; it may pass the probe. Use the bundled build.
 
 The fusion does not make OpenJPEG faster here: on the 117 benchmark files the strict build took 16,905.5 ms in all
 on 10 threads and 79,093.7 ms on one; the default build 17,437.6 and 78,417.3 ms (timed builds, see below).

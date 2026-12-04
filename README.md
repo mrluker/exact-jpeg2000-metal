@@ -13,13 +13,17 @@ version `run.json` records. How each number is measured and which result file it
 
 ## The reference, exactly
 
-**The reference is OpenJPEG 2.5.4 built without floating-point contraction (`-ffp-contract=off`).** That is the
+**The reference is OpenJPEG 2.5.4 built without floating-point contraction (`-ffp-contract=off`) and without
+`-ffast-math`.** That is the
 build whose samples exact-gpu-jpeg2000 matches on the PC (MSVC for x86-64 does not fuse either). It matters on a
 Mac: Apple clang's default for ARM fuses a multiply and an add written in one expression, and OpenJPEG's 9/7 and
 colour transform are written that way. Built with the compiler's defaults, OpenJPEG 2.5.4 has
 <!--claim:fma-instructions#1-->92 fused multiply-add instructions (the reference build has
 <!--claim:fma-instructions#2-->0) and decodes <!--claim:default-build-differs#1-->474 of the
 <!--claim:default-build-differs#2-->1148 gate files differently, all of them lossy. Homebrew's build was not checked.
+OpenJPEG's own CMake build adds `-ffast-math` to Release builds when the compiler is GCC (its `CMakeLists.txt`,
+"Compiler specific flags"); Clang builds, Apple's included, do not get it. exact-gpu-jpeg2000 found such a GCC
+build on Linux decoding lossy gate files differently from the reference.
 Details: [`docs/reference-build.md`](docs/reference-build.md).
 
 So the package carries its own OpenJPEG: `tools/build_native.sh` fetches the 2.5.4 release source (size and SHA-256
@@ -332,6 +336,9 @@ one of the values above (raised before any work) and, when the OpenJPEG library 
 - The GPU path declines some files: JP2 colour boxes it leaves to OpenJPEG (channel definitions, palettes), rarely
   used codestream features (progression order changes, packed packet headers), damaged or truncated files, and the
   denormal case above. OpenJPEG decodes those.
+- The OpenJPEG library check (three probe decodes, `reference_check()`) refuses a build that fuses multiply-adds,
+  `-ffast-math` with Apple clang included. A GCC `-ffast-math` build (CMake's Release type on Linux) was not tested
+  here and may pass it while decoding some lossy files differently: use the bundled build.
 - Files the GPU path does not take are decoded by OpenJPEG 2.5.4 inside your process, so they have OpenJPEG's
   robustness on damaged or hostile input. One class where OpenJPEG 2.5.4 writes outside a heap buffer is known and
   refused on every side with `DecodeError`, before OpenJPEG runs: a TLM marker that lists fewer tile-parts for a

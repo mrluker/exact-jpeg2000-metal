@@ -139,7 +139,7 @@ def test_lenient_jp2c_and_jp2h():
             ">IIHBBBB", 96, 160, 3, 7, 7, 0, 0)))),
     }
     for name, make in shapes.items():
-        no_input = lambda d: {k: v for k, v in ej._guard(d).parts.items() if k != "input"}     # noqa: E731
+        no_input = lambda d: {k: v for k, v in ej._guard(d).parts.items() if k not in ("input", "tier1")}  # noqa: E731  (both count the file's bytes)
         assert no_input(make(big)) == no_input(big), name
         refused(make(big))
         img = same_as_openjpeg(make(RGB))                         # OpenJPEG reads these; decode() equals it

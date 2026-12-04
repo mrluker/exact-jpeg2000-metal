@@ -340,10 +340,10 @@ holds OpenJPEG's warnings, on the GPU route it is empty.
   The limit is the Mac's physical memory (`EJ2K_MAX_IMAGE_BYTES` changes it), against an estimate of OpenJPEG's main
   allocations from the headers: the image buffers, a JP2 palette's planes, the per-tile structures, the code-block,
   precinct and tag tree records of the largest tile (4 x 4 code-blocks take about 30 bytes a sample), the tile and
-  wavelet buffers, the input copies, and our output copies of the components (`src/exact_jpeg2000_metal/_alloc.py`,
+  wavelet buffers, each OpenJPEG thread's Tier-1 state, the input copies, and our output copies of the components (`src/exact_jpeg2000_metal/_alloc.py`,
   with OpenJPEG 2.5.4's struct sizes checked when it is built; exact-gpu-jpeg2000's estimate, with this build's
-  sizes). It is an estimate of the main allocations, not of every allocation: it leaves out each OpenJPEG thread's
-  Tier-1 scratch (about 33 KB a thread, plus small per-code-block buffers). `bench/guard_peak.py` checks it against
+  sizes). It is an estimate of the main allocations, not of every allocation (small per-code-block buffers and the like
+  are left out). `bench/guard_peak.py` checks it against
   the measured peak of 14 decodes made to stress it, at 1 and 10 threads; the measure is the process's physical
   footprint (`phys_footprint`), which counts the memory a process has touched, so it is weaker than a commit-charge
   measure (memory allocated and never touched is not in it). `decode_batch()` keeps the files OpenJPEG decodes at once within the limit

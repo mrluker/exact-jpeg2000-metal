@@ -12,6 +12,10 @@ component (see output).
   tile     the code-block, precinct and tag tree records of the largest tile, at the worst coding style of any COD or
            COC (main header and every tile-part header); with more than one tile, the tile buffer
   wavelet  one row buffer per wavelet job (one per thread) and the main one, of the largest tile side
+  tier1    each OpenJPEG thread's Tier-1 state, as exact-gpu-jpeg2000 counts it: threads x (2 x 4096 x 4 + 65536 +
+           100 x 160) + the file's bytes (the sample and flag buffers of the largest code-block, opj_t1_t and the
+           thread's state, up to 100 queued code-block jobs per worker; the code-blocks' data decoded at once, at
+           most the file)
   input    our copy of the file for OpenJPEG's stream, OpenJPEG's copy of the tile data, its 1 MiB stream buffer
   output   our copies of the components in their output types (int32 with a palette): all of them, since on macOS
            the OpenJPEG buffers freed after each copy stay in the footprint (exact-gpu-jpeg2000 counts the largest)
@@ -47,7 +51,7 @@ KNOWN = frozenset((0xFF50, 0xFF51, 0xFF52, 0xFF53, 0xFF55, 0xFF57, 0xFF58, 0xFF5
 SOT, SOD, SIZ, COD, COC = 0xFF90, 0xFF93, 0xFF51, 0xFF52, 0xFF53
 MCT_MARKERS = (0xFF74, 0xFF75, 0xFF77)
 MAX_TILE_PARTS = 1 << 17
-PARTS = ("image", "palette", "params", "tile", "wavelet", "input", "output")
+PARTS = ("image", "palette", "params", "tile", "wavelet", "tier1", "input", "output")
 
 
 @dataclass
@@ -354,6 +358,7 @@ def estimate(data, dtype="narrow", threads=1, out=True):
         if tp > 1:
             parts["tile"] += sum(4 * a * b for a, b in tiles)
         parts["wavelet"] = max(max(a, b) for a, b in tiles) * _S["dwt_row_bytes"] * (max(int(threads), 1) + 1)
+        parts["tier1"] = max(int(threads), 1) * (2 * 4096 * 4 + 65536 + 100 * 160) + len(data)
         parts["input"] = 2 * len(data) + STREAM_BUFFER
         if out:
             # every output component, not only the largest: _openjpeg.decode frees each OpenJPEG buffer after its

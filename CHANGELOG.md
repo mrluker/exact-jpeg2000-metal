@@ -88,6 +88,11 @@ First public release: decoding.
 - `bench/struct_fuzz.py` also builds that TLM class and Psot values other than exact and 0, and fails a run in which
   the GPU path decoded nothing.
 
+- The memory limit's estimate counts each OpenJPEG thread's Tier-1 state, as exact-gpu-jpeg2000 does: threads x
+  (2 x 4096 x 4 + 65536 + 100 x 160) + the file's bytes. Without it the validate run on 8671f28 measured one of the
+  28 guard-peak decodes (a 9/7 gray file at 10 threads) at 0.999 of the estimate; earlier runs' lowest ratios were
+  1.004 and 1.005.
+
 ## Planned for 0.2
 
 - Label a cdef box with bytes after its entries as exact-gpu-jpeg2000 does once both agree on it: OpenJPEG accepts
@@ -99,9 +104,5 @@ First public release: decoding.
 - Decline files with more than 16,384 tiles straight to OpenJPEG (overridable), before the GPU planning: the largest
   tile count among the 1,012 files the GPU path decodes identically is 1,924. Measured on the 0.1.0 gate corpus.
 - The fuzz harness: hash each decode once (the API modes hash about 9.7 GB twice on the slowest case).
-- The memory limit's estimate: add each OpenJPEG thread's Tier-1 state, as exact-gpu-jpeg2000 does: threads x
-  (2 x 4096 x 4 + 65536 + 100 x 160) + the file's bytes (the sample and flag buffers of the largest code-block,
-  opj_t1_t and the thread's state, up to 100 queued code-block jobs per worker, and the code-blocks' data being
-  decoded at once, at most the file).
 - Fuzzing: compare a public decode with OpenJPEG at exactly the thread count the route used, recorded on the result
   (0.1.0 compares with OpenJPEG on 1 thread, which can only report more).

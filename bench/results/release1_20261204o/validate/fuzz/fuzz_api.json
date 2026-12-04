@@ -7,7 +7,7 @@
  "poison": false,
  "tiny_declines": 0,
  "timeout": 60.0,
- "slowest_case_seconds": 12.971,
+ "slowest_case_seconds": 14.547,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",
@@ -94,7 +94,7 @@
   "Y9-yuv420.j2k",
   "Y9-yuv422-tiles.j2k"
  ],
- "seconds": 75.3,
+ "seconds": 76.6,
  "counts": {
   "declined": 6191,
   "identical": 3738,

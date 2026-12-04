@@ -30,7 +30,7 @@ RES = os.path.join(ROOT, "bench", "results")
 CURRENT = "release1_20261203e"           # the release folder of the timed results (the full run)
 # the validation results: a validate-only run on a later commit whose fix touches only the header walk, the memory
 # limit, tests, harness or docs (route_equality.json shows that every benchmark and batch file plans the same route)
-VALIDATE_RUN = "release1_20261204n"
+VALIDATE_RUN = "release1_20261204o"
 VALIDATE_FILES = ("validate", "route_equality.json", "header_cost.json")
 BUILDS = os.path.join(ROOT, "bench", "results", "20261202_step1")   # the reference-build study (openjpeg_builds.py)
 WG04_SETS = ("medical", "medical-lossy")  # NEMA WG04 samples: licence not stated (docs/DATASETS.md)
@@ -208,6 +208,9 @@ CLAIMS = {
                      sum(len(json.load(open(p))["findings"])
                          for p in glob.glob(path("validate", "fuzz", "fuzz_*.json")))),
     "fuzz-runs": lambda: len(fuzz_runs()),
+    "termall-overestimate": lambda: (lambda r: (f"{r['estimate'] / r['measured']:.1f}", f"{r['estimate'] / 2**30:.1f}",
+                                                f"{r['measured'] / 2**30:.2f}"))(
+        next(r for r in load("validate", "guard_peak.json")["rows"] if r["file"] == "rgb-cb4-termall" and r["threads"] == 1)),
     "tlm-overflow": lambda: (load("validate", "tlm_overflow.json")["files"], load("validate", "tlm_overflow.json")["overflow"],
                              load("validate", "tlm_overflow.json")["flagged"], load("validate", "tlm_overflow.json")["missed"],
                              load("validate", "tlm_overflow.json")["flagged_and_decoded"]),

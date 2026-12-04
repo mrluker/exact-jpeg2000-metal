@@ -27,7 +27,7 @@ class DecodeError(Exception):
     """The file is not decoded: OpenJPEG rejects it; or it would need more memory than the limit (the message names
     EJ2K_MAX_IMAGE_BYTES); or OpenJPEG 2.5.4 would write outside a buffer on it (a TLM listing fewer tile-parts than
     the file has; the message says "outside a buffer"; refused before OpenJPEG runs); or memory ran out while copying
-    OpenJPEG's output (the message says so)."""
+    OpenJPEG's output (the message says so). An invalid argument (prefer, dtype) raises ValueError instead."""
 
 
 @dataclass
@@ -157,7 +157,9 @@ def decode(data: bytes, dtype: str = "narrow", prefer: str = "auto", threads: in
 
     prefer: "auto" (the GPU when the crossover table says it is faster), "gpu" (the GPU whenever its path
     reproduces the file), "cpu" (always OpenJPEG). dtype: "narrow" (uint8/int8 up to 8 bits, uint16/int16 up to 16,
-    int32 above) or "int32". threads: OpenJPEG's threads when it decodes (default: every CPU)."""
+    int32 above) or "int32". threads: OpenJPEG's threads when it decodes (default: every CPU).
+
+    A file that is not decoded raises DecodeError. Any other prefer or dtype raises ValueError, before any work."""
     from . import _decode, _host, _metal, _selfcheck
     from ._codestream import CodestreamError, Unsupported
     if prefer not in ("auto", "gpu", "cpu"):
@@ -293,7 +295,8 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
     Failures: a file OpenJPEG rejects comes back as its DecodeError. A GPU failure on a file (MetalError) or a failure
     while planning sends the file to OpenJPEG (a planning failure also warns, once per call). Anything else a worker
     raises (NotReference: the OpenJPEG library is not the reference; OSError: no libopenjp2) is raised by
-    decode_batch once every thread has stopped; it never returns a list with a missing entry."""
+    decode_batch once every thread has stopped; it never returns a list with a missing entry. Any other prefer or
+    dtype raises ValueError, before any file is read."""
     import bisect
     import heapq
     from . import _decode, _host, _metal

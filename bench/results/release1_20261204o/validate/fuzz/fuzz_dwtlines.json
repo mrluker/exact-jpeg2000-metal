@@ -7,7 +7,7 @@
  "poison": false,
  "tiny_declines": 0,
  "timeout": 20.0,
- "slowest_case_seconds": 0.201,
+ "slowest_case_seconds": 0.192,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",

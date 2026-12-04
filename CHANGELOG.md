@@ -101,7 +101,10 @@ First public release: decoding.
   bytes, `opj_t2_read_packet_data`), whatever the QCD says: OpenJPEG takes the pass count from the packet headers.
   Before, a 4 x 4 code-block TERMALL file measured 0.708 of the estimate (audit 8) and a 16-bit 8 x 8 one 0.662
   (audit 9, with a bound from the QCD); audit 9's 74 measurements are now all within it (lowest ratio 1.181). It is
-  deliberately high for such files (up to about 10x). `bench/guard_peak.py` adds a TERMALL style and two 16-bit
+  deliberately high for such files (up to about 10x). It assumes at most 109 coding passes per code-block (Part 1,
+  B.10.6): a malformed file whose packet headers claim more passes can make OpenJPEG allocate beyond the estimate,
+  by up to tens of bytes per byte of the file (audit 10, from OpenJPEG's source: it does not check the count), and
+  is not refused. `bench/guard_peak.py` adds a TERMALL style and two 16-bit
   TERMALL files (18 files). A huge tile grid with a TLM no longer makes the overflow
   check build a list per tile (it raised OverflowError or MemoryError instead of DecodeError, and lost a whole
   `decode_batch()`); `decode_batch()`'s CPU workers also turn any failure of the estimate into that file's
@@ -113,6 +116,9 @@ First public release: decoding.
   listing them.
 
 ## Planned for 0.2
+
+- Refuse, on every route, a file whose packet headers give a code-block more than 109 coding passes (the native
+  Tier-2 reads them already for the GPU path): the memory limit then bounds malformed files too (audit 10).
 
 - The memory limit for TERMALL / BYPASS files: bound the segment records and data chunks by the file's size (each
   needs packet header bits and data) instead of the worst case per code-block, which can be 10x high.

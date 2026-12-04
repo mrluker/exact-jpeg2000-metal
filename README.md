@@ -318,7 +318,10 @@ files with a signed or direct-use palette (and odd JP2 layouts with such a palet
 every component (see [Limits](#limits)). A lossy file goes to
 the GPU only after `self_check()` has passed on this GPU and macOS build (the result is cached). The samples,
 component shapes, precisions and signs are the same on every route; `Image.warnings` is not: on the CPU route it
-holds OpenJPEG's warnings, on the GPU route it is empty.
+holds OpenJPEG's warnings, on the GPU route it is empty. A file that is not decoded raises `DecodeError` (also each
+failed entry of `decode_batch()`); the only other exceptions are `ValueError` for a `prefer` or `dtype` that is not
+one of the values above (raised before any work) and, when the OpenJPEG library itself is wrong, `NotReference` or
+`OSError`.
 
 ## Limits
 
@@ -346,9 +349,13 @@ holds OpenJPEG's warnings, on the GPU route it is empty.
   with OpenJPEG 2.5.4's struct sizes checked when it is built; exact-gpu-jpeg2000's estimate, with this build's
   sizes). It is an estimate of the main allocations, not of every allocation (small per-code-block buffers and the like
   are left out). For code-blocks coded with TERMALL or BYPASS it counts OpenJPEG's per-pass segment records and
-  data chunks at their worst, which can be about 10 times what a decode uses (a 12 MP RGB file with 4 x 4
-  code-blocks: 10.9 GB estimated, 1.07 GB measured), so such files are refused well before they would exhaust
-  memory; raise `EJ2K_MAX_IMAGE_BYTES` to decode them. `bench/guard_peak.py` checks it against
+  data chunks at their worst, which can be about <!--claim:termall-overestimate#1-->10.3 times what a decode uses
+  (`bench/guard_peak.py`'s RGB file with 4 x 4 code-blocks and TERMALL: <!--claim:termall-overestimate#2-->10.7 GiB
+  estimated, <!--claim:termall-overestimate#3-->1.04 GiB measured), so such files are refused well before they would exhaust
+  memory; raise `EJ2K_MAX_IMAGE_BYTES` to decode them. The estimate assumes at most 109 coding passes per
+  code-block (Part 1, B.10.6): a malformed file whose packet headers claim more can make OpenJPEG allocate beyond
+  it, by up to tens of bytes per byte of the file; such a file is not refused (decode untrusted files in a separate
+  process, as above). `bench/guard_peak.py` checks it against
   the measured peak of 18 decodes made to stress it, at 1 and 10 threads; the measure is the process's physical
   footprint (`phys_footprint`), which counts the memory a process has touched, so it is weaker than a commit-charge
   measure (memory allocated and never touched is not in it). `decode_batch()` keeps the files OpenJPEG decodes at once within the limit
@@ -381,6 +388,6 @@ python3 bench/reproduce.py --pc-results <exact-gpu-jpeg2000>/bench/results/relea
 builds everything, fetches every data set from its original source (SHA-256 checked, `docs/DATASETS.md`), runs every
 gate, the fuzzing and every benchmark, draws the charts and prints each claim beside the published value. The
 timed results of this release are in `bench/results/release1_20261203e/` and its validation results in
-`bench/results/release1_20261204n/` (`docs/CLAIMS.md` says which run each comes from).
+`bench/results/release1_20261204o/` (`docs/CLAIMS.md` says which run each comes from).
 
 MIT licence (`LICENSE`). OpenJPEG (BSD-2) and the parts ported from it: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

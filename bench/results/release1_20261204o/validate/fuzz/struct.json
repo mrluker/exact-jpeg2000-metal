@@ -3,8 +3,8 @@
  "start": 0,
  "seed": 301,
  "timeout": 60.0,
- "slowest_case_seconds": 0.091,
- "seconds": 159.9,
+ "slowest_case_seconds": 0.084,
+ "seconds": 160.0,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",

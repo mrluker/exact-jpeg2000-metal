@@ -7,7 +7,7 @@
  "poison": true,
  "tiny_declines": 0,
  "timeout": 60.0,
- "slowest_case_seconds": 10.917,
+ "slowest_case_seconds": 12.725,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",
@@ -94,7 +94,7 @@
   "Y9-yuv420.j2k",
   "Y9-yuv422-tiles.j2k"
  ],
- "seconds": 181.2,
+ "seconds": 182.7,
  "counts": {
   "declined": 6020,
   "identical": 3906,
@@ -300,8 +300,8 @@
   "Rejected: rejected: opj_decode failed: Invalid tile number 1; Fail to re": 1,
   "Rejected: rejected: opj_decode failed: read: segment too long (361) with": 1,
   "Rejected: rejected: opj_decode failed: read: segment too long (43) with ": 1,
-  "Rejected: rejected: opj_decode failed: read: segment too long (8363) wit": 1,
   "Rejected: rejected: opj_decode failed: read: segment too long (975) with": 1,
+  "Rejected: rejected: opj_decode failed: read: segment too long (8363) wit": 1,
   "Rejected: rejected: opj_decode failed: read: segment too long (760) with": 1,
   "Rejected: rejected: opj_decode failed: read: segment too long (514) with": 1,
   "Rejected: rejected: opj_decode failed: read: segment too long (132) with": 1,

@@ -94,6 +94,12 @@ def support_check(jp, cs):
     # jp2_canonical); nothing is decoded before this point
     if jp is not None and not jp.canonical:
         raise Unsupported("JP2 box layout not canonical (OpenJPEG decodes it)")
+    # last too, after every reason above (so a file declined for another reason keeps it, as exact-gpu-jpeg2000 gives
+    # it), and still before any table is built: the GPU path's tables cost about 100 KB per component and 10 KB per
+    # tile-component (audit 9: 16,384 components took 1.7 GiB and 15 s); real files have at most 257 components and
+    # 5,772 tile-components
+    if cs.ncomp > 512 or cs.ncomp * cs.ntiles_x * cs.ntiles_y > 16384:
+        raise Unsupported("more than 512 components or 16,384 tile-components")
 
 
 def _tgt_nodes(cw, ch):

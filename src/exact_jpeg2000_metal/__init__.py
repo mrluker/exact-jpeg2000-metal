@@ -162,6 +162,8 @@ def decode(data: bytes, dtype: str = "narrow", prefer: str = "auto", threads: in
     from ._codestream import CodestreamError, Unsupported
     if prefer not in ("auto", "gpu", "cpu"):
         raise ValueError(f"prefer must be 'auto', 'gpu' or 'cpu', not {prefer!r}")
+    if dtype not in ("narrow", "int32"):
+        raise ValueError(f"dtype must be 'narrow' or 'int32', not {dtype!r}")
     data = bytes(data)
     if prefer == "cpu":
         return _cpu(data, dtype, threads, "prefer='cpu'")
@@ -298,6 +300,8 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
     from ._codestream import Unsupported
     if prefer not in ("auto", "gpu", "cpu"):
         raise ValueError(f"prefer must be 'auto', 'gpu' or 'cpu', not {prefer!r}")
+    if dtype not in ("narrow", "int32"):
+        raise ValueError(f"dtype must be 'narrow' or 'int32', not {dtype!r}")
     datas = [bytes(d) for d in datas]
     fatal = []                      # what a thread raised that is not a file's own result (re-raised after join)
     n = len(datas)

@@ -4,11 +4,12 @@ OpenJPEG allocates besides the image (4 x 4 code-blocks, 2 x 2 precincts, many t
 
 python -I bench/guard_peak.py --opj <opj_compress 2.5.4> --work <empty folder> --out <json> [--threads 1,10]
 
-Files (16, made here; nothing is downloaded): a 4000 x 3000 gray image and an RGB one, a smooth sine pattern plus
+Files (18, made here; nothing is downloaded): a 4000 x 3000 gray image and an RGB one, a smooth sine pattern plus
 Gaussian noise (sigma 12, fixed seed), each encoded by opj_compress -r 20 in 8 styles: default; -b 4,4;
 -b 4,4 -c [2,2] for each resolution (on a 640 x 480 crop, see STYLES); -t 1000,1000 (12 tiles); -t 1500,1500 -b 4,4; -I -n 9;
 -I -b 4,4 (the styles of exact-gpu-jpeg2000's check); -b 4,4 -M 4 (TERMALL: OpenJPEG keeps a segment record per coding
-pass, added after audit 8).
+pass, added after audit 8); and a 16-bit 1000 x 1000 image (mid-grey, one sample in 16 at 0 or 65535) losslessly
+with -b 8,8 -M 4 and -b 8,8 -M 4 -n 1 (every bit plane coded: the most segments and data chunks, audit 9).
 Measure: each decode (decode(prefer="cpu", threads=t)) runs in a fresh process after a warm-up decode of a 64 x 64
 file; measured = the process's peak physical footprint during the decode (proc_pid_rusage: interval maximum, reset
 just before) minus its footprint just before. The footprint counts the memory the process has touched (dirty or
@@ -38,6 +39,9 @@ STYLES = [("default", [], False), ("cb4", ["-b", "4,4"], False), ("cb4-prec2", [
           ("tiles1000", ["-t", "1000,1000"], False), ("tiles1500-cb4", ["-t", "1500,1500", "-b", "4,4"], False),
           ("i97-n9", ["-I", "-n", "9"], False), ("i97-cb4", ["-I", "-b", "4,4"], False),
           ("cb4-termall", ["-b", "4,4", "-M", "4"], False)]       # TERMALL: a segment record per pass (audit 8)
+# 16-bit, every bit plane coded (no rate target): TERMALL with 8 x 8 code-blocks keeps the most segment records and
+# data chunks per code-block (audit 9 measured 0.662 of the estimate before the chunk term)
+EXTRA = [("noise16", "cb8-termall", ["-b", "8,8", "-M", "4"]), ("noise16", "cb8-termall-n1", ["-b", "8,8", "-M", "4", "-n", "1"])]
 
 CHILD = r'''
 import ctypes, json, sys
@@ -64,11 +68,11 @@ print(json.dumps({"reset": reset, "before": before, "after": after, "path": img.
 '''
 
 
-def write_pnm(path, a):
+def write_pnm(path, a, maxval=255):
     with open(path, "wb") as fh:
         h, w = a.shape[:2]
-        fh.write(f"{'P5' if a.ndim == 2 else 'P6'}\n{w} {h}\n255\n".encode())
-        fh.write(a.astype(np.uint8).tobytes())
+        fh.write(f"{'P5' if a.ndim == 2 else 'P6'}\n{w} {h}\n{maxval}\n".encode())
+        fh.write(a.astype(np.uint8 if maxval == 255 else ">u2").tobytes())
 
 
 def images(work):
@@ -84,6 +88,11 @@ def images(work):
         p = os.path.join(work, f"{name}.{'pgm' if a.ndim == 2 else 'ppm'}")
         write_pnm(p, a)
         out[name] = p
+    n16 = np.full((1000, 1000), 32768, dtype=np.int64)          # mid-grey, one sample in 16 at 0 or 65535
+    hit = rng.random(n16.shape) < 1 / 16
+    n16[hit] = np.where(rng.random(n16.shape) < 0.5, 0, 65535)[hit]
+    out["noise16"] = os.path.join(work, "noise16.pgm")
+    write_pnm(out["noise16"], n16, maxval=65535)
     return out
 
 
@@ -101,11 +110,11 @@ def main():
     warm = os.path.join(a.work, "warm.j2k")
     subprocess.run([a.opj, "-i", src["warm"], "-o", warm], check=True, capture_output=True)
     rows, ok = [], True
-    for kind in ("gray", "rgb"):
-        for style, args, small in STYLES:
+    jobs = [(kind, style, src[kind + ("-small" if small else "")], ["-r", "20"] + args) for kind in ("gray", "rgb")
+            for style, args, small in STYLES] + [(kind, style, src[kind], args) for kind, style, args in EXTRA]
+    for kind, style, source, args in jobs:
             f = os.path.join(a.work, f"{kind}-{style}.j2k")
-            e = subprocess.run([a.opj, "-i", src[kind + ("-small" if small else "")], "-o", f, "-r", "20"] + args,
-                               capture_output=True)
+            e = subprocess.run([a.opj, "-i", source, "-o", f] + args, capture_output=True)
             if e.returncode:
                 rows.append({"file": f"{kind}-{style}", "error": f"opj_compress exit {e.returncode}"})
                 ok = False

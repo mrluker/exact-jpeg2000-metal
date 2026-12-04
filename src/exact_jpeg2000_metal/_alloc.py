@@ -75,30 +75,21 @@ class _Style:
         self.ppx = [15] * 33
         self.ppy = [15] * 33
         self.cbsty = 0           # the OR of every COD/COC code-block style (0x01 BYPASS, 0x04 TERMALL: more segments)
-        self.mb = 0              # the largest bit-plane count any QCD/QCC allows (exponent + guard bits - 1), 0 unread
         self.tlm = []            # the TLM segment bodies (after Ltlm), in main header order
         self.main_end = 0        # where the main header walk stopped (the first SOT)
 
-    def take_q(self, b, p, end, qcc, csiz):
-        """The QCD (qcc False) or QCC segment at p: the largest exponent + guard bits - 1 (OpenJPEG's numbps)."""
-        q = p + 4 + ((1 if csiz < 257 else 2) if qcc else 0)
-        if q + 2 > end:
-            return
-        sq = b[q]
-        gb, style = sq >> 5, sq & 0x1F
-        # the exponent: SPqcd >> 3 (one byte each, no quantisation), or the top 5 bits of each 2 byte value
-        vals = b[q + 1:end] if style == 0 else b[q + 1:end - 1:2]
-        if vals:
-            self.mb = max(self.mb, (max(vals) >> 3) + gb - 1)
-
     def seg_records(self):
         """Segment records OpenJPEG holds per code-block (t2.c opj_t2_init_seg grows cblk->segs 10 at a time): 10,
-        or with TERMALL or BYPASS one segment per pass at worst, at most 3 x numbps - 2 passes (109 at most, B.10.6),
-        rounded up to the next 10 (audit 8: a 4 x 4 code-block TERMALL file measured 0.708 of the estimate with 10)."""
-        if not self.cbsty & 0x05:
-            return NB_SEGS
-        passes = min(3 * self.mb - 2, 109) if self.mb > 0 else 109
-        return max(NB_SEGS, -(-passes // 10) * 10)
+        or with TERMALL or BYPASS one segment per coding pass at worst: 110 (109 passes, B.10.6). The pass count comes
+        from the packet headers, which OpenJPEG does not check against the QCD's bit planes (audit 9), so the QCD
+        cannot bound it."""
+        return 110 if self.cbsty & 0x05 else NB_SEGS
+
+    def chunk_bytes(self):
+        """With TERMALL or BYPASS, each segment that carries data has an opj_tcd_seg_data_chunk_t (16 bytes) in a
+        per code-block array grown to 1, 3, 7, ... 127 entries (t2.c opj_t2_read_packet_data; audit 9 measured 0.662
+        of the estimate without it): 127 x 16 bytes and a heap block, per code-block."""
+        return 127 * 16 + HEAP if self.cbsty & 0x05 else 0
 
     def take(self, b, p, end, coc, csiz):
         """The COD (coc False) or COC segment at p (its marker), ending at end."""
@@ -170,8 +161,6 @@ def _walk(b, o, parts=True):
                 csiz = u16(p + 38)          # SIZ at p: Lsiz p+2, Rsiz p+4, Xsiz p+6 ... Csiz p+38, components p+40
         elif m in (COD, COC):
             st.take(b, p, end, m == COC, csiz)
-        elif m in (0xFF5C, 0xFF5D):
-            st.take_q(b, p, end, m == 0xFF5D, csiz)
         elif m in MCT_MARKERS:
             m_bytes += seg
         elif m == 0xFF55:
@@ -198,8 +187,7 @@ def _walk(b, o, parts=True):
             seg = u16(q + 2)
             if m in (COD, COC):
                 st.take(b, q, min(q + 2 + seg, lim), m == COC, csiz)
-            elif m in (0xFF5C, 0xFF5D):
-                st.take_q(b, q, min(q + 2 + seg, lim), m == 0xFF5D, csiz)
+
             q += 2 + seg
         parts += 1
         if psot < 14 or p + psot + 2 > n:
@@ -211,7 +199,7 @@ def _walk(b, o, parts=True):
 def _records(tw, th, st):
     """Code-block, precinct and tag tree records of one tile-component (tcd.c opj_tcd_init_tile)."""
     nl = st.nl
-    per_cblk = PER_CBLK + (st.seg_records() - NB_SEGS) * _S["opj_tcd_seg_t"]
+    per_cblk = PER_CBLK + (st.seg_records() - NB_SEGS) * _S["opj_tcd_seg_t"] + st.chunk_bytes()
     rec = _S["opj_tcd_tilecomp_t"] + (nl + 1) * _S["opj_tcd_resolution_t"]
     for r in range(nl + 1):
         k = nl - r
@@ -262,7 +250,8 @@ def _overflow(data, p, st):
         nt = -(-(x1 - xto) // xt) * -(-(y1 - yto) // yt)
         if nt > 65535:
             return None                            # OpenJPEG refuses the file at SIZ (j2k.c: more than 65535 tiles)
-        tiles = []                                 # opj_j2k_read_tlm: the entries' tile numbers, in order
+        count = [0] * nt                           # opj_j2k_read_tlm: entries per tile (counted, not listed)
+        entries = 0
         for body in st.tlm:
             if len(body) < 2:
                 return None                        # OpenJPEG fails reading the main header
@@ -274,15 +263,13 @@ def _overflow(data, p, st):
             if size % esz:
                 return None
             for i in range(size // esz):
-                t = len(tiles) if st_ == 0 else int.from_bytes(body[2 + i * esz:2 + i * esz + st_], "big")
+                t = entries if st_ == 0 else int.from_bytes(body[2 + i * esz:2 + i * esz + st_], "big")
                 if t >= nt:
                     return None
-                tiles.append(t)
-        if not tiles:
+                count[t] += 1
+                entries += 1
+        if not entries:
             return None
-        count = [0] * nt
-        for t in tiles:
-            count[t] += 1
         if min(count) == 0:
             return None                            # a tile without an entry: OpenJPEG drops the TLM index
         def bad(isot, tpsot):

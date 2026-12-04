@@ -345,8 +345,11 @@ holds OpenJPEG's warnings, on the GPU route it is empty.
   wavelet buffers, each OpenJPEG thread's Tier-1 state, the input copies, and our output copies of the components (`src/exact_jpeg2000_metal/_alloc.py`,
   with OpenJPEG 2.5.4's struct sizes checked when it is built; exact-gpu-jpeg2000's estimate, with this build's
   sizes). It is an estimate of the main allocations, not of every allocation (small per-code-block buffers and the like
-  are left out). `bench/guard_peak.py` checks it against
-  the measured peak of 16 decodes made to stress it, at 1 and 10 threads; the measure is the process's physical
+  are left out). For code-blocks coded with TERMALL or BYPASS it counts OpenJPEG's per-pass segment records and
+  data chunks at their worst, which can be about 10 times what a decode uses (a 12 MP RGB file with 4 x 4
+  code-blocks: 10.9 GB estimated, 1.07 GB measured), so such files are refused well before they would exhaust
+  memory; raise `EJ2K_MAX_IMAGE_BYTES` to decode them. `bench/guard_peak.py` checks it against
+  the measured peak of 18 decodes made to stress it, at 1 and 10 threads; the measure is the process's physical
   footprint (`phys_footprint`), which counts the memory a process has touched, so it is weaker than a commit-charge
   measure (memory allocated and never touched is not in it). `decode_batch()` keeps the files OpenJPEG decodes at once within the limit
   together (a file waits until it fits). Because our copies are counted, a file is refused before OpenJPEG alone would

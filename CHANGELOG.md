@@ -36,7 +36,7 @@ First public release: decoding.
   them (including a box header it cannot read, an XL length of 2^32 or more, after which it reads the codestream,
   and jp2h sub-boxes placed before jp2h after an unknown box, which it applies), and an unknown marker after SOC
   skipped as it skips it. `bench/guard_peak.py` checks the estimate against
-  the measured peak of 16 decodes made to stress it, at 1 and 10 threads. `EJ2K_MAX_IMAGE_BYTES` changes the limit.
+  the measured peak of 18 decodes made to stress it, at 1 and 10 threads. `EJ2K_MAX_IMAGE_BYTES` changes the limit.
   `decode_batch()` keeps the files OpenJPEG decodes at once within the limit together; a file over it on its own
   gets its DecodeError and the rest decode. Below the limit `decode()` equals OpenJPEG: seed 289 case 8768 (decoded
   by OpenJPEG on a 16 GB Mac) is pinned as identical by `bench/fuzz_pins.py`. OpenJPEG failing without a message
@@ -96,15 +96,28 @@ First public release: decoding.
   28 guard-peak decodes (a 9/7 gray file at 10 threads) at 0.999 of the estimate; earlier runs' lowest ratios were
   1.004 and 1.005.
 
-- Memory limit (audit 8): with TERMALL or BYPASS code-blocks the estimate counts OpenJPEG's segment records per
-  code-block at their worst (one per coding pass, bounded by the QCD's bit planes, rounded up to the next 10;
-  `opj_t2_init_seg`); a 4 x 4 code-block TERMALL file had measured 0.708 of the estimate, and now 1.9.
-  `bench/guard_peak.py` adds a TERMALL style (16 files). A huge tile grid with a TLM no longer makes the overflow
+- Memory limit (audits 8 and 9): with TERMALL or BYPASS code-blocks the estimate counts, per code-block, OpenJPEG's
+  segment records at their worst (110: one per coding pass, `opj_t2_init_seg`) and its data-chunk array (127 x 16
+  bytes, `opj_t2_read_packet_data`), whatever the QCD says: OpenJPEG takes the pass count from the packet headers.
+  Before, a 4 x 4 code-block TERMALL file measured 0.708 of the estimate (audit 8) and a 16-bit 8 x 8 one 0.662
+  (audit 9, with a bound from the QCD); audit 9's 74 measurements are now all within it (lowest ratio 1.181). It is
+  deliberately high for such files (up to about 10x). `bench/guard_peak.py` adds a TERMALL style and two 16-bit
+  TERMALL files (18 files). A huge tile grid with a TLM no longer makes the overflow
   check build a list per tile (it raised OverflowError or MemoryError instead of DecodeError, and lost a whole
   `decode_batch()`); `decode_batch()`'s CPU workers also turn any failure of the estimate into that file's
   DecodeError.
 
+- The GPU path declines a file with more than 512 components or 16,384 tile-components before building its tables
+  (audit 9: a 49 KB file with 16,384 components took 1.7 GiB and 15 s in that header pass; real files have at most
+  257 and 5,772). `dtype` other than "narrow" or "int32" raises ValueError. The TLM model counts entries instead of
+  listing them.
+
 ## Planned for 0.2
+
+- The memory limit for TERMALL / BYPASS files: bound the segment records and data chunks by the file's size (each
+  needs packet header bits and data) instead of the worst case per code-block, which can be 10x high.
+- The header walks: cap the marker segments walked (audit 9: 64 MiB of tiny marker segments take 2 to 12 s in pure
+  Python; linear, not a hang).
 
 - Label a cdef box with bytes after its entries as exact-gpu-jpeg2000 does once both agree on it: OpenJPEG accepts
   the extra bytes, both packages call it a header error now (issue397.jp2, which OpenJPEG refuses for another

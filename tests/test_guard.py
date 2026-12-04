@@ -426,17 +426,44 @@ def test_huge_tile_count_with_a_tlm():
 
 def test_termall_segment_records():
     """With TERMALL or BYPASS OpenJPEG keeps up to one segment record per coding pass (opj_t2_init_seg grows them
-    10 at a time): the estimate counts them from the code-block style and the QCD's bit-plane bound (audit 8: a
-    4 x 4 code-block TERMALL file had measured 0.708 of the estimate)."""
+    10 at a time) and a data chunk per segment (opj_t2_read_packet_data grows that array to 127): the estimate counts
+    110 records and the 127-entry chunk array per code-block whatever the QCD says, since OpenJPEG takes the pass
+    count from the packet headers (audits 8 and 9: measured 0.708, then 0.662, of the estimate before)."""
     from exact_jpeg2000_metal import _alloc
     st = _alloc._Style()
-    assert st.seg_records() == 10
-    st.cbsty, st.mb = 0x04, 18
-    assert st.seg_records() == 60                         # 3 x 18 - 2 = 52 passes
-    st.mb = 0
-    assert st.seg_records() == 110                        # the QCD not read: 109 passes at most
+    assert st.seg_records() == 10 and st.chunk_bytes() == 0
+    for style in (0x04, 0x01, 0x05):
+        st.cbsty = style
+        assert st.seg_records() == 110 and st.chunk_bytes() == 127 * 16 + _alloc.HEAP
     st.cbsty = 0x40                                       # another style bit alone: unchanged
-    assert st.seg_records() == 10
+    assert st.seg_records() == 10 and st.chunk_bytes() == 0
+
+
+def test_bad_dtype_and_many_components():
+    """dtype must be "narrow" or "int32" (audit 9: anything else was taken as narrow). A file with 16,384 components
+    is declined by the GPU path before its tables are built (audit 9: 1.7 GiB and 15 s in the header pass)."""
+    from exact_jpeg2000_metal import _codestream as csp, _host
+    for call in (lambda: ej.decode(RGB, dtype="bogus", prefer="cpu"), lambda: ej.decode_batch([RGB], dtype="bogus")):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("dtype not checked")
+    comps = [(7, 1, 1)] * 16384
+    d = siz_only(64, 64, 64, 64, comps, extra=cod(4, 4, 1)) 
+    try:
+        jp, cs = csp.parse(d)
+    except csp.CodestreamError:
+        return                                            # refused even earlier
+    t = __import__("time").perf_counter()
+    try:
+        _host.support_check(jp, cs)
+    except csp.Unsupported as e:
+        assert "16,384 tile-components" in str(e) or "512 components" in str(e)
+    else:
+        raise AssertionError("not declined")
+    assert __import__("time").perf_counter() - t < 1.0
 
 
 def test_palette_scan_is_linear():

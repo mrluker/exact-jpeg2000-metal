@@ -25,7 +25,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 class DecodeError(Exception):
     """The file is not decoded: OpenJPEG rejects it; or it would need more memory than the limit (the message names
-    EJ2K_MAX_IMAGE_BYTES); or memory ran out while copying OpenJPEG's output (the message says so)."""
+    EJ2K_MAX_IMAGE_BYTES); or OpenJPEG 2.5.4 would write outside a buffer on it (a TLM listing fewer tile-parts than
+    the file has; the message says "outside a buffer"; refused before OpenJPEG runs); or memory ran out while copying
+    OpenJPEG's output (the message says so)."""
 
 
 @dataclass
@@ -315,7 +317,11 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
     def cpu_one(i, reason):
         if fatal:                   # the library failed for an earlier file: it would fail again; stop early
             return
-        g = _guard(datas[i], dtype, threads=1)                         # one OpenJPEG thread per file here
+        try:
+            g = _guard(datas[i], dtype, threads=1)                     # one OpenJPEG thread per file here
+        except Exception as e:      # noqa: BLE001 - the estimate must never lose the batch (audit 8)
+            out[i] = DecodeError(f"the file's headers could not be read for the memory limit ({type(e).__name__})")
+            return
         hold = g.need if g is not None and g.need <= limit else 0      # above the limit: _cpu refuses it
         if hold:
             with mem_cv:

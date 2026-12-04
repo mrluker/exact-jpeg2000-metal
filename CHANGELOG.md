@@ -36,7 +36,7 @@ First public release: decoding.
   them (including a box header it cannot read, an XL length of 2^32 or more, after which it reads the codestream,
   and jp2h sub-boxes placed before jp2h after an unknown box, which it applies), and an unknown marker after SOC
   skipped as it skips it. `bench/guard_peak.py` checks the estimate against
-  the measured peak of 14 decodes made to stress it, at 1 and 10 threads. `EJ2K_MAX_IMAGE_BYTES` changes the limit.
+  the measured peak of 16 decodes made to stress it, at 1 and 10 threads. `EJ2K_MAX_IMAGE_BYTES` changes the limit.
   `decode_batch()` keeps the files OpenJPEG decodes at once within the limit together; a file over it on its own
   gets its DecodeError and the rest decode. Below the limit `decode()` equals OpenJPEG: seed 289 case 8768 (decoded
   by OpenJPEG on a 16 GB Mac) is pinned as identical by `bench/fuzz_pins.py`. OpenJPEG failing without a message
@@ -77,11 +77,14 @@ First public release: decoding.
 - Refused on every side with `DecodeError`, before OpenJPEG runs: files on which OpenJPEG 2.5.4 writes outside a
   heap buffer (a valid TLM listing fewer tile-parts for a tile than the file has, the extra tile-part with TNsot 0:
   `opj_j2k_read_sod` writes past the index `opj_j2k_build_tp_index_from_tlm` sized; AddressSanitizer:
-  heap-buffer-overflow). `_alloc.openjpeg_overflow` models OpenJPEG's TLM reading and its tile-part walk; on 1,500
-  generated TLM files it flagged all 165 that overflow under AddressSanitizer and refused no file OpenJPEG decodes.
+  heap-buffer-overflow). `_alloc.openjpeg_overflow` models OpenJPEG's TLM reading and its tile-part walk; on the 1,500
+  generated TLM files of `bench/tlm_overflow_check.py` it flagged all 165 that overflow under AddressSanitizer and
+  refused none that OpenJPEG decodes. It is conservative: audit 8 generated 63,000 more such files, missed no
+  overflow, and found 119 malformed files it refuses although OpenJPEG decodes or rejects them without overflowing.
   The fuzz harnesses never run OpenJPEG on such a file. 0 of the 4,183 gate, benchmark, batch and seed files are
-  affected. `decode()` and `_cpu` take the check from the memory limit's own header walk; `decode_batch()` runs it
-  only on the GPU thread for files with a TLM (none of the batch folders' files has one). `bench/tlm_overflow_check.py`
+  affected. `_cpu` takes the check from the memory limit's own header walk; `decode()` runs it before a GPU decode
+  of a file with a TLM, and `decode_batch()` on its GPU thread for files with a TLM (none of the batch folders' files
+  has one). Above 65,535 tiles it does not run (OpenJPEG refuses such a file at SIZ). `bench/tlm_overflow_check.py`
   regenerates the 1,500 files and checks the predicate against the AddressSanitizer labels recorded in
   `bench/tlm_overflow_labels.json` (with `tools/openjpeg/asan_driver.c` built under AddressSanitizer it records
   them again); it is a validate step.
@@ -92,6 +95,14 @@ First public release: decoding.
   (2 x 4096 x 4 + 65536 + 100 x 160) + the file's bytes. Without it the validate run on 8671f28 measured one of the
   28 guard-peak decodes (a 9/7 gray file at 10 threads) at 0.999 of the estimate; earlier runs' lowest ratios were
   1.004 and 1.005.
+
+- Memory limit (audit 8): with TERMALL or BYPASS code-blocks the estimate counts OpenJPEG's segment records per
+  code-block at their worst (one per coding pass, bounded by the QCD's bit planes, rounded up to the next 10;
+  `opj_t2_init_seg`); a 4 x 4 code-block TERMALL file had measured 0.708 of the estimate, and now 1.9.
+  `bench/guard_peak.py` adds a TERMALL style (16 files). A huge tile grid with a TLM no longer makes the overflow
+  check build a list per tile (it raised OverflowError or MemoryError instead of DecodeError, and lost a whole
+  `decode_batch()`); `decode_batch()`'s CPU workers also turn any failure of the estimate into that file's
+  DecodeError.
 
 ## Planned for 0.2
 

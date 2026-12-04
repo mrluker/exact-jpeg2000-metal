@@ -49,6 +49,7 @@ def main():
     ap.add_argument("--asan-driver", help="tools/openjpeg/asan_driver.c built with AddressSanitizer")
     ap.add_argument("--write-labels", action="store_true", help="record the build's verdicts (needs --asan-driver)")
     ap.add_argument("--keep", default="", help="folder to write the 1,500 files to")
+    ap.add_argument("--out", default="", help="write the counts as JSON here (validate.sh keeps it)")
     a = ap.parse_args()
     from exact_jpeg2000_metal import _alloc
     rows = []
@@ -80,6 +81,11 @@ def main():
             r.setdefault("decodes", old["decodes"])
     miss = [r["i"] for r in rows if r["overflow"] and not r["predicate"]]
     over = [r for r in rows if r["predicate"] and not r["overflow"]]
+    if a.out:
+        with open(a.out, "w") as fh:
+            json.dump({"files": len(rows), "overflow": sum(r["overflow"] for r in rows),
+                       "flagged": sum(r["predicate"] for r in rows), "missed": len(miss),
+                       "flagged_without_overflow": len(over), "flagged_and_decoded": sum(r["decodes"] for r in over)}, fh, indent=1)
     print(f"tlm overflow: {len(rows)} files with a TLM; overflow under AddressSanitizer {sum(r['overflow'] for r in rows)}, "
           f"flagged {sum(r['predicate'] for r in rows)}, missed {len(miss)}; flagged without an overflow "
           f"{len(over)}, of them OpenJPEG decodes {sum(r['decodes'] for r in over)}")

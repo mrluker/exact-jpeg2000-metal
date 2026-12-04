@@ -208,6 +208,9 @@ CLAIMS = {
                      sum(len(json.load(open(p))["findings"])
                          for p in glob.glob(path("validate", "fuzz", "fuzz_*.json")))),
     "fuzz-runs": lambda: len(fuzz_runs()),
+    "tlm-overflow": lambda: (load("validate", "tlm_overflow.json")["files"], load("validate", "tlm_overflow.json")["overflow"],
+                             load("validate", "tlm_overflow.json")["flagged"], load("validate", "tlm_overflow.json")["missed"],
+                             load("validate", "tlm_overflow.json")["flagged_and_decoded"]),
     "struct-fuzz": lambda: (load("validate", "fuzz", "struct.json")["cases"],
                             len(load("validate", "fuzz", "struct.json")["findings"]),
                             load("validate", "fuzz", "struct.json")["gpu_decoded"]["gpu"]),

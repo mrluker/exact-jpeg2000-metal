@@ -1,6 +1,6 @@
 """What OpenJPEG 2.5.4 allocates to decode a file, estimated from its headers, for the memory limit (__init__).
 
-The estimate (estimate()) is the sum of seven parts, each from OpenJPEG's own allocation sites, with the struct sizes
+The estimate (estimate()) is the sum of eight parts, each from OpenJPEG's own allocation sites, with the struct sizes
 of the 2.5.4 build (tools/openjpeg/opj_sizes.c prints them from its headers; tools/build_native.sh fails when they
 differ from SIZES below). It is the same estimate as exact-gpu-jpeg2000's ("ej2k size-guard estimate v2"), with two
 differences: the wavelet row size is this build's (32 bytes on arm64, without SSE2), and the output counts every
@@ -74,8 +74,31 @@ class _Style:
         self.cbw = self.cbh = 99
         self.ppx = [15] * 33
         self.ppy = [15] * 33
+        self.cbsty = 0           # the OR of every COD/COC code-block style (0x01 BYPASS, 0x04 TERMALL: more segments)
+        self.mb = 0              # the largest bit-plane count any QCD/QCC allows (exponent + guard bits - 1), 0 unread
         self.tlm = []            # the TLM segment bodies (after Ltlm), in main header order
         self.main_end = 0        # where the main header walk stopped (the first SOT)
+
+    def take_q(self, b, p, end, qcc, csiz):
+        """The QCD (qcc False) or QCC segment at p: the largest exponent + guard bits - 1 (OpenJPEG's numbps)."""
+        q = p + 4 + ((1 if csiz < 257 else 2) if qcc else 0)
+        if q + 2 > end:
+            return
+        sq = b[q]
+        gb, style = sq >> 5, sq & 0x1F
+        # the exponent: SPqcd >> 3 (one byte each, no quantisation), or the top 5 bits of each 2 byte value
+        vals = b[q + 1:end] if style == 0 else b[q + 1:end - 1:2]
+        if vals:
+            self.mb = max(self.mb, (max(vals) >> 3) + gb - 1)
+
+    def seg_records(self):
+        """Segment records OpenJPEG holds per code-block (t2.c opj_t2_init_seg grows cblk->segs 10 at a time): 10,
+        or with TERMALL or BYPASS one segment per pass at worst, at most 3 x numbps - 2 passes (109 at most, B.10.6),
+        rounded up to the next 10 (audit 8: a 4 x 4 code-block TERMALL file measured 0.708 of the estimate with 10)."""
+        if not self.cbsty & 0x05:
+            return NB_SEGS
+        passes = min(3 * self.mb - 2, 109) if self.mb > 0 else 109
+        return max(NB_SEGS, -(-passes // 10) * 10)
 
     def take(self, b, p, end, coc, csiz):
         """The COD (coc False) or COC segment at p (its marker), ending at end."""
@@ -91,6 +114,7 @@ class _Style:
         self.nl = max(self.nl, nl)
         self.cbw = min(self.cbw, (b[sp + 1] & 0x0F) + 2)
         self.cbh = min(self.cbh, (b[sp + 2] & 0x0F) + 2)
+        self.cbsty |= b[sp + 3]
         if scod & 1:
             for r in range(nl + 1):
                 if sp + 5 + r >= end:
@@ -146,6 +170,8 @@ def _walk(b, o, parts=True):
                 csiz = u16(p + 38)          # SIZ at p: Lsiz p+2, Rsiz p+4, Xsiz p+6 ... Csiz p+38, components p+40
         elif m in (COD, COC):
             st.take(b, p, end, m == COC, csiz)
+        elif m in (0xFF5C, 0xFF5D):
+            st.take_q(b, p, end, m == 0xFF5D, csiz)
         elif m in MCT_MARKERS:
             m_bytes += seg
         elif m == 0xFF55:
@@ -172,6 +198,8 @@ def _walk(b, o, parts=True):
             seg = u16(q + 2)
             if m in (COD, COC):
                 st.take(b, q, min(q + 2 + seg, lim), m == COC, csiz)
+            elif m in (0xFF5C, 0xFF5D):
+                st.take_q(b, q, min(q + 2 + seg, lim), m == 0xFF5D, csiz)
             q += 2 + seg
         parts += 1
         if psot < 14 or p + psot + 2 > n:
@@ -183,6 +211,7 @@ def _walk(b, o, parts=True):
 def _records(tw, th, st):
     """Code-block, precinct and tag tree records of one tile-component (tcd.c opj_tcd_init_tile)."""
     nl = st.nl
+    per_cblk = PER_CBLK + (st.seg_records() - NB_SEGS) * _S["opj_tcd_seg_t"]
     rec = _S["opj_tcd_tilecomp_t"] + (nl + 1) * _S["opj_tcd_resolution_t"]
     for r in range(nl + 1):
         k = nl - r
@@ -198,7 +227,7 @@ def _records(tw, th, st):
             ex = min(st.cbw, px - 1) if px > 0 else st.cbw
             ey = min(st.cbh, py - 1) if py > 0 else st.cbh
         ncb = (-(-bw // (1 << ex)) + 1) * (-(-bh // (1 << ey)) + 1)
-        rec += bands * (ncb * PER_CBLK + nprec * PER_PREC)
+        rec += bands * (ncb * per_cblk + nprec * PER_PREC)
     return rec
 
 
@@ -231,6 +260,8 @@ def _overflow(data, p, st):
         if not xt or not yt or xto >= x1 or yto >= y1:
             return None
         nt = -(-(x1 - xto) // xt) * -(-(y1 - yto) // yt)
+        if nt > 65535:
+            return None                            # OpenJPEG refuses the file at SIZ (j2k.c: more than 65535 tiles)
         tiles = []                                 # opj_j2k_read_tlm: the entries' tile numbers, in order
         for body in st.tlm:
             if len(body) < 2:

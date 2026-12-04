@@ -407,6 +407,38 @@ def test_openjpeg_overflow_refused():
     same_as_openjpeg(ok)
 
 
+def test_huge_tile_count_with_a_tlm():
+    """A 1 x 1 tile grid of a huge image plus a TLM (audit 8): the overflow check stops at OpenJPEG's own limit of
+    65535 tiles instead of building a list per tile, and every public call refuses the file with DecodeError (the
+    memory limit), a batch included."""
+    from exact_jpeg2000_metal import _alloc
+    seed = bytearray(BASE[1])                              # one tile
+    lsiz = struct.unpack_from(">H", seed, 4)[0]
+    for x1, y1 in ((0xFFFFFFFF, 0xFFFFFFFF), (1 << 30, 1 << 30)):
+        d = bytearray(seed)
+        struct.pack_into(">8I", d, 8, x1, y1, 0, 0, 1, 1, 0, 0)
+        d = bytes(d[:4 + lsiz]) + b"\xff\x55\x00\x0a\x00\x60" + struct.pack(">HI", 0, 100) + bytes(d[4 + lsiz:4 + lsiz + 60])
+        assert _alloc.openjpeg_overflow(d) is None
+        refused(d)
+        out = ej.decode_batch([d, BASE[1]], prefer="cpu", cpu_workers=1)
+        assert isinstance(out[0], ej.DecodeError) and isinstance(out[1], ej.Image)
+
+
+def test_termall_segment_records():
+    """With TERMALL or BYPASS OpenJPEG keeps up to one segment record per coding pass (opj_t2_init_seg grows them
+    10 at a time): the estimate counts them from the code-block style and the QCD's bit-plane bound (audit 8: a
+    4 x 4 code-block TERMALL file had measured 0.708 of the estimate)."""
+    from exact_jpeg2000_metal import _alloc
+    st = _alloc._Style()
+    assert st.seg_records() == 10
+    st.cbsty, st.mb = 0x04, 18
+    assert st.seg_records() == 60                         # 3 x 18 - 2 = 52 passes
+    st.mb = 0
+    assert st.seg_records() == 110                        # the QCD not read: 109 passes at most
+    st.cbsty = 0x40                                       # another style bit alone: unchanged
+    assert st.seg_records() == 10
+
+
 def test_palette_scan_is_linear():
     """The non-canonical palette scan (_codestream.jp2_palette_anywhere) reads at most 255 cmap entries per tag: a
     file full of cmap tags no longer stalls the memory limit (audit 5: 2 s at 66 KB, unbounded). It also reads a

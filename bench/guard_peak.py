@@ -4,10 +4,11 @@ OpenJPEG allocates besides the image (4 x 4 code-blocks, 2 x 2 precincts, many t
 
 python -I bench/guard_peak.py --opj <opj_compress 2.5.4> --work <empty folder> --out <json> [--threads 1,10]
 
-Files (14, made here; nothing is downloaded): a 4000 x 3000 gray image and an RGB one, a smooth sine pattern plus
-Gaussian noise (sigma 12, fixed seed), each encoded by opj_compress -r 20 in 7 styles: default; -b 4,4;
+Files (16, made here; nothing is downloaded): a 4000 x 3000 gray image and an RGB one, a smooth sine pattern plus
+Gaussian noise (sigma 12, fixed seed), each encoded by opj_compress -r 20 in 8 styles: default; -b 4,4;
 -b 4,4 -c [2,2] for each resolution (on a 640 x 480 crop, see STYLES); -t 1000,1000 (12 tiles); -t 1500,1500 -b 4,4; -I -n 9;
--I -b 4,4. The styles of exact-gpu-jpeg2000's check.
+-I -b 4,4 (the styles of exact-gpu-jpeg2000's check); -b 4,4 -M 4 (TERMALL: OpenJPEG keeps a segment record per coding
+pass, added after audit 8).
 Measure: each decode (decode(prefer="cpu", threads=t)) runs in a fresh process after a warm-up decode of a 64 x 64
 file; measured = the process's peak physical footprint during the decode (proc_pid_rusage: interval maximum, reset
 just before) minus its footprint just before. The footprint counts the memory the process has touched (dirty or
@@ -35,7 +36,8 @@ SRC = os.path.join(HERE, "..", "src")
 PREC2 = ",".join(["[2,2]"] * 6)
 STYLES = [("default", [], False), ("cb4", ["-b", "4,4"], False), ("cb4-prec2", ["-b", "4,4", "-c", PREC2], True),
           ("tiles1000", ["-t", "1000,1000"], False), ("tiles1500-cb4", ["-t", "1500,1500", "-b", "4,4"], False),
-          ("i97-n9", ["-I", "-n", "9"], False), ("i97-cb4", ["-I", "-b", "4,4"], False)]
+          ("i97-n9", ["-I", "-n", "9"], False), ("i97-cb4", ["-I", "-b", "4,4"], False),
+          ("cb4-termall", ["-b", "4,4", "-M", "4"], False)]       # TERMALL: a segment record per pass (audit 8)
 
 CHILD = r'''
 import ctypes, json, sys

@@ -332,7 +332,9 @@ holds OpenJPEG's warnings, on the GPU route it is empty.
 - Files the GPU path does not take are decoded by OpenJPEG 2.5.4 inside your process, so they have OpenJPEG's
   robustness on damaged or hostile input. One class where OpenJPEG 2.5.4 writes outside a heap buffer is known and
   refused on every side with `DecodeError`, before OpenJPEG runs: a TLM marker that lists fewer tile-parts for a
-  tile than the file has, with TNsot 0 (found by audit 7; confirmed with AddressSanitizer). Decode untrusted files
+  tile than the file has, with TNsot 0 (found by audit 7; confirmed with AddressSanitizer). The check is
+  conservative: it also refuses some malformed files of that shape that OpenJPEG would decode or reject without
+  overflowing (audit 8 found 119 among 63,000 generated files; no overflowing file was missed). Decode untrusted files
   in a separate process if a crash must not take yours down.
 - OpenJPEG allocates a whole image before decoding it, and its code-block records, per-tile structures and wavelet
   buffers besides, so a header of a hundred bytes can claim more memory than the Mac has, which would end the
@@ -344,7 +346,7 @@ holds OpenJPEG's warnings, on the GPU route it is empty.
   with OpenJPEG 2.5.4's struct sizes checked when it is built; exact-gpu-jpeg2000's estimate, with this build's
   sizes). It is an estimate of the main allocations, not of every allocation (small per-code-block buffers and the like
   are left out). `bench/guard_peak.py` checks it against
-  the measured peak of 14 decodes made to stress it, at 1 and 10 threads; the measure is the process's physical
+  the measured peak of 16 decodes made to stress it, at 1 and 10 threads; the measure is the process's physical
   footprint (`phys_footprint`), which counts the memory a process has touched, so it is weaker than a commit-charge
   measure (memory allocated and never touched is not in it). `decode_batch()` keeps the files OpenJPEG decodes at once within the limit
   together (a file waits until it fits). Because our copies are counted, a file is refused before OpenJPEG alone would

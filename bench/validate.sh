@@ -107,7 +107,7 @@ echo "$(grep '^struct fuzz' "$OUT/fuzz/struct.txt")"
 [ $rc -eq 0 ] || { failed "struct fuzz" $rc; tail -5 "$OUT/fuzz/struct.txt"; }
 # the TLM overflow predicate against OpenJPEG 2.5.4 under AddressSanitizer (bench/tlm_overflow_check.py: the 1,500
 # generated files with a TLM against the recorded labels): no overflow missed, no file OpenJPEG decodes refused
-"$PY" -I bench/tlm_overflow_check.py --seeds "$SEEDS" > "$OUT/tlm_overflow.txt" 2>&1
+"$PY" -I bench/tlm_overflow_check.py --seeds "$SEEDS" --out "$OUT/tlm_overflow.json" > "$OUT/tlm_overflow.txt" 2>&1
 rc=$?
 echo "$(tail -1 "$OUT/tlm_overflow.txt")"
 [ $rc -eq 0 ] || failed "tlm overflow" $rc
@@ -127,7 +127,7 @@ env EJ2K_OPENJPEG="$LIB" "$PY" -I bench/fuzz_pins.py --seeds "$SEEDS" --lib "$LI
 rc=$?
 echo "fuzz pins: $(tr '\n' ' ' < "$OUT/pins.txt")"
 [ $rc -eq 0 ] || failed "fuzz pins" $rc
-# the memory limit's estimate against measured decodes (bench/guard_peak.py): 14 files made here with opj_compress
+# the memory limit's estimate against measured decodes (bench/guard_peak.py): 16 files made here with opj_compress
 # (4 x 4 code-blocks, 2 x 2 precincts, many tiles, 9/7), each decoded at 1 and at 10 OpenJPEG threads
 rm -rf "$OUT/guardpeak" "$OUT/guard_peak.json"
 "$PY" -I bench/guard_peak.py --opj "${EJ2K_OPJ_COMPRESS:-build/openjpeg-strict/bin/opj_compress}" --work "$OUT/guardpeak" \

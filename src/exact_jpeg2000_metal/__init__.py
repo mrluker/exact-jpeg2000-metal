@@ -300,13 +300,9 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
     fatal = []                      # what a thread raised that is not a file's own result (re-raised after join)
     n = len(datas)
     nw = max(1, (os.cpu_count() or 2) - 1) if cpu_workers is None else max(0, int(cpu_workers))
+    order = sorted(range(n), key=lambda i: -len(datas[i]))        # largest first, by coded size (free to know)
     why = [""] * n
     out = [None] * n
-    for i in range(n):              # files OpenJPEG would decode out of bounds: refused, as decode() refuses them
-        bad = _unsafe(datas[i])
-        if bad:
-            out[i] = DecodeError(bad)
-    order = sorted((i for i in range(n) if out[i] is None), key=lambda i: -len(datas[i]))   # largest first
     cv = threading.Condition()
     cpu_q = []                      # (coded bytes, index), ascending: workers pop the end, the GPU thread the front
     gpu_q = []
@@ -416,6 +412,12 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
                 if not gpu_q:
                     break
                 i, pre = gpu_q.pop(0)
+            # a file OpenJPEG would decode out of bounds is refused on every side (_cpu refuses it from the guard's
+            # header walk on the CPU workers; here only files with a TLM are checked, on this thread)
+            bad = _unsafe(datas[i]) if pre[0].has_tlm else None
+            if bad:
+                out[i] = DecodeError(bad)
+                continue
             try:
                 img = _decode.decode(datas[i], dtype=dtype, _pre=pre)
                 out[i] = Image(img.components, img.info, img.x0, img.y0, img.x1, img.y1, path="gpu",

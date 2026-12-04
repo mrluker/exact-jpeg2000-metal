@@ -316,7 +316,9 @@ ej.device_report()      # the GPU, the self-check, and the OpenJPEG library's re
 reproduces the file, `prefer="cpu"` always OpenJPEG; `dtype="int32"` returns 32-bit samples. With `"narrow"`, JP2
 files with a signed or direct-use palette (and odd JP2 layouts with such a palette box anywhere) come back as int32 in
 every component (see [Limits](#limits)). A lossy file goes to
-the GPU only after `self_check()` has passed on this GPU and macOS build (the result is cached).
+the GPU only after `self_check()` has passed on this GPU and macOS build (the result is cached). The samples,
+component shapes, precisions and signs are the same on every route; `Image.warnings` is not: on the CPU route it
+holds OpenJPEG's warnings, on the GPU route it is empty.
 
 ## Limits
 

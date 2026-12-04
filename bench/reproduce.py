@@ -86,6 +86,9 @@ def validation_failures(log):
              ("struct fuzz", re.compile(r"struct fuzz \(seed 301\): findings: 0; cases 10000; decoded \d+, both refuse "
                                         r"\d+, unsafe refused \d+; GPU took [1-9]\d* \(gpu\) / \d+ \(auto\) / "
                                         r"[1-9]\d* \(batch\)")),
+             ("tlm overflow", re.compile(r"tlm overflow: 1500 files with a TLM; overflow under AddressSanitizer "
+                                         r"(\d+), flagged \d+, missed 0; flagged without an overflow \d+, of them "
+                                         r"OpenJPEG decodes 0$")),
              ("guard peak", re.compile(r"guard peak: guard peak: (\d+) of \1 decodes within the estimate, lowest ratio [\d.]+: ok$")),
              ("concurrency", re.compile(r"concurrency: \d+ decodes .*: 0 different or failed, 0 inconsistent$")),
              ("validate", re.compile(r"validate: every step passed$"))]

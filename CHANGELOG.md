@@ -80,7 +80,11 @@ First public release: decoding.
   heap-buffer-overflow). `_alloc.openjpeg_overflow` models OpenJPEG's TLM reading and its tile-part walk; on 1,500
   generated TLM files it flagged all 165 that overflow under AddressSanitizer and refused no file OpenJPEG decodes.
   The fuzz harnesses never run OpenJPEG on such a file. 0 of the 4,183 gate, benchmark, batch and seed files are
-  affected.
+  affected. `decode()` and `_cpu` take the check from the memory limit's own header walk; `decode_batch()` runs it
+  only on the GPU thread for files with a TLM (none of the batch folders' files has one). `bench/tlm_overflow_check.py`
+  regenerates the 1,500 files and checks the predicate against the AddressSanitizer labels recorded in
+  `bench/tlm_overflow_labels.json` (with `tools/openjpeg/asan_driver.c` built under AddressSanitizer it records
+  them again); it is a validate step.
 - `bench/struct_fuzz.py` also builds that TLM class and Psot values other than exact and 0, and fails a run in which
   the GPU path decoded nothing.
 

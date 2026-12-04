@@ -105,6 +105,12 @@ env EJ2K_OPENJPEG="$LIB" "$PY" -I bench/struct_fuzz.py --seeds "$SEEDS" --lib "$
 rc=$?
 echo "$(grep '^struct fuzz' "$OUT/fuzz/struct.txt")"
 [ $rc -eq 0 ] || { failed "struct fuzz" $rc; tail -5 "$OUT/fuzz/struct.txt"; }
+# the TLM overflow predicate against OpenJPEG 2.5.4 under AddressSanitizer (bench/tlm_overflow_check.py: the 1,500
+# generated files with a TLM against the recorded labels): no overflow missed, no file OpenJPEG decodes refused
+"$PY" -I bench/tlm_overflow_check.py --seeds "$SEEDS" > "$OUT/tlm_overflow.txt" 2>&1
+rc=$?
+echo "$(tail -1 "$OUT/tlm_overflow.txt")"
+[ $rc -eq 0 ] || failed "tlm overflow" $rc
 # no file OpenJPEG decodes may have headers the memory limit cannot read (it would be decoded unchecked): every gate
 # file, the codestream seeds and the JP2 seeds (bench/guard_readable.py)
 rm -f "$OUT/guard_readable.json"

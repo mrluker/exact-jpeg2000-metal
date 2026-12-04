@@ -327,6 +327,11 @@ the GPU only after `self_check()` has passed on this GPU and macOS build (the re
 - The GPU path declines some files: JP2 colour boxes it leaves to OpenJPEG (channel definitions, palettes), rarely
   used codestream features (progression order changes, packed packet headers), damaged or truncated files, and the
   denormal case above. OpenJPEG decodes those.
+- Files the GPU path does not take are decoded by OpenJPEG 2.5.4 inside your process, so they have OpenJPEG's
+  robustness on damaged or hostile input. One class where OpenJPEG 2.5.4 writes outside a heap buffer is known and
+  refused on every side with `DecodeError`, before OpenJPEG runs: a TLM marker that lists fewer tile-parts for a
+  tile than the file has, with TNsot 0 (found by audit 7; confirmed with AddressSanitizer). Decode untrusted files
+  in a separate process if a crash must not take yours down.
 - OpenJPEG allocates a whole image before decoding it, and its code-block records, per-tile structures and wavelet
   buffers besides, so a header of a hundred bytes can claim more memory than the Mac has, which would end the
   calling process. `decode()` and `decode_batch()` refuse such a file with `DecodeError` before OpenJPEG is called.

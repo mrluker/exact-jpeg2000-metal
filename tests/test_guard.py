@@ -365,6 +365,48 @@ def test_psot0_with_bytes_after_jp2c():
         assert not all(np.array_equal(a, b) for a, b in zip(img.components, ref.components))  # tiles left undecoded
 
 
+def tlm_split(tnsot0=True):
+    """BASE[4] (6 tiles) with a TLM listing one tile-part per tile, then tile 0's tile-part split in two."""
+    cs = bytearray(BASE[4])
+    sots = [i for i in range(len(cs) - 3) if cs[i:i + 4] == b"\xff\x90\x00\x0a"]
+    psot0 = struct.unpack_from(">I", cs, sots[0] + 6)[0]
+    tlm = b"".join(struct.pack(">HI", struct.unpack_from(">H", cs, i + 4)[0], struct.unpack_from(">I", cs, i + 6)[0])
+                   for i in sots)
+    seg = b"\xff\x55" + struct.pack(">H", 4 + len(tlm)) + bytes([0, 0x60]) + tlm
+    sod = cs.index(b"\xff\x93", sots[0]) + 2
+    data = bytes(cs[sod:sots[0] + psot0])
+    cut = len(data) // 2
+    hdr = bytes(cs[sots[0] + 12:sod])                     # SOT segment fields replaced below; header markers kept
+    n = 0 if tnsot0 else 2
+    p0 = b"\xff\x90" + struct.pack(">HHIBB", 10, 0, 12 + len(hdr) + cut, 0, n) + hdr + data[:cut]
+    p1 = b"\xff\x90" + struct.pack(">HHIBB", 10, 0, 14 + len(data) - cut, 1, n) + b"\xff\x93" + data[cut:]
+    return bytes(cs[:sots[0]]) + seg + p0 + p1 + bytes(cs[sots[0] + psot0:])
+
+
+def test_openjpeg_overflow_refused():
+    """OpenJPEG 2.5.4 sizes a tile's tile-part index from a valid TLM and writes past it for a tile-part with TNsot 0
+    beyond the TLM's count (opj_j2k_read_sod; AddressSanitizer: heap-buffer-overflow; audit 7). Every public call
+    refuses such a file without running OpenJPEG; with TNsot 2 (the TLM is then invalid) it decodes as OpenJPEG."""
+    from exact_jpeg2000_metal import _alloc
+    bad = tlm_split()
+    assert _alloc.openjpeg_overflow(bad)
+    _openjpeg.require_reference()
+    with patched(_openjpeg, "decode", no_openjpeg):
+        for p in ("cpu", "gpu", "auto"):
+            try:
+                ej.decode(bad, prefer=p)
+            except ej.DecodeError as e:
+                assert "outside a buffer" in str(e), (p, str(e))
+            else:
+                raise AssertionError(f"prefer={p}: not refused")
+        out = ej.decode_batch([BASE[0], bad, BASE[0]], prefer="gpu", cpu_workers=1)
+        assert isinstance(out[1], ej.DecodeError) and "outside a buffer" in str(out[1])
+        assert isinstance(out[0], ej.Image) and isinstance(out[2], ej.Image)
+    ok = tlm_split(tnsot0=False)
+    assert _alloc.openjpeg_overflow(ok) is None
+    same_as_openjpeg(ok)
+
+
 def test_palette_scan_is_linear():
     """The non-canonical palette scan (_codestream.jp2_palette_anywhere) reads at most 255 cmap entries per tag: a
     file full of cmap tags no longer stalls the memory limit (audit 5: 2 s at 66 KB, unbounded). It also reads a

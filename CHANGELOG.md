@@ -74,6 +74,16 @@ First public release: decoding.
   "cpu" and decode_batch with known-good neighbours, against plain OpenJPEG. On the code before audits 5 and 6 it
   finds both of their issues.
 
+- Refused on every side with `DecodeError`, before OpenJPEG runs: files on which OpenJPEG 2.5.4 writes outside a
+  heap buffer (a valid TLM listing fewer tile-parts for a tile than the file has, the extra tile-part with TNsot 0:
+  `opj_j2k_read_sod` writes past the index `opj_j2k_build_tp_index_from_tlm` sized; AddressSanitizer:
+  heap-buffer-overflow). `_alloc.openjpeg_overflow` models OpenJPEG's TLM reading and its tile-part walk; on 1,500
+  generated TLM files it flagged all 165 that overflow under AddressSanitizer and refused no file OpenJPEG decodes.
+  The fuzz harnesses never run OpenJPEG on such a file. 0 of the 4,183 gate, benchmark, batch and seed files are
+  affected.
+- `bench/struct_fuzz.py` also builds that TLM class and Psot values other than exact and 0, and fails a run in which
+  the GPU path decoded nothing.
+
 ## Planned for 0.2
 
 - Label a cdef box with bytes after its entries as exact-gpu-jpeg2000 does once both agree on it: OpenJPEG accepts

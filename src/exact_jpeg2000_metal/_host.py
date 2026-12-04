@@ -132,6 +132,7 @@ class Prep:
     samples: int
     image_ncomp: list             # components per image (to split the outputs)
     image_box: list               # (x0, y0, x1, y1) per image
+    has_tlm: bool = False         # a TLM marker: decode() checks _alloc.openjpeg_overflow before the GPU decodes
 
 
 _layout_cache = {}
@@ -248,7 +249,7 @@ def prepare(data: bytes) -> Prep:
         tile_eph=lay["tile_eph"], tile_mct=lay["tile_mct"], pk=lay["pk"], host_tiledata=host_tiledata, g=g,
         tc_res0=lay["tc_res0"], prc_node0=lay["prc_node0"], nnodes=lay["nnodes"], halfstep=lay["halfstep"],
         comp=lay["comp"], max_layers=lay["max_layers"], maxmb=lay["maxmb"], samples=lay["samples"],
-        image_ncomp=[cs.ncomp], image_box=[(cs.x0, cs.y0, cs.xsiz, cs.ysiz)])
+        image_ncomp=[cs.ncomp], image_box=[(cs.x0, cs.y0, cs.xsiz, cs.ysiz)], has_tlm="TLM" in cs.markers)
 
 
 # Size limits, checked from the header before any table is built (_count_bound counts exactly what _geometry.build

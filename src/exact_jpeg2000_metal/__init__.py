@@ -110,6 +110,14 @@ def _image_bytes(data, dtype=None, threads=1):
     return None if e is None else e.need
 
 
+def _unsafe(data):
+    """None, or why OpenJPEG 2.5.4 would write outside a buffer on this file (_alloc.openjpeg_overflow): such a file
+    is refused on every side (DecodeError), before OpenJPEG or the GPU path touches it, since OpenJPEG's own result
+    is undefined there."""
+    from . import _alloc
+    return _alloc.openjpeg_overflow(data)
+
+
 def _too_big(e):
     return DecodeError(f"the decode would need {e.need / 2**30:.1f} GiB in OpenJPEG ({e.describe()}), more than the "
                        f"limit of {_max_image_bytes() / 2**30:.1f} GiB (this Mac's physical memory; "
@@ -121,6 +129,9 @@ def _cpu(data, dtype, threads, why, guard=False):
     _openjpeg.require_reference()
     threads = threads or (os.cpu_count() or 1)
     g = _guard(data, dtype, threads=threads) if guard is False else guard
+    bad = g.overflow if g is not None else _unsafe(data)    # from the guard's own header walk when it read one
+    if bad:
+        raise DecodeError(bad)
     if g is not None and g.need > _max_image_bytes():
         raise _too_big(g)
     wide = g is not None and g.wide
@@ -156,6 +167,8 @@ def decode(data: bytes, dtype: str = "narrow", prefer: str = "auto", threads: in
         return _cpu(data, dtype, threads, "no Metal device: " + _metal.why_unavailable())
     try:
         prep = _host.prepare(data)
+        if prep.has_tlm and _unsafe(data):   # refused on every side (_cpu refuses it from the guard's walk)
+            raise DecodeError(_unsafe(data))
         t2 = _host.tier2(prep)
     except (Unsupported, _host.GpuDeclined) as e:
         return _cpu(data, dtype, threads, f"declined: {e}")
@@ -287,9 +300,13 @@ def decode_batch(datas, dtype: str = "narrow", prefer: str = "auto", cpu_workers
     fatal = []                      # what a thread raised that is not a file's own result (re-raised after join)
     n = len(datas)
     nw = max(1, (os.cpu_count() or 2) - 1) if cpu_workers is None else max(0, int(cpu_workers))
-    order = sorted(range(n), key=lambda i: -len(datas[i]))        # largest first, by coded size (free to know)
     why = [""] * n
     out = [None] * n
+    for i in range(n):              # files OpenJPEG would decode out of bounds: refused, as decode() refuses them
+        bad = _unsafe(datas[i])
+        if bad:
+            out[i] = DecodeError(bad)
+    order = sorted((i for i in range(n) if out[i] is None), key=lambda i: -len(datas[i]))   # largest first
     cv = threading.Condition()
     cpu_q = []                      # (coded bytes, index), ascending: workers pop the end, the GPU thread the front
     gpu_q = []

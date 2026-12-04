@@ -5,7 +5,7 @@ plain OpenJPEG.
 python -I bench/struct_fuzz.py --seeds <dir> --lib <libopenjp2> --out <json> [--cases 10000] [--seed 301]
                                [--workers 2] [--timeout 60] [--keep DIR]
 
-Seeds: every codestream in --seeds and the package's self-check codestreams (_selfcheck_data: 6 and 9 tiles), picked
+Seeds: every codestream in --seeds and the package's self-check codestreams (_selfcheck_data: 1 to 9 tiles), picked
 by tile class (1 tile, 2 to 5, 6 or more) with equal weight, then wrapped as a JP2 (jP, ftyp, jp2h with ihdr and
 colr, jp2c) for half of the cases. Each case applies 1 to 3 structural edits, deterministic in (--seed, case); the
 edits that move where the codestream ends (Psot 0, TNsot 0, a tail) are also drawn independently, so they combine:
@@ -13,7 +13,10 @@ edits that move where the codestream ends (Psot 0, TNsot 0, a tail) are also dra
   (a raw codestream: after EOC): random bytes, an xml box, a bad colr, ftyp, cmap, an LBox 5 box, an XL box with
   low word 0, a pclr past the end, a second jp2c, a second copy of the file, an unknown box past the end, SOT or EOC
   bytes;
-- the last tile-part's Psot set to 0;
+- the last tile-part's Psot set to 0, or a tile-part's Psot set to 12, 13, 14, exact - 2 .. exact + 2, header
+  only, or swallowing the next tile-part;
+- a TLM listing fewer tile-parts for a tile than it has (a tile-part split, TNsot 0): the class on which OpenJPEG
+  2.5.4 writes outside a buffer (audit 7), which every public call must refuse without running OpenJPEG;
 - TNsot, TPsot or the tile index of a tile-part changed; TNsot 0 on every tile-part;
 - EOC dropped, duplicated or moved before a tile-part;
 - a tile-part split in two (renumbered or not), two merged, two swapped; a tile-part with an SOD and no data added;
@@ -27,7 +30,9 @@ precisions, signs and samples (bench/refhash.py), or a DecodeError where OpenJPE
 exceed the memory limit: "both refuse"). Findings, as in bench/fuzz.py --api: a different image, an image where
 OpenJPEG refuses, a refusal where OpenJPEG decodes, an internal exception escaping, OPENJPEG-SILENT, a decode the
 memory limit could not bound (GUARD-BYPASSED), a known-good neighbour changed, a hang past --timeout, a worker that
-dies. The known-good file is also checked every 200 cases. Exit status 1 on any finding.
+dies. A file OpenJPEG would decode out of bounds (_alloc.openjpeg_overflow) is not given to OpenJPEG: every
+public call must refuse it ("unsafe"). The known-good file is also checked every 200 cases. Exit status 1 on any
+finding, a missing case, or a run in which the GPU path decoded no case (in decode(prefer="gpu") or the batch).
 """
 import argparse
 import base64
@@ -81,7 +86,12 @@ def split_cs(cs):
 
 def part_bytes(p):
     body = b"".join(p["hdr"]) + SOD + p["data"]
-    psot = 12 + len(body) if p["psot"] is None else p["psot"]
+    psot = p["psot"]
+    if psot is None:
+        psot = 12 + len(body)
+    elif isinstance(psot, tuple):              # ("delta", d): the exact length plus d; ("hdr",): up to SOD only
+        psot = 12 + len(body) + psot[1] if psot[0] == "delta" else 12 + len(body) - len(p["data"])
+    psot = max(psot, 0)
     return SOT + struct.pack(">HHIBB", 10, p["isot"], psot & 0xFFFFFFFF, p["tpsot"] & 255, p["tnsot"] & 255) + body
 
 
@@ -154,7 +164,7 @@ def unknown_marker(rng):
     return bytes([0xFF, m]) + struct.pack(">H", 2 + len(body)) + body, f"{m:02X}"
 
 
-EDITS = ["psot0", "tnsot", "tnsot0-all", "tpsot", "isot", "eoc-drop", "eoc-dup", "eoc-move", "split", "merge", "swap", "empty-sod",
+EDITS = ["psot0", "psot-val", "tlm-short", "tnsot", "tnsot0-all", "tpsot", "isot", "eoc-drop", "eoc-dup", "eoc-move", "split", "merge", "swap", "empty-sod",
          "truncate", "unknown-main", "unknown-tph", "ppm", "ppt", "plt", "tlm", "dup-seg"]
 TAILS = ["tail-after-jp2c", "tail-in-jp2c", "tail-lbox0"]
 
@@ -177,12 +187,32 @@ def make_case(seed_cs, rng):
         ps = [it[1] for it in items if it[0] == "part"]
         if e in TAILS:
             tails.append(e)
+            continue                                   # recorded with its kind when the tail is built
         elif e == "psot0" and ps:
             ps[-1]["psot"] = 0
         elif e == "tnsot" and ps:
             p = rng.choice(ps)
             cnt = sum(q["isot"] == p["isot"] for q in ps)
             p["tnsot"] = rng.choice([0, cnt, cnt + 1, max(cnt - 1, 0), 255])
+        elif e == "psot-val" and ps:
+            p = rng.choice(ps)
+            nxt = [q for q in ps if q is not p]
+            p["psot"] = rng.choice([12, 13, 14, ("delta", -2), ("delta", -1), ("delta", 1), ("delta", 2), ("hdr",),
+                                    ("delta", len(part_bytes(nxt[0])) if nxt else 7)])
+        elif e == "tlm-short" and ps:
+            # a TLM (ST 2, SP 1) with the tile-parts as they are, then one tile-part split in two: its tile has one
+            # more tile-part than the TLM lists; TNsot 0 on that tile (mostly), as the overflow needs
+            tlm = b"".join(struct.pack(">HI", q["isot"], len(part_bytes(q))) for q in ps)
+            segs.insert(rng.randint(1, len(segs)), b"\xff\x55" + struct.pack(">H", 4 + len(tlm)) + bytes([0, 0x60]) + tlm)
+            k = rng.choice([i for i, it in enumerate(items) if it[0] == "part"])
+            p = items[k][1]
+            cut = rng.randint(0, len(p["data"]))
+            items.insert(k + 1, ["part", dict(p, hdr=[], data=p["data"][cut:], psot=None)])
+            p["data"] = p["data"][:cut]
+            same = [it[1] for it in items if it[0] == "part" and it[1]["isot"] == p["isot"]]
+            zero = rng.random() < 0.8
+            for i, r in enumerate(same):
+                r["tpsot"], r["tnsot"] = i, 0 if zero else len(same)
         elif e == "tnsot0-all" and ps:           # TNsot 0 everywhere (unknown part counts: decoded at EOC)
             for p in ps:
                 p["tnsot"] = 0
@@ -319,6 +349,8 @@ def worker(conn, seeds, rng_seed, lib):
         return need is None or need > ej._max_image_bytes()
 
     def reference(data):
+        if ej._unsafe(data):                           # OpenJPEG would write out of bounds: never run it here
+            return ("unsafe", ej._unsafe(data))
         need = ej._image_bytes(data)
         if need is not None and need > ej._max_image_bytes():
             return ("too-large", None)
@@ -331,6 +363,9 @@ def worker(conn, seeds, rng_seed, lib):
         """res: ("image", hash, img) or ("rejected", message) or ("escaped", traceback)."""
         if res[0] == "escaped":
             problems.append(f"{label}: API-INTERNAL-ERROR-ESCAPED {res[1][-300:]}")
+        elif ref[0] == "unsafe":                       # every public call must refuse it, with that reason
+            if res[0] == "image" or "outside a buffer" not in res[1]:
+                problems.append(f"{label}: UNSAFE-NOT-REFUSED ({res[0]})")
         elif res[0] == "image":
             if ref[0] == "image" and res[1] != ref[1]:
                 problems.append(f"{label}: DIFFERENT")
@@ -408,7 +443,7 @@ def worker(conn, seeds, rng_seed, lib):
         rec.update(reference=ref[0], paths=paths, seconds=round(time.time() - t0, 3))
         if ref[0] == "refused":
             rec["reference_error"] = ref[1]
-        rec["status"] = "FINDING" if problems else ("decoded" if ref[0] == "image" else "both_refuse")
+        rec["status"] = "FINDING" if problems else {"image": "decoded", "unsafe": "unsafe"}.get(ref[0], "both_refuse")
         if problems:
             rec["problems"] = problems
             rec["data_b64"] = base64.b64encode(data).decode() if len(data) <= 200_000 else None
@@ -484,7 +519,7 @@ def main():
                     for p, path in payload.get("paths", {}).items():
                         if path == "gpu" and p in gpu_taken:
                             gpu_taken[p] += 1
-                    if st not in ("decoded", "both_refuse"):
+                    if st not in ("decoded", "both_refuse", "unsafe"):
                         findings.append(payload)
                     w["case"] = None
                     continue
@@ -520,12 +555,13 @@ def main():
     with open(a.out, "w") as fh:
         json.dump(summary, fh, indent=1)
     print(f"struct fuzz (seed {a.seed}): findings: {len(findings)}; cases {len(results)}; "
-          f"decoded {counts.get('decoded', 0)}, both refuse {counts.get('both_refuse', 0)}; GPU took "
+          f"decoded {counts.get('decoded', 0)}, both refuse {counts.get('both_refuse', 0)}, unsafe refused "
+          f"{counts.get('unsafe', 0)}; GPU took "
           f"{gpu_taken['gpu']} (gpu) / {gpu_taken['auto']} (auto) / {gpu_taken['batch']} (batch); "
           f"slowest {summary['slowest_case_seconds']} s of {a.timeout} s")
     for f in findings[:20]:
         print(" ", {k: v for k, v in f.items() if k not in ("data_b64",)})
-    return 1 if findings or len(results) != a.cases else 0
+    return 1 if findings or len(results) != a.cases or not gpu_taken["gpu"] or not gpu_taken["batch"] else 0
 
 
 if __name__ == "__main__":

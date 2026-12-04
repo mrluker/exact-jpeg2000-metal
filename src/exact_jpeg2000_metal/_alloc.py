@@ -55,6 +55,7 @@ class Estimate:
     need: int                        # bytes, the sum of parts
     parts: dict                      # each part's bytes
     wide: bool                       # a palette with a signed or direct-use channel: every component as int32
+    overflow: str | None = None      # openjpeg_overflow's reason (from the same header walk), or None
 
     def describe(self):
         return ", ".join(f"{k} {v / 2**30:.2f} GiB" for k, v in self.parts.items() if v)
@@ -69,6 +70,8 @@ class _Style:
         self.cbw = self.cbh = 99
         self.ppx = [15] * 33
         self.ppy = [15] * 33
+        self.tlm = []            # the TLM segment bodies (after Ltlm), in main header order
+        self.main_end = 0        # where the main header walk stopped (the first SOT)
 
     def take(self, b, p, end, coc, csiz):
         """The COD (coc False) or COC segment at p (its marker), ending at end."""
@@ -101,7 +104,7 @@ def _codestream_at(data):
     return 0, None
 
 
-def _walk(b, o):
+def _walk(b, o, parts=True):
     """Step through the main header and every tile-part header from SOC at o. Returns (SIZ offset, style, M) or
     None when OpenJPEG refuses the main header before SIZ. M is the sum of the MCT, MCC and MCO segment lengths."""
     n = len(b)
@@ -141,9 +144,14 @@ def _walk(b, o):
             st.take(b, p, end, m == COC, csiz)
         elif m in MCT_MARKERS:
             m_bytes += seg
+        elif m == 0xFF55:
+            st.tlm.append(b[p + 4:p + 2 + seg])
         p += 2 + seg
     if siz is None:
         return None
+    st.main_end = p
+    if not parts:                              # the main header only (openjpeg_overflow)
+        return siz, st, m_bytes
     # tile-part headers: COD and COC there count too
     parts = 0
     while p + 12 <= n and u16(p) == SOT and parts < MAX_TILE_PARTS:
@@ -190,6 +198,95 @@ def _records(tw, th, st):
     return rec
 
 
+def openjpeg_overflow(data):
+    """None, or why OpenJPEG 2.5.4 would write outside a heap buffer while decoding data (its result is then
+    undefined, and the process may end): it sizes each tile's tile-part index from a valid TLM (opj_j2k_build_tp_
+    index_from_tlm) and grows it only when an SOT's TNsot exceeds the TLM's count for the tile (opj_j2k_read_sot), so
+    a tile-part with TNsot 0 and TPsot at or past that count is written past the end (opj_j2k_read_sod; found by
+    audit 7, confirmed with AddressSanitizer). The TLM is modelled as opj_j2k_read_tlm reads it and the tile-parts as
+    OpenJPEG walks them; where that walk leaves the chain of SOTs, every SOT pattern after it counts (conservative:
+    it may refuse a file OpenJPEG would not overflow on, never the other way)."""
+    try:
+        at = _codestream_at(data)
+        if at is None:
+            return None
+        w = _walk(data, at[0], parts=False)
+        if w is None:
+            return None
+        return _overflow(data, w[0], w[1])
+    except (IndexError, struct.error, ValueError):
+        return None
+
+
+def _overflow(data, p, st):
+    """openjpeg_overflow from a main header walk already made (SIZ at p, st from _walk)."""
+    try:
+        if not st.tlm or p + 40 > len(data):
+            return None
+        x1, y1, _x0, _y0, xt, yt, xto, yto = struct.unpack_from(">8I", data, p + 6)
+        if not xt or not yt or xto >= x1 or yto >= y1:
+            return None
+        nt = -(-(x1 - xto) // xt) * -(-(y1 - yto) // yt)
+        tiles = []                                 # opj_j2k_read_tlm: the entries' tile numbers, in order
+        for body in st.tlm:
+            if len(body) < 2:
+                return None                        # OpenJPEG fails reading the main header
+            st_, sp = (body[1] >> 4) & 3, (body[1] >> 6) & 1
+            if st_ == 3:
+                return None                        # the TLM is invalid: no index from it
+            size = len(body) - 2
+            esz = st_ + 2 * (sp + 1)
+            if size % esz:
+                return None
+            for i in range(size // esz):
+                t = len(tiles) if st_ == 0 else int.from_bytes(body[2 + i * esz:2 + i * esz + st_], "big")
+                if t >= nt:
+                    return None
+                tiles.append(t)
+        if not tiles:
+            return None
+        count = [0] * nt
+        for t in tiles:
+            count[t] += 1
+        if min(count) == 0:
+            return None                            # a tile without an entry: OpenJPEG drops the TLM index
+        def bad(isot, tpsot):
+            return (f"OpenJPEG 2.5.4 would write outside a buffer on this file (tile {isot}: a tile-part {tpsot} "
+                    f"with TNsot 0, but the TLM marker lists {count[isot]}); refused")
+
+        # OpenJPEG's walk (opj_j2k_read_sot / read_sod), SOT to SOT by Psot. It stops (no write) at EOC, at the end,
+        # after a Psot 0 (that tile-part runs to the end), and where opj_j2k_read_sot fails first (a tile number out
+        # of range, a TPsot out of sequence, a Psot of 1 to 13 other than 12); an SOT whose TNsot exceeds the TLM's
+        # count makes the TLM index invalid (no write past it any more).
+        n, k, prev = len(data), st.main_end, {}
+        while k + 12 <= n and data[k:k + 4] == b"\xff\x90\x00\x0a":
+            isot, psot = struct.unpack_from(">HI", data, k + 4)
+            tpsot, tnsot = data[k + 10], data[k + 11]
+            if isot >= nt or tpsot != prev.get(isot, -1) + 1 or (0 < psot < 14 and psot != 12):
+                return None
+            prev[isot] = tpsot
+            if tnsot > count[isot]:
+                return None
+            if tnsot == 0 and tpsot >= count[isot]:
+                return bad(isot, tpsot)
+            if psot == 0 or k + psot + 2 > n:
+                return None
+            k += psot
+        if k + 2 > n or data[k:k + 2] == b"\xff\xd9":
+            return None
+        # anything else where an SOT was expected (OpenJPEG may skip it and read on): every SOT pattern from here
+        # counts, without the stops above (conservative)
+        k = data.find(b"\xff\x90\x00\x0a", k)
+        while k >= 0 and k + 12 <= n:
+            isot, tpsot, tnsot = struct.unpack_from(">H", data, k + 4)[0], data[k + 10], data[k + 11]
+            if isot < nt and tnsot == 0 and tpsot >= count[isot]:
+                return bad(isot, tpsot)
+            k = data.find(b"\xff\x90\x00\x0a", k + 1)
+        return None
+    except (IndexError, struct.error, ValueError):
+        return None
+
+
 def estimate(data, dtype="narrow", threads=1, out=True):
     """The Estimate for decoding data with OpenJPEG on `threads` threads, or None when the headers cannot be read
     here (OpenJPEG then decides). out=False leaves our output copy out."""
@@ -203,6 +300,7 @@ def estimate(data, dtype="narrow", threads=1, out=True):
         if w is None:
             return None
         p, st, m_bytes = w
+        ovf = _overflow(data, p, st)
         if p + 40 > len(data):
             return None
         x1, y1, x0, y0, xt, yt, xto, yto = struct.unpack_from(">8I", data, p + 6)
@@ -263,6 +361,6 @@ def estimate(data, dtype="narrow", threads=1, out=True):
             # RGB decode at the image plus all three copies)
             dts = comp_dtypes(precs, sgnds, "int32" if wide else dtype)
             parts["output"] = max(planes * big * 4, sum(n * dt.itemsize for n, dt in zip(sizes, dts)))
-        return Estimate(sum(parts.values()), parts, wide)
+        return Estimate(sum(parts.values()), parts, wide, ovf)
     except (IndexError, struct.error, ValueError):
         return None

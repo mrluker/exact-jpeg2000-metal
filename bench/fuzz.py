@@ -164,11 +164,17 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
             raise Rejected(f"rejected: {out[1]}")
         return _Img(api_hash(out[1]), bypassed(out[1], data, 1)), nb
 
+    class RefUnsafe(Exception):
+        """The reference is not called: OpenJPEG 2.5.4 would write outside a buffer on this file
+        (_alloc.openjpeg_overflow; its result is undefined and the worker could end). The public calls refuse it."""
+
     class RefRefuses(Exception):
         """The reference is not called: OpenJPEG would allocate more than decode()'s memory limit (it allocates the
         whole image first, and macOS would end the worker)."""
 
     def ref_decode(data):
+        if ej._unsafe(data):
+            raise RefUnsafe(ej._unsafe(data))
         need = ej._image_bytes(data)
         if need is not None and need > ej._max_image_bytes():
             raise RefRefuses(f"{need} bytes > {ej._max_image_bytes()}")
@@ -210,6 +216,9 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
             try:
                 ref = ref_decode(data)
                 rec["status"] = "identical" if same(img, ref) else "DIFFERENT"
+            except RefUnsafe as e:             # the GPU path decoded it (only the internal path: the public calls
+                rec["status"] = "unsafe"       # refuse it); OpenJPEG's own result is undefined: not compared
+                rec["detail"] = str(e)
             except RefRefuses as e:            # an image decoded where the reference cannot be run: a finding
                 rec["status"] = "GPU-DECODED-REF-TOO-LARGE"
                 rec["detail"] = str(e)
@@ -229,6 +238,8 @@ def worker(conn, seeds, rng_seed, good, t1_route=None, api=None, lib=None):
                     rec["status"] = "API-REJECTED-REF-DECODED"
                 except RefRefuses:             # decode() refused it and OpenJPEG cannot be run on it: both refuse
                     rec["status"] = "both_refuse"
+                except RefUnsafe:              # decode() refused it; OpenJPEG would write out of bounds: not run
+                    rec["status"] = "unsafe"
                 except _openjpeg.OpenJPEGError:
                     pass
         except internal_types:                         # only reached with --api: an internal error escaped
@@ -322,7 +333,7 @@ def main():
                         why = (payload.get("detail") or "")[:72]
                         declines[why] = declines.get(why, 0) + 1
                         tiny[0] += bool(payload.get("tiny"))
-                    if st not in ("declined", "identical", "both_refuse") or payload.get("known_good") \
+                    if st not in ("declined", "identical", "both_refuse", "unsafe") or payload.get("known_good") \
                             or payload.get("guard_bypassed"):
                         findings.append(payload)
                     w["case"] = None

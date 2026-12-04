@@ -7,7 +7,7 @@
  "poison": false,
  "tiny_declines": 0,
  "timeout": 60.0,
- "slowest_case_seconds": 0.184,
+ "slowest_case_seconds": 0.179,
  "seeds": [
   "a-rgb8.jp2",
   "b-gray8.jp2",
@@ -20,7 +20,7 @@
   "i-xl-abort.jp2",
   "j-pal-before-jp2h.jp2"
  ],
- "seconds": 25.5,
+ "seconds": 25.6,
  "counts": {
   "declined": 6009,
   "identical": 3955,
@@ -81,8 +81,8 @@
   "Rejected: rejected: opj_read_header failed: Invalid box size 16777261 fo": 3,
   "Rejected: rejected: opj_read_header failed: Invalid box size 45 for box ": 3,
   "Rejected: rejected: opj_read_header failed: Invalid box size 65556 for b": 3,
-  "Rejected: rejected: opj_decode failed: read: segment too long (375) with": 3,
   "Rejected: rejected: opj_read_header failed: Invalid values for comp = 2 ": 3,
+  "Rejected: rejected: opj_decode failed: read: segment too long (375) with": 3,
   "Rejected: rejected: opj_read_header failed: Cannot handle box of less th": 3,
   "Rejected: rejected: opj_read_header failed: Invalid PCLR box. Reports 0 ": 3,
   "Rejected: rejected: opj_decode failed: Expected EPH marker; Failed to de": 3,

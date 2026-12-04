@@ -65,7 +65,7 @@
   "denormal_cases": 470,
   "denormals_flushed": 470,
   "denormals_kept": 0,
-  "seconds": 0.019,
+  "seconds": 0.017,
   "environment": {
    "macos_version": "26.5.2",
    "macos_build": "25F84",
@@ -84,10 +84,10 @@
   "key": "164dcfc19c46c14869e2ea9843cd9c1ae2c551cf0fcb00198500fbdcf9d642d7",
   "cached": false
  },
- "commit": "a9aad1c04a899c830f5545bf0fdc0c9632fbfb43",
+ "commit": "13468089ec206aea5f707befd31b76dce1c80cb8",
  "tree_clean": true,
- "note": "validate-only run (bench/reproduce.py --stages native,fetch,validate); timed results from the run on 8d79297 (release1_20261203e); niced Vesuvius CPU jobs (4 threads) ran alongside the validate run",
- "commit_at_start": "a9aad1c04a899c830f5545bf0fdc0c9632fbfb43",
+ "note": "validate-only run (bench/reproduce.py --stages native,fetch,validate); timed results from the run on 8d79297 (release1_20261203e); niced Vesuvius CPU jobs (up to 4 threads) ran alongside part of the validate run",
+ "commit_at_start": "13468089ec206aea5f707befd31b76dce1c80cb8",
  "tree_clean_at_start": true,
  "openjpeg_fma_instructions": 0,
  "openjpeg_library_sha256": "e9eeaa99bf71eac881af9aa498056c73b091b0095630db09bb2eebf46f2a50c2",

@@ -7,7 +7,7 @@
  "poison": false,
  "tiny_declines": 0,
  "timeout": 20.0,
- "slowest_case_seconds": 0.386,
+ "slowest_case_seconds": 0.389,
  "seeds": [
   "L-M1-bypass.j2k",
   "L-M16-pterm.j2k",
@@ -94,7 +94,7 @@
   "Y9-yuv420.j2k",
   "Y9-yuv422-tiles.j2k"
  ],
- "seconds": 30.4,
+ "seconds": 30.3,
  "counts": {
   "declined": 6567,
   "identical": 3433
@@ -965,8 +965,8 @@
   "CodestreamError: expected SOT or EOC at 2868, found 188E": 1,
   "CodestreamError: expected SOT or EOC at 1850, found BBAF": 1,
   "CodestreamError: expected SOT or EOC at 1853, found C79B": 1,
-  "CodestreamError: expected SOT or EOC at 1644, found 1A9E": 1,
   "CodestreamError: expected SOT or EOC at 936, found 9E2C": 1,
+  "CodestreamError: expected SOT or EOC at 1644, found 1A9E": 1,
   "CodestreamError: quantization style 16": 1,
   "CodestreamError: expected a marker at 65, found 547D": 1,
   "CodestreamError: expected SOT or EOC at 1784, found 4F70": 1,

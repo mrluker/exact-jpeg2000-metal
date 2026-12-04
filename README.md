@@ -378,6 +378,6 @@ python3 bench/reproduce.py --pc-results <exact-gpu-jpeg2000>/bench/results/relea
 builds everything, fetches every data set from its original source (SHA-256 checked, `docs/DATASETS.md`), runs every
 gate, the fuzzing and every benchmark, draws the charts and prints each claim beside the published value. The
 timed results of this release are in `bench/results/release1_20261203e/` and its validation results in
-`bench/results/release1_20261203m/` (`docs/CLAIMS.md` says which run each comes from).
+`bench/results/release1_20261204n/` (`docs/CLAIMS.md` says which run each comes from).
 
 MIT licence (`LICENSE`). OpenJPEG (BSD-2) and the parts ported from it: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

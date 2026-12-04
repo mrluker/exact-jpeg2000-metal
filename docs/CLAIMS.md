@@ -7,15 +7,15 @@ and its end (`run.json`: `commit_at_start`, `tree_clean_at_start`, `commit`, `tr
 git does not track, by their SHA-256 in `native_sha256`):
 - the timed results (`bench.json`, `batch.json`, `imageio_*.json`, the charts) from the full release run on commit
   `8d79297`, in `bench/results/release1_20261203e/`;
-- the validation results (`validate/`) from a validate-only run on commit `a9aad1c`, in
-  `bench/results/release1_20261203m/`, with `route_equality.json` and `header_cost.json` (each records its commits).
-  Niced Vesuvius CPU jobs (4 threads) ran alongside that validate run; validation makes no speed claim, the header
+- the validation results (`validate/`) from a validate-only run on commit `1346808`, in
+  `bench/results/release1_20261204n/`, with `route_equality.json` and `header_cost.json` (each records its commits).
+  Niced Vesuvius CPU jobs (up to 4 threads) ran alongside part of that validate run; validation makes no speed claim, the header
   read measured under that load can only overstate its cost, and the guard peak measures memory.
 Between the two commits `src/` changed only in the JP2 box walk, the memory limit (with its Tier-1 term), the GPU
 path's last decline and the refusal of files OpenJPEG 2.5.4 would decode out of bounds (`git diff --stat 8d79297
-a9aad1c -- src`: `__init__.py` 19 lines, `_alloc.py` 128, `_codestream.py` 140, `_host.py` 7; no decode, kernel or
+1346808 -- src`: `__init__.py` 29 lines, `_alloc.py` 163, `_codestream.py` 140, `_host.py` 7; no decode, kernel or
 routing table code). Every benchmark and batch file plans the same route under both commits (route-equality below),
-and the header read stays under 1 % of OpenJPEG's time (header-cost), so the timed results describe `a9aad1c`. The commit that adds these results changes only documentation, results and the documentation checker
+and the header read stays under 1 % of OpenJPEG's time (header-cost), so the timed results describe `1346808`. The commit that adds these results changes only documentation, results and the documentation checker
 (`tools/doc_numbers.py`). The machine and software it
 ran on are in that folder's `run.json`: an Apple M4
 (4 performance and 6 efficiency cores, 16 GB), macOS, OpenJPEG 2.5.4 built with `-ffp-contract=off` (0 fused
@@ -39,8 +39,8 @@ on a machine running nothing else. They depend on the machine; the counts of ide
 | fuzz | 110000 / 0 | fuzzed files (runs of 10,000: the GPU path with each Tier-1 kernel, `decode()`, poisoned `decode_batch()`, `decode()` on JP2 seeds) / findings (a difference, crash, hang, a missing case, an internal error escaping a public call, or a CPU-route public decode whose headers the memory limit cannot read (GUARD-BYPASSED); a hang is a case past its time limit, 20 s, or 60 s in the three API modes where a declined file is decoded twice by OpenJPEG; seed 289 case 8768, 65,534 empty tiles, passed 20 s). A case `decode()` refuses for the memory limit, on which the reference cannot be run either, counts as "both refuse", reported per run, not a finding; `bench/fuzz_pins.py` pins one refused (seed 289 case 8542) and one decoded near the limit (case 8768, identical), and checks the CPU route's peak memory on the 120 MP Sentinel-2 TCI against a stated allowance | `validate/fuzz/` |
 | guard-readable | 1242 / 20 / 0 | files checked (every gate file, the fuzz codestream seeds, the JP2 seeds) / files whose headers the memory limit cannot read / of those, files OpenJPEG decodes: must be 0 (`bench/guard_readable.py`; such a file would be decoded by OpenJPEG with no estimate) | `validate/guard_readable.json` |
 | guard-components | 1159 / 1159 | of the files the memory limit reads (under the limit) and OpenJPEG decodes: those whose components, as the limit's JP2 box walk expects them (a palette's channels or the SIZ components), are the ones OpenJPEG returns / all of them (`bench/guard_readable.py`) | `validate/guard_readable.json` |
-| route-equality | 2951 / 2951 | benchmark and batch-folder files whose planned route (`decode()`'s decision before any GPU work: decline and reason, self-check, crossover table) is the same under `8d79297` (the timed run) and `a9aad1c` (the validate run); each file once / all of them (`bench/route_equality.py`) | `route_equality.json` (validate run) |
-| header-cost | 0.033 / 0.837 / 90 | the memory limit's header read as a share of OpenJPEG's decode time on all cores, in %: median / worst over the CPU-routed benchmark files / their count (fastest of 7 reads; `bench/header_cost.py`) | `header_cost.json` (validate run), `bench.json` |
+| route-equality | 2951 / 2951 | benchmark and batch-folder files whose planned route (`decode()`'s decision before any GPU work: decline and reason, self-check, crossover table) is the same under `8d79297` (the timed run) and `1346808` (the validate run); each file once / all of them (`bench/route_equality.py`) | `route_equality.json` (validate run) |
+| header-cost | 0.035 / 0.871 / 90 | the memory limit's header read as a share of OpenJPEG's decode time on all cores, in %: median / worst over the CPU-routed benchmark files / their count (fastest of 7 reads; `bench/header_cost.py`) | `header_cost.json` (validate run), `bench.json` |
 | fuzz-runs | 11 | fuzz runs of 10,000 cases | `validate/fuzz/` |
 | tlm-overflow | 1500 / 165 / 179 / 0 / 0 | generated files with a TLM (`bench/tlm_overflow_check.py`) / that overflow under OpenJPEG 2.5.4 built with AddressSanitizer (labels `bench/tlm_overflow_labels.json`) / flagged by the refusal check / overflowing but not flagged / flagged although OpenJPEG decodes them | `validate/tlm_overflow.json` |
 | struct-fuzz | 10000 / 0 / 3699 | structurally edited files (`bench/struct_fuzz.py`: tails after EOC and after jp2c, Psot 0, TNsot / TPsot / tile index, EOC moved, tile-parts split, merged and swapped, empty SODs, truncation at marker boundaries, unknown markers, PPM / PPT / PLT / TLM; codestreams and JP2 files of 1, 4 and 6 or more tiles) / findings (any `decode()` side or `decode_batch()` differing from plain OpenJPEG, as for fuzz) / cases the GPU path decoded with `prefer="gpu"` | `validate/fuzz/struct.json` |
